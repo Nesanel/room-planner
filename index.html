@@ -180,7 +180,7 @@ var S=[
 {k:"intro",t:"intro",q:"",h:""},
 {k:"room",q:"Which room are we working on?",h:"Pick one.",one:1,o:["Living room","Bedroom","Kitchen","Bathroom","Kids’ room","Basement","Office","Other"]},
 {k:"goal",q:"What do you want to change?",h:"Pick as many as you like.",o:["Look nicer","Feel more spacious","More storage","Cozier and more comfortable","Work better for how we use it","Other"]},
-{k:"bwork",c:isBath,q:"What do you want to change in the bathroom?",h:"Pick as many as you like.",o:["Just decor and accessories","Shower","Bathtub","Toilet","Sink and vanity","Tile and floors","Not sure, recommend what fits|x"]},
+{k:"bwork",c:isBath,q:"What do you want to change in the bathroom?",h:"Pick as many as you like. Shower, tub, toilet, vanity and tile work usually needs a pro, so it costs more than other rooms.",o:["Just decor and accessories","Shower","Bathtub","Toilet","Sink and vanity","Tile and floors","Not sure, recommend what fits|x"]},
 {k:"style",q:"Pick your style",h:"Pick as many as you like.",sw:1,o:["Modern","Cozy and warm","Minimal","Farmhouse","Bright and airy","Eclectic","Coastal","Spanish","Not sure, surprise me|x"]},
 {k:"light",q:"How do you want the room lit?",h:"Pick one. Lighting changes a room more than almost anything.",one:1,o:["Soft and cozy, dimmable","Regular, everyday","Bright, for reading or working","Not sure, recommend what fits"]},
 {k:"fix",q:"Which kinds of lights do you like?",h:"Pick as many as you like.",o:["Floor lamp","Table lamps","Plug-in wall sconces","Ceiling light or chandelier","Pendant lights","LED strip lights","Not sure, recommend what fits|x"]},
@@ -630,7 +630,7 @@ function resDemo(){col();var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living
    h+=P+C+SL(d.img,D.before,"Example "+nm+" in the "+d.n+" look","Example "+nm+" before","Example: "+d.n)+'<p class="note" style="text-align:center;margin:-4px 0 14px">Drag the arrow to see the room before.'+(tier==autoTier()?" This look is the best fit for your budget.":"")+'</p>';
    if(API_URL&&!pics.length)h+='<div style="text-align:center;margin:0 0 12px"><button class="lk" data-sample="0">Use my own photo instead</button></div>'}
   if(extras.length&&!(mode=="own"&&G&&G.src))h+='<div class="tip" style="max-width:440px;margin:0 auto 14px"><span>🖼️</span><div><b>Added: '+xnames().join(", ")+'.</b> '+(mode=="own"?'Tap the ✨ button at the top to put them in your picture.':'Samples can’t show your additions. Your own photo can.')+'</div></div>';
- h+='<h2 class="sh2">What’s in the '+d.n+' look</h2>';
+ h+='<h2 class="sh2">What’s in the '+d.n+' look</h2>';if(rkey()=="bath")h+='<div class="tip" style="margin:0 0 12px"><span>🛁</span><div><b>Bathrooms cost more than other rooms.</b> Shower, tub, toilet, vanity and tile work usually needs a plumber, tiler or handyman. Prices vary a lot by area, so get 2 or 3 quotes before you start.</div></div>';
  var il=inputsLine();if(il)h+='<p class="note" style="margin:0 0 12px"><b>Built from your answers:</b> '+il+'</p>';
  PL_.items.forEach(function(x){h+='<div class="item"><div class="sq emo">'+x.e+'</div><div class="m"><b>'+x.n+'</b><small style="display:block;color:var(--mute)">Because: '+x.why+'</small></div><div class="r"><b>$'+x.p+'</b><br><button class="buyb" data-help="'+x.n+'" aria-expanded="'+(helpOpen==x.n)+'">'+(helpOpen==x.n?"Close":"🛒 Buy")+'</button></div></div>'+(helpOpen==x.n?helpUI(x.n):"")});
  if(PL_.skipped.length)h+='<p class="note" style="margin:6px 0 14px"><b>Left out:</b> '+PL_.skipped.map(function(s){return s.n+" ("+s.why+")"}).join("; ")+'.</p>';
