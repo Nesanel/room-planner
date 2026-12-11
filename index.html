@@ -183,9 +183,12 @@ input[type=text]{width:100%;font:inherit;padding:11px;border:2px solid var(--lin
 var SW=["#9DB5A0","#E9D9B8","#B58B62","#6B7378","#C9D6E3","#D8B4A0"];
 var S=[
 {k:"intro",t:"intro",q:"",h:""},
-{k:"room",q:"Which room are we working on?",h:"Pick one.",one:1,o:["Living room","Bedroom","Kitchen","Bathroom","Kids’ room","Basement","Office","Other"]},
+{k:"room",q:"Which room are we working on?",h:"Pick one.",one:1,o:["Living room","Bedroom","Kitchen","Dining room","Bathroom","Kids’ room","Basement","Office","Other"]},
 {k:"goal",q:"What do you want to change?",h:"Pick as many as you like.",o:["Look nicer","Feel more spacious","More storage","Cozier and more comfortable","Work better for how we use it","Other"]},
 {k:"bwork",c:isBath,q:"What do you want to change in the bathroom?",h:"Pick as many as you like. Shower, tub, toilet, vanity and tile work usually needs a pro, so it costs more than other rooms.",o:["Just decor and accessories","Shower","Bathtub","Toilet","Sink and vanity","Tile and floors","Not sure, recommend what fits|x"]},
+{k:"klay",c:isKitchen,q:"What shape is your kitchen?",h:"Pick one. This tells us what fits.",one:1,o:["Galley (one or two walls)","L-shaped","U-shaped","Open, with room for an island","Not sure"]},
+{k:"kwork",c:isKitchen,q:"What do you want to change in the kitchen?",h:"Pick as many as you like. Cabinets, counters, floors and appliances cost more and usually need a pro.",o:["Just decor and lighting","Cabinets","Countertops","Backsplash","Island","Stools, table and chairs","Sink and faucet","Appliances","Floors","Not sure, recommend what fits|x"]},
+{k:"buse",c:isBasement,q:"What will you use the basement for?",h:"Pick as many as you like.",o:["TV and hanging out","Kids’ play space","Guest room","Home gym","Storage and laundry","Not sure, recommend what fits|x"]},
 {k:"style",q:"Pick your style",h:"Pick as many as you like.",sw:1,o:["Modern","Cozy and warm","Minimal","Farmhouse","Bright and airy","Eclectic","Coastal","Spanish","Not sure, surprise me|x"]},
 {k:"light",q:"How do you want the room lit?",h:"Pick one. Lighting changes a room more than almost anything.",one:1,o:["Soft and cozy, dimmable","Regular, everyday","Bright, for reading or working","Not sure, recommend what fits"]},
 {k:"fix",q:"Which kinds of lights do you like?",h:"Pick as many as you like.",o:["Floor lamp","Table lamps","Plug-in wall sconces","Ceiling light or chandelier","Pendant lights","LED strip lights","Not sure, recommend what fits|x"]},
@@ -219,12 +222,12 @@ ICO={"Living room":R("#9DB5A0",'<rect y="72" width="160" height="28" fill="#B58B
 "Office":R("#C9D6E3",'<rect y="76" width="160" height="24" fill="#B58B62"/><rect x="24" y="62" width="112" height="8" fill="#9C6B43"/><rect x="34" y="70" width="6" height="14" fill="#9C6B43"/><rect x="120" y="70" width="6" height="14" fill="#9C6B43"/><rect x="56" y="22" width="48" height="34" rx="3" fill="#3E4A4F"/><rect x="61" y="27" width="38" height="24" fill="#9DB5A0"/><rect x="78" y="56" width="4" height="6" fill="#3E4A4F"/><circle cx="126" cy="50" r="8" fill="#E9D9B8"/>'),
 "Other":R("#D8B4A0",'<path d="M80 14l8 26 26 8-26 8-8 26-8-26-26-8 26-8z" fill="#F3EFE7"/><circle cx="34" cy="26" r="5" fill="#E9D9B8"/><circle cx="130" cy="72" r="6" fill="#E9D9B8"/>')};
 ICO={"Living room":"🛋️","Bedroom":"🛏️","Kitchen":"🍳","Bathroom":"🛁","Kids’ room":"🧸","Basement":"🪜","Office":"💻","Other":"✨"};
-Object.assign(ICO,{"One bed":"🛏️","Two beds":"🛏️🛏️","Bunk bed":"🛌","Not sure, recommend what fits":"💡","Just decor and accessories":"🧴","Shower":"🚿","Bathtub":"🛁","Toilet":"🚽","Sink and vanity":"🚰","Tile and floors":"🧱","Vanity light bar":"💡","Wall sconces by the mirror":"🕯️","Ceiling light":"🔆","Lighted mirror":"🪞","Night light":"🌙","Soft and cozy, dimmable":"🌙","Regular, everyday":"🌤️","Bright, for reading or working":"☀️","Floor lamp":"🪔","Table lamps":"🛋️","Plug-in wall sconces":"🕯️","Ceiling light or chandelier":"🔆","Pendant lights":"🏮","LED strip lights":"🌟","Just one":"🧍","Two":"👫","Three or four":"👨‍👩‍👧","Five or more":"👥","Baby or toddler":"🍼","Child":"🧒","Teen":"🎧","Adult":"🧑","Shared by a few people":"👯","Boy or man":"👦","Girl or woman":"👧","Neutral or shared":"⭐","Eclectic":"🎭","Coastal":"🌊","Spanish":"🏺","Everyone":"👨‍👩‍👧‍👦","Adults":"🧑","Pets hang out here":"🐶","Look nicer":"🎨","Feel more spacious":"🪟","More storage":"📦","Cozier and more comfortable":"🧣","Work better for how we use it":"⚙️","Modern":"🏙️","Cozy and warm":"🕯️","Minimal":"🤍","Farmhouse":"🌾","Bright and airy":"☀️","Not sure, surprise me":"🎲","Under $250":"💵","$250 to $750":"💰","$750 to $1,500":"💸","$1,500+":"💎","Not sure":"🤷","Keep everything, just freshen it up":"🧽","Keep everything, add a few new pieces":"➕","Keep the big pieces, replace the rest":"🔄","Replace most things":"🛒","Start fresh":"🆕","Not sure, recommend what makes sense":"💡","I’ll do it myself":"🔨","I’ll hire help for some of it":"🤝","I’ll hire help for everything":"👷","Kids":"🧒","Pets":"🐶","Guests":"🧳","Just adults":"🧑","Dark colors":"🌑","Bold or bright colors":"🌈","Lots of small decor":"🏺","Anything that needs assembly":"🔧","Nothing in particular":"👍","Sofa":"🛋️","Bookshelf":"📚","Rug":"🧶","TV stand":"📺","Curtains":"🪟","Lamp":"💡"});
+Object.assign(ICO,{"One bed":"🛏️","Two beds":"🛏️🛏️","Bunk bed":"🛌","Not sure, recommend what fits":"💡","Just decor and accessories":"🧴","Dining room":"🍽️","Galley (one or two walls)":"🚃","L-shaped":"📐","U-shaped":"🧲","Open, with room for an island":"🏝️","Just decor and lighting":"🪴","Cabinets":"🗄️","Countertops":"🪨","Backsplash":"🧱","Island":"🏝️","Stools, table and chairs":"🪑","Sink and faucet":"🚰","Appliances":"🧊","Floors":"🟫","TV and hanging out":"📺","Kids’ play space":"🧸","Guest room":"🛏️","Home gym":"🏋️","Storage and laundry":"📦","Under-cabinet lights":"🔦","Recessed lights":"⚪","Shower":"🚿","Bathtub":"🛁","Toilet":"🚽","Sink and vanity":"🚰","Tile and floors":"🧱","Vanity light bar":"💡","Wall sconces by the mirror":"🕯️","Ceiling light":"🔆","Lighted mirror":"🪞","Night light":"🌙","Soft and cozy, dimmable":"🌙","Regular, everyday":"🌤️","Bright, for reading or working":"☀️","Floor lamp":"🪔","Table lamps":"🛋️","Plug-in wall sconces":"🕯️","Ceiling light or chandelier":"🔆","Pendant lights":"🏮","LED strip lights":"🌟","Just one":"🧍","Two":"👫","Three or four":"👨‍👩‍👧","Five or more":"👥","Baby or toddler":"🍼","Child":"🧒","Teen":"🎧","Adult":"🧑","Shared by a few people":"👯","Boy or man":"👦","Girl or woman":"👧","Neutral or shared":"⭐","Eclectic":"🎭","Coastal":"🌊","Spanish":"🏺","Everyone":"👨‍👩‍👧‍👦","Adults":"🧑","Pets hang out here":"🐶","Look nicer":"🎨","Feel more spacious":"🪟","More storage":"📦","Cozier and more comfortable":"🧣","Work better for how we use it":"⚙️","Modern":"🏙️","Cozy and warm":"🕯️","Minimal":"🤍","Farmhouse":"🌾","Bright and airy":"☀️","Not sure, surprise me":"🎲","Under $250":"💵","$250 to $750":"💰","$750 to $1,500":"💸","$1,500+":"💎","Not sure":"🤷","Keep everything, just freshen it up":"🧽","Keep everything, add a few new pieces":"➕","Keep the big pieces, replace the rest":"🔄","Replace most things":"🛒","Start fresh":"🆕","Not sure, recommend what makes sense":"💡","I’ll do it myself":"🔨","I’ll hire help for some of it":"🤝","I’ll hire help for everything":"👷","Kids":"🧒","Pets":"🐶","Guests":"🧳","Just adults":"🧑","Dark colors":"🌑","Bold or bright colors":"🌈","Lots of small decor":"🏺","Anything that needs assembly":"🔧","Nothing in particular":"👍","Sofa":"🛋️","Bookshelf":"📚","Rug":"🧶","TV stand":"📺","Curtains":"🪟","Lamp":"💡"});
 HERO=HERO.replace(/<svg[\s\S]*?<\/svg>/,'<svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A room shown before and after a makeover"><defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C79A6B"/><stop offset="1" stop-color="#A07446"/></linearGradient></defs><rect width="160" height="150" fill="#E4DFD3"/><rect x="160" width="160" height="150" fill="#9DB5A0"/><rect y="150" width="320" height="40" fill="url(#fl)"/><path d="M0 164H320M0 178H320" stroke="#000" stroke-opacity=".12"/><rect x="44" y="20" width="64" height="70" rx="3" fill="#BFD8EA"/><circle cx="90" cy="40" r="10" fill="#F6E3A8"/><path d="M76 90V20M44 55h64" stroke="#F3EFE7" stroke-width="4"/><rect x="44" y="20" width="64" height="70" rx="3" fill="none" stroke="#F3EFE7" stroke-width="5"/><rect x="226" y="24" width="48" height="60" rx="2" fill="#F3EFE7"/><circle cx="250" cy="46" r="13" fill="#E9D9B8"/><path d="M232 78q18-24 36 0z" fill="#7E9C86"/><ellipse cx="160" cy="170" rx="112" ry="14" fill="#F3EFE7"/><rect x="74" y="92" width="172" height="44" rx="14" fill="#5F686D"/><rect x="62" y="112" width="196" height="40" rx="14" fill="#7D868B"/><rect x="52" y="102" width="24" height="50" rx="11" fill="#6B7378"/><rect x="244" y="102" width="24" height="50" rx="11" fill="#6B7378"/><rect x="86" y="102" width="30" height="28" rx="9" fill="#E9D9B8" transform="rotate(-8 101 116)"/><rect x="204" y="102" width="30" height="28" rx="9" fill="#D8B4A0" transform="rotate(8 219 116)"/><rect x="18" y="128" width="24" height="24" rx="4" fill="#B58B62"/><path d="M30 128c-14-10-14-26-6-34 4 12 10 20 6 34zM30 128c8-8 18-12 24-26-12 4-22 12-24 26z" fill="#4F7A5C"/><path d="M296 152V86" stroke="#3E4A4F" stroke-width="4"/><path d="M282 86l8-26h12l8 26z" fill="#F6E3A8"/><rect x="158" width="4" height="190" fill="#fff"/><circle cx="160" cy="96" r="14" fill="#fff" stroke="#2E5A4A" stroke-width="3"/><path d="M153 96l6-5v10zM167 96l-6-5v10z" fill="#2E5A4A"/><rect x="10" y="10" width="52" height="22" rx="11" fill="#1F2B26" fill-opacity=".6"/><text x="36" y="25" text-anchor="middle" font-size="12" font-family="sans-serif" font-weight="600" fill="#fff">Before</text><rect x="262" y="10" width="48" height="22" rx="11" fill="#fff" fill-opacity=".9"/><text x="286" y="25" text-anchor="middle" font-size="12" font-family="sans-serif" font-weight="600" fill="#2E5A4A">After</text></svg>');
 HERO=HERO.replace(/<svg[\s\S]*?<\/svg>/,'<svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A cozy sage green living room with a gray sofa, plant and lamp"><defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C79A6B"/><stop offset="1" stop-color="#A07446"/></linearGradient></defs><rect width="320" height="150" fill="#9DB5A0"/><rect y="150" width="320" height="40" fill="url(#fl)"/><path d="M0 164H320M0 178H320" stroke="#000" stroke-opacity=".12"/><rect x="40" y="20" width="64" height="70" rx="3" fill="#BFD8EA"/><circle cx="86" cy="40" r="10" fill="#F6E3A8"/><path d="M72 90V20M40 55h64" stroke="#F3EFE7" stroke-width="4"/><rect x="40" y="20" width="64" height="70" rx="3" fill="none" stroke="#F3EFE7" stroke-width="5"/><rect x="214" y="24" width="52" height="62" rx="2" fill="#F3EFE7"/><circle cx="240" cy="47" r="14" fill="#E9D9B8"/><path d="M220 80q20-26 40 0z" fill="#7E9C86"/><ellipse cx="160" cy="170" rx="112" ry="14" fill="#F3EFE7"/><rect x="74" y="92" width="172" height="44" rx="14" fill="#5F686D"/><rect x="62" y="112" width="196" height="40" rx="14" fill="#7D868B"/><rect x="52" y="102" width="24" height="50" rx="11" fill="#6B7378"/><rect x="244" y="102" width="24" height="50" rx="11" fill="#6B7378"/><rect x="86" y="102" width="30" height="28" rx="9" fill="#E9D9B8" transform="rotate(-8 101 116)"/><rect x="204" y="102" width="30" height="28" rx="9" fill="#D8B4A0" transform="rotate(8 219 116)"/><rect x="14" y="128" width="24" height="24" rx="4" fill="#B58B62"/><path d="M26 128c-14-10-14-26-6-34 4 12 10 20 6 34zM26 128c8-8 18-12 24-26-12 4-22 12-24 26z" fill="#4F7A5C"/><path d="M296 152V86" stroke="#3E4A4F" stroke-width="4"/><path d="M282 86l8-26h12l8 26z" fill="#F6E3A8"/></svg>');
 HERO=HERO.replace(/<h1>[\s\S]*<\/ul>/,'<h1>See your own room, redesigned</h1><p class="hint">Take a photo of your room. We redraw it in a new look and list what to buy to get there.</p><div class="st3"><div><span>📷</span>Your photo</div><div><span>✨</span>Your room, redesigned</div><div><span>🛒</span>What to buy, with prices</div></div><ul class="pts"><li>⏱️ About 2 minutes of taps</li><li>💰 Fits your budget</li></ul>');
 var KEEP=["Sofa","Bookshelf","Rug","TV stand","Curtains","Lamp"];
-var KEEPS={"Living room":KEEP,"Bedroom":["Bed","Dresser","Nightstands","Rug","Curtains","Lamp"],"Kitchen":["Table and chairs","Bar stools","Rug","Light fixture","Shelving","Curtains"],"Bathroom":["Vanity","Mirror","Towel bar","Shower curtain","Bath mat","Light fixture"],"Kids’ room":["Bed","Dresser","Toy storage","Desk","Rug","Lamp"],"Basement":["Sofa","TV stand","Rug","Shelving","Lamp","Storage bins"],"Office":["Desk","Desk chair","Bookshelf","Lamp","Rug","Curtains"],"Other":["Furniture","Rug","Curtains","Lamp","Shelving","Wall art"]};
+var KEEPS={"Living room":KEEP,"Bedroom":["Bed","Dresser","Nightstands","Rug","Curtains","Lamp"],"Kitchen":["Table and chairs","Bar stools","Rug","Light fixture","Shelving","Curtains"],"Bathroom":["Vanity","Mirror","Towel bar","Shower curtain","Bath mat","Light fixture"],"Kids’ room":["Bed","Dresser","Toy storage","Desk","Rug","Lamp"],"Basement":["Sofa","TV stand","Rug","Shelving","Lamp","Storage bins"],"Office":["Desk","Desk chair","Bookshelf","Lamp","Rug","Curtains"],"Dining room":["Table","Chairs","Rug","Light fixture","Sideboard","Curtains"],"Other":["Furniture","Rug","Curtains","Lamp","Shelving","Wall art"]};
 function roomKeep(){return KEEPS[(a.room||[])[0]]||KEEPS.Other}
 function prog(){var h='<div class="prog" aria-hidden="true">';for(var j=0;j<S.length;j++)if(!sk(j))h+='<i class="'+(j<i?"d":j==i?"c":"")+'"></i>';return h+"</div>"}
 function opts(list,key,one,sw){
@@ -233,12 +236,14 @@ function opts(list,key,one,sw){
   var wide=(n==list.length-1&&list.length%2)?" wide":"";
   h+='<button class="opt'+wide+'" aria-pressed="'+on+'" data-l="'+l.replace(/"/g,"&quot;")+'" data-x="'+(ex(o)?1:0)+'">'+(ICO[l]?'<span class="ic">'+ICO[l]+'</span>':'<span class="sw"'+(sw?' style="--c:'+SW[n%6]+'"':"")+'></span>')+'<span class="t">'+l+'</span></button>'});
  return h+"</div>"}
-function sumRows(){var rows=[["Room","room"],["Goal","goal"],["Bathroom work","bwork"],["Style","style"],["Light","light"],["Lights","fix"],["Budget","budget"],["Furniture","stay"],["Work","diy"],["Used by","who"],["People","num"],["Beds","bed"],["Age","age"],["For","gen"],["Keep","keep"],["Avoid","avoid"]],h="";
+function sumRows(){var rows=[["Room","room"],["Goal","goal"],["Bathroom work","bwork"],["Kitchen shape","klay"],["Kitchen work","kwork"],["Basement use","buse"],["Style","style"],["Light","light"],["Lights","fix"],["Budget","budget"],["Furniture","stay"],["Work","diy"],["Used by","who"],["People","num"],["Beds","bed"],["Age","age"],["For","gen"],["Keep","keep"],["Avoid","avoid"]],h="";
  rows.filter(function(r){return !sk(ix(r[1]))}).forEach(function(r){var v=a[r[1]]||[];h+='<div class="sr"><div class="sh"><b>'+r[0]+'</b><button class="mini" data-ed="'+r[1]+'">Edit</button></div><div class="chips">'+(v.length?v.map(function(l){return '<span class="chip">'+(ICO[l]||"")+" "+l+"</span>"}).join(""):'<span class="chip n">Skipped</span>')+"</div></div>"});
  var pc=[];if(pics.length)pc.push("📷 "+pics.length+(pics.length>1?" photos":" photo"));if(dims.l||dims.w)pc.push("📏 "+(dims.l||"?")+" × "+(dims.w||"?")+" ft");
  h+='<div class="sr"><div class="sh"><b>Photos and size</b><button class="mini" data-ed="photo">Edit</button></div><div class="chips">'+(pc.length?pc.map(function(t){return '<span class="chip">'+t+"</span>"}).join(""):'<span class="chip n">Skipped</span>')+"</div></div>";
  return h}
 function ix(k){for(var j=0;j<S.length;j++)if(S[j].k==k)return j}
+function isKitchen(){return /Kitchen/.test((a.room||[])[0]||"")}
+function isBasement(){return /Basement/.test((a.room||[])[0]||"")}
 function isBath(){return /Bathroom/.test((a.room||[])[0]||"")}
 function kid(){return /Bedroom|Kids/.test((a.room||[])[0]||"")}
 function sk(j){var s2=S[j];return !!(s2&&s2.c&&!s2.c())}
@@ -293,7 +298,7 @@ function resOld(){var d=D[tier],tot=0,h='<div class="tog" role="group" aria-labe
  return h}
 function render(){
  sv();var s=S[i],mu=(s.o&&!s.t&&!s.one)||s.t=="keep",sg=s.o&&!s.t&&s.one,hn=(s.h||"").replace(/^Pick (one|as many as you like)\.\s*/,""),h=prog()+(i>1?'<div class="saved">✓ Progress saved · <button class="lk so" data-so="1">Start over</button></div>':"")+"<h1>"+s.q+"</h1>"+(mu?'<div class="pill m">✓ Pick as many as you like</div>':sg?'<div class="pill">Pick one</div>':"")+(hn?'<p class="hint">'+hn+"</p>":"");
- if(s.k=="fix")s.o=isBath()?FIXB:FIXL;
+ if(s.k=="fix")s.o=isBath()?FIXB:isKitchen()?FIXK:FIXL;
  if(s.t=="intro"){var sr=sd&&sd.a&&sd.a.room&&sd.a.room[0];h=(sr?'<div class="resume"><div><b>Welcome back</b><small>Your '+sr.toLowerCase()+' plan is saved.</small></div><button class="btn" data-res="1">Continue</button></div>':"")+HERO}
  else if(s.t=="photo"){h+=(pics.length?"":'<div class="tip" style="margin:0 0 14px"><span>✨</span><div><b>This is the photo we redesign.</b> With it, you see your own room in the new look. Without it, you only see examples.</div></div>')+'<div class="thumbs">'+pics.map(function(p,n){return '<div class="th"><img src="'+p+'" alt="Room photo '+(n+1)+'"><button class="x" data-rm="'+n+'" aria-label="Remove photo">×</button></div>'}).join("")+'</div><label class="drop" for="pf">'+(pics.length?"+ Add another angle":"Tap to add photos, or paste them")+'</label><input id="pf" type="file" accept="image/*" multiple hidden>'
   +'<h1 style="font-size:20px;margin-top:26px">Room size (optional)</h1><div class="field"><label>Length (ft)<input type="number" id="dl" value="'+(dims.l||"")+'" inputmode="numeric"></label><label>Width (ft)<input type="number" id="dw" value="'+(dims.w||"")+'" inputmode="numeric"></label><label>Ceiling (ft)<input type="number" id="dc" value="'+(dims.c||"")+'" inputmode="numeric"></label></div><div class="tip"><span>📏</span><div><b>No tape measure?</b> About 4 steps per 10 feet. Or skip and we’ll estimate from your photo.</div></div>'}
@@ -330,7 +335,7 @@ app.addEventListener("input",function(e){if(e.target.id=="ft")fb.text=e.target.v
 /* Start over: forget every answer, the photo and the saved plan */
 function resetAll(){fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};det={};showSample=false;helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;sd=null;ret=null;lastGen=null;autoDone={};try{localStorage.removeItem("rp");localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
 /* Switching rooms: drop what belonged to the old room, keep general answers (style, colors, light, budget, who) */
-function roomChanged(){delete a.bwork;delete a.fix;delete a.keep;delete a.bed;extras=[];styleSel={};helpOpen="";pics=[];pic="";det={};gen={};lastGen=null;autoDone={};showSample=false;dims={};swap={};try{localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
+function roomChanged(){delete a.bwork;delete a.klay;delete a.kwork;delete a.buse;delete a.fix;delete a.keep;delete a.bed;extras=[];styleSel={};helpOpen="";pics=[];pic="";det={};gen={};lastGen=null;autoDone={};showSample=false;dims={};swap={};try{localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
 nx.onclick=function(){if(S[i].t=="fb"&&!fbDone){sendFb();return}if(S[i].t=="fb"){resetAll()}else if(i==0&&sd){resetAll();i=1}else if(ret!=null){i=ret;ret=null}else{i++;while(i<S.length-1&&sk(i))i++}render()};
 bk.onclick=function(){if(ret!=null){i=ret;ret=null;render()}else if(i>0){i--;while(i>0&&sk(i))i--;render()}};
 var sd=null;try{sd=JSON.parse(localStorage.getItem("rp"));if(sd&&!(sd.i>=1&&sd.a&&sd.a.room))sd=null}catch(x){sd=null}
@@ -473,6 +478,16 @@ var CATALOG={
   {n:"Blush and gold",sw:["#E8C4C0","#C9A24B"],kw:"blush gold",paint:"Blush pink"},
   {n:"Ocean blue and sand",sw:["#5B8DB8","#E6D3A3"],kw:"coastal blue",paint:"Sea glass blue"}],
  styles:[
+  {cat:"Countertop",match:/new countertops/i,opts:["Quartz","Granite","Butcher block","Marble","Laminate"]},
+  {cat:"Cabinets",match:/refacing|new cabinets/i,opts:["Shaker","Flat slab","Glass front","Two-tone"]},
+  {cat:"Pulls",match:/pulls and knobs/i,opts:["Matte black","Brushed brass","Brushed nickel","Leather"]},
+  {cat:"Stools",match:/stools/i,opts:["Backless","With backs","Swivel","Woven"]},
+  {cat:"Island",match:/kitchen island/i,opts:["With seating","With storage","Butcher block top","Painted base"]},
+  {cat:"Bed",match:/bed frame|headboard|bunk bed|twin bed/i,opts:["Upholstered","Wood","Metal","Platform","Canopy"]},
+  {cat:"Dining table",match:/dining table|table and .* chairs/i,opts:["Round","Rectangle","Extendable","Farmhouse wood","Glass top"]},
+  {cat:"Dining chairs",match:/dining chairs/i,opts:["Upholstered","Wood","Woven","Mixed"]},
+  {cat:"Sofa",match:/sectional|sleeper sofa/i,opts:["L-shaped","Modular","With chaise","Reclining"]},
+  {cat:"Floor",match:/vinyl|flooring|carpet tiles/i,opts:["Light wood look","Dark wood look","Stone look","Patterned"]},
   {cat:"Shower curtain",match:/shower curtain/i,opts:["Linen","Waffle","Striped","Patterned"]},
   {cat:"Shower head",match:/shower head/i,opts:["Rainfall","Handheld combo","Matte black","Brushed nickel","Chrome"]},
   {cat:"Shower door",match:/shower door/i,opts:["Frameless","Sliding","Black frame"]},
@@ -506,17 +521,17 @@ function kp(){return has("who",/Kids|Pets/)}
 var PAINTS={"Modern":"Warm gray","Cozy and warm":"Warm taupe","Minimal":"Soft white","Farmhouse":"Sage green","Bright and airy":"Soft white","Eclectic":"Deep teal","Coastal":"Sea glass blue","Spanish":"Terracotta"};
 /* ===== STYLE: search word + one signature piece per style (living/office name, bathroom name, prices) ===== */
 var STYLEX={
- "Modern":{kw:"modern",e:"🖤",n:"Black metal accent table",b:"Matte black bath accessories set",p:[60,120,250],bp:[40,80,160]},
- "Cozy and warm":{kw:"cozy",e:"🧶",n:"Chunky knit throw and sheepskin",b:"Wood bath tray and waffle towels",p:[40,80,150],bp:[35,60,110]},
- "Minimal":{kw:"minimalist",e:"🪵",n:"Low oak bench",b:"Floating wall shelf",p:[80,160,320],bp:[30,60,120]},
- "Farmhouse":{kw:"farmhouse",e:"🧺",n:"Rustic wood shelf and baskets",b:"Wood ladder towel rack",p:[50,100,200],bp:[40,70,140]},
- "Bright and airy":{kw:"scandinavian",e:"🪞",n:"Large round mirror to bounce light",b:"Sheer cafe curtain",p:[60,130,260],bp:[20,35,60]},
- "Eclectic":{kw:"boho eclectic",e:"🖼️",n:"Gallery wall of mixed frames",b:"Patterned bath rug",p:[60,120,240],bp:[25,45,80]},
- "Coastal":{kw:"coastal",e:"🐚",n:"Rattan accent chair",b:"Rattan basket and striped towels",p:[120,220,450],bp:[35,60,110]},
- "Spanish":{kw:"spanish style",e:"🏺",n:"Terracotta pots and wrought-iron mirror",b:"Talavera tile accent",p:[60,140,300],bp:[60,150,300]}};
+ "Modern":{k:"Black and white canister set",kw:"modern",e:"🖤",n:"Black metal accent table",b:"Matte black bath accessories set",p:[60,120,250],bp:[40,80,160]},
+ "Cozy and warm":{k:"Wood cutting boards and linen towels",kw:"cozy",e:"🧶",n:"Chunky knit throw and sheepskin",b:"Wood bath tray and waffle towels",p:[40,80,150],bp:[35,60,110]},
+ "Minimal":{k:"Matching glass canisters",kw:"minimalist",e:"🪵",n:"Low oak bench",b:"Floating wall shelf",p:[80,160,320],bp:[30,60,120]},
+ "Farmhouse":{k:"Stoneware crocks and wood bowls",kw:"farmhouse",e:"🧺",n:"Rustic wood shelf and baskets",b:"Wood ladder towel rack",p:[50,100,200],bp:[40,70,140]},
+ "Bright and airy":{k:"White ceramic serving set",kw:"scandinavian",e:"🪞",n:"Large round mirror to bounce light",b:"Sheer cafe curtain",p:[60,130,260],bp:[20,35,60]},
+ "Eclectic":{k:"Mix-and-match colorful dishes",kw:"boho eclectic",e:"🖼️",n:"Gallery wall of mixed frames",b:"Patterned bath rug",p:[60,120,240],bp:[25,45,80]},
+ "Coastal":{k:"Rattan counter baskets",kw:"coastal",e:"🐚",n:"Rattan accent chair",b:"Rattan basket and striped towels",p:[120,220,450],bp:[35,60,110]},
+ "Spanish":{k:"Hand-painted Talavera bowls",kw:"spanish style",e:"🏺",n:"Terracotta pots and wrought-iron mirror",b:"Talavera tile accent",p:[60,140,300],bp:[60,150,300]}};
 function stys(){return (a.style||[]).map(lab).filter(function(s){return STYLEX[s]}).slice(0,2)}
 function styKw(){var s=stys()[0];return s?STYLEX[s].kw:""}
-function sigRules(bath){return Object.keys(STYLEX).map(function(s){var x=STYLEX[s];return {e:x.e,n:bath?x.b:x.n,p:bath?x.bp:x.p,f:function(){return stys().indexOf(s)>=0?"Signature piece for your "+(s=="Spanish"?s:s.toLowerCase())+" style":null}}})}
+function sigRules(kind){return Object.keys(STYLEX).map(function(s){var x=STYLEX[s];return {e:x.e,n:kind=="bath"?x.b:kind=="kitchen"?x.k:x.n,p:kind=="bath"?x.bp:kind=="kitchen"?[30,60,120]:x.p,f:function(){return stys().indexOf(s)>=0?"Signature piece for your "+(s=="Spanish"?s:s.toLowerCase())+" style":null}}})}
 function hireF(){return has("diy",/everything/)?1:has("diy",/some/)?0.5:0}
 /* ===== LIGHTING: from "How do you want the room lit?" and "Which kinds of lights?" ===== */
 function lt(){var v=A_("light");return /Soft/.test(v)?"dim":/Bright/.test(v)?"bright":/Regular/.test(v)?"reg":""}
@@ -597,9 +612,124 @@ ROOMS.bath=[
  {e:"🪴",n:"A plant that likes humidity",p:[15,30,50],f:function(){return has("avoid",/small decor/)?null:"Brings life, and bathrooms are perfect for ferns"}},
  {e:"🪜",n:"Step stool and non-slip mat",p:[25,35,50],f:function(){return has("who",/Kids/)?"Kids use this bathroom":null}},
  {e:"🙋",n:"Plumber or installer",p:[0,350,700],f:function(){return (bw(/Shower|Bathtub|Toilet|Sink|Tile/))?"The bigger pieces need a pro to install":hireF()?"You said you would hire help":null}}];
-function rkey(){var r=(a.room||[])[0]||"";return /Bathroom/.test(r)?"bath":/Office/.test(r)?"office":"living"}
-[ROOMS.living,ROOMS.office].forEach(function(R){R.splice.apply(R,[1,0].concat(LIGHTS));R.splice.apply(R,[1,0].concat(sigRules(0)))});
-ROOMS.bath.splice.apply(ROOMS.bath,[1,0].concat(sigRules(1)));
+/* ===== KITCHEN ===== kw(x): wants to change x (or "Not sure" and replacing most things) */
+function kw(rx){return has("kwork",rx)||(has("kwork",/Not sure/)&&has("stay",/Replace most|Start fresh/))}
+function galley(){return has("klay",/Galley/)}
+function isl(ti){return has("klay",/island/)||(kw(/Island/)&&!galley()&&ti>0)}
+function anyKFix(){return /Pendant|Under-cabinet|Ceiling light|Recessed/.test(A_("fix"))}
+function freshOnly(){return has("stay",/just freshen|add a few new/)}
+ROOMS.kitchen=[
+ {e:"🎨",n:function(){return col().paint+" kitchen paint (scrubbable)"},p:[60,80,100],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors and wipes clean"}},
+ LIGHTS[0],
+ {e:"🏮",n:"Pendant lights",p:[80,180,400],f:function(ti){return fx(/Pendant/)?WIRED:(!anyKFix()&&isl(ti))?"Light over the island where you work. Hardwired, so plan on an electrician":null}},
+ {e:"🔦",n:"Under-cabinet LED lights",p:[40,90,180],f:function(){return fx(/Under-cabinet/)?"You picked it. Plug-in kits need no electrician":anyKFix()?null:"Lights the counters where you chop and cook. Plug-in kits need no electrician"}},
+ {e:"🔆",n:"Ceiling light",p:[50,120,280],f:function(){return fx(/^Ceiling light|\|Ceiling light/)?WIRED:null}},
+ {e:"⚪",n:"Recessed lights",p:[0,500,1000],f:function(){return fx(/Recessed/)?"You picked it. An electrician installs them":null}},
+ {e:"🗄️",n:"Cabinet paint kit",p:[120,0,0],f:function(){return kw(/Cabinets/)?"Paint makes old cabinets look new for little money":null}},
+ {e:"🗄️",n:"Cabinet refacing (new doors and drawer fronts)",p:[0,3000,0],f:function(){return kw(/Cabinets/)?"New doors on your existing cabinets, for much less than new ones"+PRO:null}},
+ {e:"🗄️",n:"New cabinets",p:[0,0,9000],f:function(){return kw(/Cabinets/)?"A full cabinet upgrade"+PRO:null}},
+ {e:"🔩",n:"New cabinet pulls and knobs",p:[40,80,160],f:function(ti){return kw(/Cabinets/)&&ti==2?null:"The cheapest way to update your cabinets"}},
+ {e:"🪨",n:"Countertop refinishing kit",p:[100,0,0],f:function(){return kw(/Countertops/)?"Covers worn counters in a weekend":null}},
+ {e:"🪨",n:"New countertops",p:[0,2500,5000],f:function(){return kw(/Countertops/)?"The surface you use most, in a stone you love"+PRO:null}},
+ {e:"🧱",n:"Peel-and-stick backsplash",p:[80,0,0],f:function(){return kw(/Backsplash/)?"A new look in an afternoon, no grout":null}},
+ {e:"🧱",n:"Tile backsplash",p:[0,700,1500],f:function(){return kw(/Backsplash/)?"Protects the wall and adds pattern"+PRO+" (tiler)":null}},
+ {e:"🛒",n:"Rolling kitchen cart",p:[120,200,0],asm:1,f:function(ti){return kw(/Island/)&&(galley()||ti==0)?(galley()?"A narrow kitchen fits a rolling cart better than an island":"Extra counter space you can move"):null}},
+ {e:"🏝️",n:"Kitchen island",p:[0,900,2500],asm:1,f:function(){return kw(/Island/)&&!galley()?"Extra counter space and a place to sit":null}},
+ {e:"🪑",n:function(){return "Counter stools, set of "+(has("num",/Three|Five/)?"3":"2")},p:[100,240,500],f:function(ti){return kw(/Stools|Island/)&&isl(ti)?"Seats at the island":null}},
+ {e:"🍽️",n:function(){return "Table and "+(has("num",/Five/)?"6":"4")+" chairs"},p:[200,500,1100],asm:1,f:function(ti){return kw(/Stools/)&&!isl(ti)?"A place to eat in the kitchen":null}},
+ {e:"🚰",n:"New kitchen faucet",p:[90,0,0],f:function(){return kw(/Sink/)?"A new faucet freshens the sink for little money":null}},
+ {e:"🚰",n:"New sink and faucet",p:[0,600,1300],f:function(){return kw(/Sink/)?"You want to change the sink"+PRO+" (plumber)":null}},
+ {e:"🧊",n:"New appliance set (fridge, range, dishwasher)",p:[0,3000,7000],f:function(){return kw(/Appliances/)?"Matching appliances change the whole kitchen. Stores usually deliver and install":null}},
+ {e:"🟫",n:"Peel-and-stick vinyl floor",p:[150,0,0],f:function(){return kw(/Floors/)?"Covers an old floor in a weekend":null}},
+ {e:"🟫",n:"New flooring (luxury vinyl or tile)",p:[0,1500,3500],f:function(){return kw(/Floors/)?"Water-resistant and easy to clean"+PRO:null}},
+ {e:"🧶",n:function(){return kp()?"Washable runner rug":"Runner rug"},p:[30,60,120],f:function(){return "Softer underfoot where you stand and cook"}},
+ {e:"📐",n:"Open wall shelves",p:[40,90,200],asm:1,f:function(){return has("goal",/storage|spacious/)?"Storage that keeps the room feeling open":null}},
+ {e:"🧺",n:"Pantry and drawer organizers",p:[40,90,180],f:function(){return has("goal",/storage|Work better/)?"Everything has a place":null}},
+ {e:"🪟",n:"Window shade or cafe curtain",p:[25,50,100],f:function(){return has("stay",/add a few new/)?null:"Privacy and softer light, if you have a window"}},
+ {e:"🌿",n:"Herb plants and planters",p:[20,35,60],f:function(){return "Fresh herbs and something green"}},
+ {e:"🍋",n:"Fruit bowl, utensil crock and tray",p:[30,60,120],f:function(){return has("avoid",/small decor/)?null:"Styles the counters without clutter"}},
+ {e:"🙋",n:"Contractor or installer",p:[0,600,1500],f:function(){return kw(/Cabinets|Countertops|Backsplash|Sink|Floors/)||fx(/Recessed/)?"The bigger jobs need a pro":hireF()?"You said you would hire help":null}}];
+
+/* ===== DINING ROOM ===== */
+function seats(){return has("num",/Five/)?6:4}
+ROOMS.dining=[
+ {e:"🎨",n:function(){return col().paint+" paint"},p:[70,70,100],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors"}},
+ {e:"🔆",n:"Chandelier or pendant over the table",p:[80,200,450],f:function(){return anyFix()?null:"The one light every dining table needs. Hardwired, so plan on an electrician"}},
+ {e:"🍽️",n:function(){return "Dining table for "+seats()},p:[200,500,1200],asm:1,f:function(){return has("stay",/Replace most|Start fresh/)||has("goal",/Work better/)?"Sized for "+seats()+" people":null}},
+ {e:"🪑",n:function(){return "Dining chairs, set of "+seats()},p:[160,400,900],asm:1,f:function(){return has("stay",/Keep the big|Replace most|Start fresh/)?"Comfortable seats for "+seats():null}},
+ {e:"🧶",n:function(){return kp()?"Washable rug for under the table":"Rug for under the table"},p:[90,180,400],f:function(){return has("stay",/just freshen/)?null:"Big enough that chairs stay on it when pulled out"}},
+ {e:"🗄️",n:"Sideboard or buffet",p:[0,300,700],asm:1,f:function(){return has("goal",/storage/)||has("stay",/Replace most|Start fresh/)?"Storage for dishes and a surface for serving":null}},
+ {e:"🖼️",n:"Art or mirror for the main wall",p:[60,130,280],f:function(){return "Gives the room a focal point"}},
+ {e:"🪟",n:"Curtains and rod",p:[50,90,200],f:function(){return has("stay",/add a few new/)?null:"Softens the light and the echo"}},
+ {e:"🌿",n:"Table centerpiece",p:[25,50,100],f:function(){return has("avoid",/small decor/)?null:"Finishes the table"}},
+ {e:"🪑",n:"Chair pads or slipcovers",p:[40,70,0],f:function(){return kp()?"Easy to wash with kids and pets":has("goal",/Cozier/)?"Softer seats for long meals":null}},
+ {e:"🙋",n:"Help with assembly and hanging lights",p:[100,175,300],f:function(){return hireF()?"You said you would hire help":null}}];
+
+/* ===== BEDROOM ===== */
+function bedName(){return has("bed",/Bunk/)?"Bunk bed":has("bed",/Two/)?"Two twin bed frames":"Bed frame"}
+ROOMS.bedroom=[
+ {e:"🎨",n:function(){return col().paint+" paint"},p:[70,70,100],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors"}},
+ {e:"🪔",n:"Bedside lamps, pair",p:[50,110,220],f:function(){return anyFix()?null:"Soft light for reading in bed. Plugs in"}},
+ {e:"🛏️",n:"Bedding set (duvet, sheets, pillows)",p:[80,170,350],f:function(){return "The fastest way to change how the bed looks"}},
+ {e:"🛏️",n:function(){return bedName()},p:[150,350,800],asm:1,f:function(){return has("stay",/Replace most|Start fresh/)?"You chose to replace most things":has("bed",/Two|Bunk/)?"Fits the bed setup you picked":null}},
+ {e:"🛏️",n:"Upholstered headboard",p:[70,160,0],f:function(){return has("stay",/add a few new|Keep the big/)?"Makes your bed look new without replacing it":null}},
+ {e:"💤",n:"New mattress",p:[0,500,1100],f:function(){return has("stay",/Start fresh/)?"You are starting fresh":null}},
+ {e:"🗄️",n:"Nightstands, pair",p:[80,200,450],asm:1,f:function(){return has("stay",/Keep the big|Replace most|Start fresh/)?"A spot for a lamp, phone and book on each side":null}},
+ {e:"🧥",n:"Dresser",p:[150,350,800],asm:1,f:function(){return has("goal",/storage/)||has("stay",/Replace most|Start fresh/)?"Clothes storage that fits the room":null}},
+ {e:"🚪",n:"Closet organizer",p:[60,150,400],asm:1,f:function(){return has("goal",/storage|Work better/)?"Fits much more in the closet you have":null}},
+ {e:"🧶",n:"Rug by the bed",p:[80,180,400],f:function(){return has("stay",/just freshen/)?null:"Something soft to step on in the morning"}},
+ {e:"🪟",n:"Blackout curtains and rod",p:[50,100,220],f:function(){return has("stay",/add a few new/)?null:"A darker room for better sleep"}},
+ {e:"🖼️",n:"Art above the bed",p:[60,120,250],f:function(){return "Gives the bed wall a focal point"}},
+ {e:"🪞",n:"Full-length mirror",p:[40,100,220],f:function(){return has("goal",/spacious/)?"Makes the room feel bigger":null}},
+ {e:"🛋️",n:"Throw blanket and extra pillows",p:[40,70,140],f:function(){return has("goal",/Cozier/)?"You wanted cozier and more comfortable":null}},
+ {e:"🪴",n:"Plants",p:[20,50,100],f:function(){return "Brings life, easy to keep"}},
+ {e:"🙋",n:"Help with painting and assembly",p:[150,250,450],f:function(){return hireF()?"You said you would hire help":null}}];
+
+/* ===== KIDS' ROOM ===== */
+function baby(){return has("age",/Baby/)}
+ROOMS.kids=[
+ {e:"🎨",n:function(){return col().paint+" washable paint"},p:[60,60,90],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors and wipes clean"}},
+ {e:"🌙",n:"Kid-friendly lamp and a night light",p:[40,80,150],f:function(){return anyFix()?null:"Bright for play, soft for bedtime. Plugs in"}},
+ {e:"🛏️",n:"Kids' bedding set",p:[60,120,220],f:function(){return baby()?null:"Easy to wash, fun to pick"}},
+ {e:"🍼",n:"Crib",p:[150,300,600],asm:1,f:function(){return baby()&&!has("stay",/just freshen|add a few/)?"A safe place to sleep":null}},
+ {e:"🛏️",n:function(){return has("bed",/Bunk/)?"Bunk bed":has("bed",/Two/)?"Two twin beds":"Twin bed frame"},p:[150,350,750],asm:1,f:function(){return baby()?null:has("bed",/Bunk/)?"Fits two kids and saves floor space":has("bed",/Two/)?"A bed for each kid":has("stay",/Replace most|Start fresh/)?"You chose to replace most things":null}},
+ {e:"🧸",n:"Toy storage with bins",p:[60,140,300],asm:1,f:function(){return has("age",/Teen|Adult/)?null:"Easy cleanup kids can do themselves"}},
+ {e:"✏️",n:"Kids' desk and chair",p:[0,150,350],asm:1,f:function(){return has("age",/Child|Teen/)?"A spot for homework and drawing":null}},
+ {e:"📚",n:"Book ledges",p:[30,60,120],asm:1,f:function(){return has("age",/Baby|Child/)?"Covers face out, so kids pick their own books":null}},
+ {e:"🧶",n:"Washable play rug",p:[50,110,220],f:function(){return has("stay",/just freshen/)?null:"Soft for play and easy to clean"}},
+ {e:"🪟",n:"Blackout curtains",p:[45,90,180],f:function(){return has("stay",/add a few new/)?null:"Better naps and bedtimes"}},
+ {e:"⭐",n:"Removable wall decals",p:[25,40,0],f:function(){return has("age",/Teen|Adult/)?null:"Fun now, peel off when they outgrow it"}},
+ {e:"🖼️",n:"Art and photo wall",p:[0,80,180],f:function(){return has("age",/Teen/)?"Lets a teen make the room their own":null}},
+ {e:"🗄️",n:"Dresser",p:[150,300,650],asm:1,f:function(){return has("goal",/storage/)||has("stay",/Replace most|Start fresh/)?"Clothes storage at a kid-friendly height":null}},
+ {e:"🔒",n:"Furniture wall anchors",p:[15,15,15],f:function(){return has("age",/Baby|Child/)?"Keeps dressers and shelves from tipping over":null}},
+ {e:"🙋",n:"Help with assembly",p:[100,175,300],f:function(){return hireF()?"You said you would hire help":null}}];
+
+/* ===== BASEMENT ===== bu(x): planned use (Not sure = TV and hanging out) */
+function bu(rx){return has("buse",rx)||(has("buse",/Not sure/)&&rx.test("TV and hanging out"))}
+ROOMS.basement=[
+ {e:"🎨",n:function(){return col().paint+" paint (mold-resistant)"},p:[80,80,110],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors and handles basement damp"}},
+ {e:"🔆",n:function(ti){return ["Plug-in LED lamps for dark corners","Flush ceiling lights","Recessed lights"][ti]},p:[60,250,900],f:function(ti){return anyFix()?null:["Basements are dark. These plug in, no electrician","Light the whole room evenly"+PRO+" (electrician)","Clean, bright light everywhere"+PRO+" (electrician)"][ti]}},
+ {e:"💨",n:"Dehumidifier",p:[180,220,300],f:function(){return "Basements get damp. This keeps it fresh and protects new things"}},
+ {e:"🟫",n:"Interlocking carpet tiles",p:[200,0,0],f:function(){return freshOnly()?null:"A warmer floor you can lay yourself"}},
+ {e:"🟫",n:"Waterproof vinyl plank floor",p:[0,1500,3200],f:function(){return freshOnly()?null:"Waterproof, so it handles basement moisture"+PRO}},
+ {e:"🧶",n:"Area rug",p:[80,180,400],f:function(){return has("stay",/just freshen/)?null:"Warms up a hard floor"}},
+ {e:"🛋️",n:"Sectional sofa",p:[450,900,1800],asm:1,f:function(){return bu(/TV/)&&!freshOnly()?"Room for everyone on movie night":null}},
+ {e:"📺",n:"TV stand or media console",p:[100,220,450],asm:1,f:function(){return bu(/TV/)?"Hides cables and holds games":null}},
+ {e:"🛋️",n:"Throw pillows and blankets",p:[40,70,140],f:function(){return bu(/TV/)?"Makes it cozy down there":null}},
+ {e:"🧸",n:"Foam play mats",p:[60,100,180],f:function(){return bu(/play/)?"Soft for tumbles":null}},
+ {e:"🧺",n:"Toy storage with bins",p:[60,140,300],asm:1,f:function(){return bu(/play/)?"Easy cleanup kids can do themselves":null}},
+ {e:"🛏️",n:"Sleeper sofa or daybed",p:[350,700,1400],asm:1,f:function(){return bu(/Guest/)?"A bed for guests, a couch the rest of the time":null}},
+ {e:"🛏️",n:"Guest bedding set",p:[60,120,220],f:function(){return bu(/Guest/)?"Fresh sheets and pillows ready for guests":null}},
+ {e:"🏋️",n:"Rubber gym floor tiles",p:[80,160,320],f:function(){return bu(/gym/)?"Protects the floor and quiets drops":null}},
+ {e:"🪞",n:"Gym wall mirror",p:[80,150,300],f:function(){return bu(/gym/)?"To check your form":null}},
+ {e:"📦",n:"Heavy-duty shelving units",p:[80,180,400],asm:1,f:function(){return bu(/Storage/)||has("goal",/storage/)?"Gets things up off the floor":null}},
+ {e:"🧺",n:"Laundry folding table and baskets",p:[60,120,250],asm:1,f:function(){return bu(/laundry/)?"A clean spot to sort and fold":null}},
+ {e:"🙋",n:"Contractor or electrician",p:[0,500,1200],f:function(){return !freshOnly()||!anyFix()?"New floors and ceiling lights need a pro":hireF()?"You said you would hire help":null}}];
+
+function rkey(){var r=(a.room||[])[0]||"";return /Bathroom/.test(r)?"bath":/Office/.test(r)?"office":/Kitchen/.test(r)?"kitchen":/Dining/.test(r)?"dining":/Kids/.test(r)?"kids":/Bedroom/.test(r)?"bedroom":/Basement/.test(r)?"basement":"living"}
+[ROOMS.living,ROOMS.office,ROOMS.bedroom,ROOMS.kids,ROOMS.basement,ROOMS.dining].forEach(function(R){R.splice.apply(R,[1,0].concat(LIGHTS));R.splice.apply(R,[1,0].concat(sigRules("")))});
+ROOMS.bath.splice.apply(ROOMS.bath,[1,0].concat(sigRules("bath")));
+ROOMS.kitchen.splice.apply(ROOMS.kitchen,[1,0].concat(sigRules("kitchen")));
 function planOf(t){var ti={low:0,mid:1,high:2}[t],R=ROOMS[rkey()],items=[],skipped=[];
  R.forEach(function(r){var nm=typeof r.n=="function"?r.n(ti):r.n,pr=r.p[ti];if(!pr)return;var why=r.f(ti);if(!why){var s=r.sk&&r.sk();if(s)skipped.push({n:nm,why:s});return}
   if(r.asm&&has("avoid",/assembly/)){skipped.push({n:nm,why:"you asked to avoid things that need assembly"});return}
@@ -617,11 +747,12 @@ function keepUI(){if(API_URL&&pics.length){
   return '<div class="tip"><span>🙏</span><div><b>We couldn’t look at your photo just now.</b> <button class="mini" data-redet="1">Try again</button> or tap Next to skip.</div></div>'}
  return opts(roomKeep(),"keep")}
 var FIXL=["Floor lamp","Table lamps","Plug-in wall sconces","Ceiling light or chandelier","Pendant lights","LED strip lights","Not sure, recommend what fits|x"];
+var FIXK=["Pendant lights","Under-cabinet lights","Ceiling light","Recessed lights","Not sure, recommend what fits|x"];
 var FIXB=["Vanity light bar","Wall sconces by the mirror","Ceiling light","Lighted mirror","Night light","Not sure, recommend what fits|x"];
-var KEEPMAP=[[/Shower curtain/i,/shower curtain/i],[/shower head|shower door/i,/shower(?! curtain)/i],[/bathtub|tub refinish/i,/tub/i],[/New toilet|toilet seat/i,/toilet/i],[/vanity with|faucet/i,/vanity|sink|faucet/i],[/tile/i,/tile/i],[/^Mirror/i,/mirror/i],[/Towel bar/i,/towel bar|hardware/i],[/Bath mat/i,/bath mat/i],[/Vanity light|^Ceiling light|Lighted mirror/i,/light fixture|vanity light|ceiling light|lighted mirror/i],[/rug/i,/rug|carpet/i],[/^New sofa/i,/sofa|couch/i],[/curtain/i,/curtain|drape|blind/i],[/tables/i,/table/i],[/art/i,/art|picture|painting|frame/i],[/lamp|lighting|sconce/i,/lamp|light|chandelier/i],[/^Plants/i,/plant/i],[/Ergonomic desk chair|^Second chair|^Guest chair/i,/chair/i],[/^Second desk/i,/desk/i],[/storage|shelv/i,/shelf|shelves|bookcase|bookshelf|cabinet/i]];
+var KEEPMAP=[[/refacing|New cabinets/i,/cabinet/i],[/countertop/i,/counter/i],[/stools/i,/stool/i],[/Table and .* chairs|Dining table/i,/table/i],[/Dining chairs/i,/chair/i],[/island|kitchen cart/i,/island|cart/i],[/Bed frame|Bunk bed|twin bed|Toddler bed|^Crib/i,/bed|crib/i],[/headboard/i,/headboard/i],[/Dresser/i,/dresser/i],[/Nightstands/i,/nightstand/i],[/Sideboard/i,/sideboard|buffet/i],[/Sectional|Sleeper sofa/i,/sofa|couch|sectional/i],[/TV stand/i,/tv/i],[/New appliance/i,/fridge|refrigerator|stove|range|oven|dishwasher/i],[/Shower curtain/i,/shower curtain/i],[/shower head|shower door/i,/shower(?! curtain)/i],[/bathtub|tub refinish/i,/tub/i],[/New toilet|toilet seat/i,/toilet/i],[/vanity with|faucet/i,/vanity|sink|faucet/i],[/tile/i,/tile/i],[/^Mirror/i,/mirror/i],[/Towel bar/i,/towel bar|hardware/i],[/Bath mat/i,/bath mat/i],[/Vanity light|^Ceiling light|Lighted mirror/i,/light fixture|vanity light|ceiling light|lighted mirror/i],[/rug/i,/rug|carpet/i],[/^New sofa/i,/sofa|couch/i],[/curtain/i,/curtain|drape|blind/i],[/tables/i,/table/i],[/art/i,/art|picture|painting|frame/i],[/lamp|lighting|sconce/i,/lamp|light|chandelier/i],[/^Plants/i,/plant/i],[/Ergonomic desk chair|^Second chair|^Guest chair/i,/chair/i],[/^Second desk/i,/desk/i],[/storage|shelv/i,/shelf|shelves|bookcase|bookshelf|cabinet/i]];
 var tierTouched=false;
 function autoTier(){var b=bud(),best="low";["low","mid","high"].forEach(function(t){if(dsum(t)<=b)best=t});return best}
-function inputsLine(){var out=[];["room","goal","bwork","style","light","fix","who","num","stay","diy","budget"].forEach(function(k){var v=(a[k]||[]).map(lab).filter(function(x){return !/^Not sure/.test(x)});if(v.length)out.push(v.join(", "))});return out.join(" · ")}
+function inputsLine(){var out=[];["room","goal","bwork","klay","kwork","buse","style","light","fix","who","num","stay","diy","budget"].forEach(function(k){var v=(a[k]||[]).map(lab).filter(function(x){return !/^Not sure/.test(x)});if(v.length)out.push(v.join(", "))});return out.join(" · ")}
 /* Set this to your server address once it is running (see backend/README.md). Leave empty to hide the feature. */
 var API_URL="https://room-planner-mhrb.onrender.com";
 var gen={},showSample=false,lastGen=null,autoDone={};
@@ -660,7 +791,7 @@ function resDemo(){col();var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living
    h+=P+C+SL(d.img,D.before,"Example "+nm+" in the "+d.n+" look","Example "+nm+" before","Example: "+d.n)+'<p class="note" style="text-align:center;margin:-4px 0 14px">Drag the arrow to see the room before.'+(dsum(tier)<=bud()?" This look fits your budget.":"")+'</p>';
    if(API_URL&&!pics.length)h+='<div style="text-align:center;margin:0 0 12px"><button class="lk" data-sample="0">Use my own photo instead</button></div>'}
   if(extras.length&&!(mode=="own"&&G&&G.src))h+='<div class="tip" style="max-width:440px;margin:0 auto 14px"><span>🖼️</span><div><b>Added: '+xnames().join(", ")+'.</b> '+(mode=="own"?'Tap the ✨ button at the top to put them in your picture.':'Samples can’t show your additions. Your own photo can.')+'</div></div>';
- h+='<h2 class="sh2">What’s in the '+d.n+' look</h2>';if(rkey()=="bath")h+='<div class="tip" style="margin:0 0 12px"><span>🛁</span><div><b>Bathrooms cost more than other rooms.</b> Shower, tub, toilet, vanity and tile work usually needs a plumber, tiler or handyman. Prices vary a lot by area, so get 2 or 3 quotes before you start.</div></div>';
+ h+='<h2 class="sh2">What’s in the '+d.n+' look</h2>';var TIP={bath:['🛁','Bathrooms cost more than other rooms.','Shower, tub, toilet, vanity and tile work usually needs a plumber, tiler or handyman. Prices vary a lot by area, so get 2 or 3 quotes before you start.'],kitchen:['🍳','Kitchens cost more than other rooms.','Cabinets, counters, floors and appliances usually need a pro. Prices vary a lot by area, so get 2 or 3 quotes before you start.'],basement:['💧','Check for damp first.','Fix any leaks or musty smells before new floors or furniture go in.']}[rkey()];if(TIP)h+='<div class="tip" style="margin:0 0 12px"><span>'+TIP[0]+'</span><div><b>'+TIP[1]+'</b> '+TIP[2]+'</div></div>';
  PL_.items.forEach(function(x){h+='<div class="item"><div class="sq emo">'+x.e+'</div><div class="m"><b>'+x.n+'</b><small style="display:block;color:var(--mute)">Because: '+x.why+'</small></div><div class="r"><b>$'+x.p+'</b><br><button class="buyb" data-help="'+x.n+'" aria-expanded="'+(helpOpen==x.n)+'">'+(helpOpen==x.n?"Close":"🛒 Buy")+'</button></div></div>'+(helpOpen==x.n?helpUI(x.n):"")});
  if(PL_.skipped.length)h+='<p class="note" style="margin:6px 0 14px"><b>Left out:</b> '+PL_.skipped.map(function(s){return s.n+" ("+s.why+")"}).join("; ")+'.</p>';
  h+=addUI();var T=dsum(tier),o=T-bud();
@@ -676,7 +807,10 @@ function fbView(){
  return h}
 var extras=[],showPick=false;
 var BCAT=[["🧺","Laundry hamper",35],["🪞","Medicine cabinet",120],["🗄️","Linen cabinet",140],["📐","Floating shelves",35],["🪑","Small stool",30],["🧴","Countertop organizers",25]];
-function catL(){return isBath()?BCAT:CAT}
+var KCAT=[["🛒","Rolling cart",120],["🍷","Wine rack",60],["📐","Floating shelves",35],["🪑","Extra stool",80],["🧺","Pantry baskets",40],["🪜","Step stool",30]];
+var BRCAT=[["🪑","Reading chair",150],["🧺","Bench for the foot of the bed",120],["🖥️","Small desk",120],["🪞","Full-length mirror",60],["📚","Bookshelf",70],["📦","Under-bed storage",40]];
+var DCAT=[["🍷","Bar cart",120],["🗄️","China cabinet",350],["🪑","Extra chairs, pair",150],["📐","Floating shelves",35],["🪴","Large plant",60],["🪞","Mirror",80]];
+function catL(){var r=rkey();return r=="bath"?BCAT:r=="kitchen"?KCAT:(r=="bedroom"||r=="kids")?BRCAT:r=="dining"?DCAT:CAT}
 var CAT=[["🗄️","Storage cabinet",90],["📚","Bookshelf",70],["🧺","Storage bench",80],["📐","Floating shelves",35],["🛋️","Extra seating",120],["🪑","Accent chair",110],["☕","Side table",45],["📺","TV stand",100],["🧥","Dresser",150],["🖥️","Extra desk",120],["🧶","Rug",110],["🪞","Mirror",60]];
 function xsum(){return extras.reduce(function(s,x){return s+x[2]},0)}
 function addUI(){var h='<h2 class="sh2" style="margin-top:22px">Your additions</h2>';
