@@ -152,6 +152,9 @@ input[type=text]{width:100%;font:inherit;padding:11px;border:2px solid var(--lin
 .st3 span{display:block;font-size:30px;margin-bottom:4px}
 .buyb{border:0;border-radius:10px;background:var(--deep);color:var(--on);font:600 14px Figtree,system-ui,sans-serif;padding:8px 12px;cursor:pointer;margin-top:4px;white-space:nowrap}
 .buyb[aria-expanded=true]{background:var(--line);color:var(--ink)}
+.resume{display:flex;align-items:center;gap:12px;background:var(--sel);border-radius:14px;padding:10px 12px 10px 16px;margin:0 0 14px}
+.resume div{flex:1;line-height:1.3}.resume small{display:block;color:var(--mute);font-size:14px}
+.resume .btn{padding:8px 14px;font-size:15px;white-space:nowrap;background:transparent;color:var(--deep);border:2px solid var(--deep)}
 .nexts{background:var(--sel);border-radius:14px;padding:14px 16px;margin:18px 0 6px}
 .nexts h2{margin:0 0 8px;font:700 20px "Bricolage Grotesque",Georgia,serif}
 .nexts ol{margin:0;padding-left:22px}.nexts li{margin:6px 0}
@@ -289,7 +292,7 @@ function resOld(){var d=D[tier],tot=0,h='<div class="tog" role="group" aria-labe
 function render(){
  sv();var s=S[i],mu=(s.o&&!s.t&&!s.one)||s.t=="keep",sg=s.o&&!s.t&&s.one,hn=(s.h||"").replace(/^Pick (one|as many as you like)\.\s*/,""),h=prog()+(i>1?'<div class="saved">✓ Progress saved</div>':"")+"<h1>"+s.q+"</h1>"+(mu?'<div class="pill m">✓ Pick as many as you like</div>':sg?'<div class="pill">Pick one</div>':"")+(hn?'<p class="hint">'+hn+"</p>":"");
  if(s.k=="fix")s.o=isBath()?FIXB:FIXL;
- if(s.t=="intro"){h=HERO}
+ if(s.t=="intro"){var sr=sd&&sd.a&&sd.a.room&&sd.a.room[0];h=(sr?'<div class="resume"><div><b>Welcome back</b><small>Your '+sr.toLowerCase()+' plan is saved.</small></div><button class="btn" data-res="1">Continue</button></div>':"")+HERO}
  else if(s.t=="photo"){h+=(pics.length?"":'<div class="tip" style="margin:0 0 14px"><span>✨</span><div><b>This is the photo we redesign.</b> With it, you see your own room in the new look. Without it, you only see examples.</div></div>')+'<div class="thumbs">'+pics.map(function(p,n){return '<div class="th"><img src="'+p+'" alt="Room photo '+(n+1)+'"><button class="x" data-rm="'+n+'" aria-label="Remove photo">×</button></div>'}).join("")+'</div><label class="drop" for="pf">'+(pics.length?"+ Add another angle":"Tap to add photos, or paste them")+'</label><input id="pf" type="file" accept="image/*" multiple hidden>'
   +'<h1 style="font-size:20px;margin-top:26px">Room size (optional)</h1><div class="field"><label>Length (ft)<input type="number" id="dl" value="'+(dims.l||"")+'" inputmode="numeric"></label><label>Width (ft)<input type="number" id="dw" value="'+(dims.w||"")+'" inputmode="numeric"></label><label>Ceiling (ft)<input type="number" id="dc" value="'+(dims.c||"")+'" inputmode="numeric"></label></div><div class="tip"><span>📏</span><div><b>No tape measure?</b> About 4 steps per 10 feet. Or skip and we’ll estimate from your photo.</div></div>'}
  else if(s.t=="keep"){h+=keepUI();setTimeout(detect,0)}
@@ -298,7 +301,7 @@ function render(){
  else if(s.t=="fb")h+=fbView();
  else h+=opts(s.o,s.k,s.one,s.sw);
  app.innerHTML=h;scrollTo(0,0);var pc=app.querySelector(".crow [aria-pressed=true]");if(pc)pc.parentNode.scrollLeft=Math.max(0,pc.offsetLeft-pc.parentNode.offsetLeft-40);
- bk.style.visibility=(i||sd)?"visible":"hidden";bk.textContent=(!i&&sd)?"↩ Continue":"Back";
+ bk.style.visibility=i?"visible":"hidden";bk.textContent="Back";
  nx.textContent=s.t=="intro"?"Let’s start":s.t=="sum"?"Make my plan":s.t=="res"?"Give feedback":s.t=="fb"?(fbDone?"Start over":"Send feedback"):(s.k=="avoid"||s.t=="photo"||s.t=="keep")?"Next":"Next";
  if(ret!=null)nx.textContent="Done, back to summary";upd()}
 function upd(){var s=S[i];nx.disabled=!!((s.o&&!s.t&&s.k!="avoid"&&!(a[s.k]||[]).length)||(s.t=="fb"&&!fbDone&&!fb.rating))}
@@ -322,7 +325,7 @@ app.addEventListener("change",function(e){
  if(e.target.id=="pf"||e.target.id=="pf2")addP(e.target.files)});
 app.addEventListener("input",function(e){if(e.target.id=="ft")fb.text=e.target.value;if(e.target.id=="fn")fb.name=e.target.value;var m={dl:"l",dw:"w",dc:"c"}[e.target.id];if(m)dims[m]=e.target.value});
 nx.onclick=function(){if(S[i].t=="fb"&&!fbDone){sendFb();return}if(S[i].t=="fb"){fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};det={};showSample=false;helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;sd=null;ret=null;lastGen=null;autoDone={};try{localStorage.removeItem("rp");localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}else if(ret!=null){i=ret;ret=null}else{i++;while(i<S.length-1&&sk(i))i++}render()};
-bk.onclick=function(){if(!i&&sd){resume();return}if(ret!=null){i=ret;ret=null;render()}else if(i>0){i--;while(i>0&&sk(i))i--;render()}};
+bk.onclick=function(){if(ret!=null){i=ret;ret=null;render()}else if(i>0){i--;while(i>0&&sk(i))i--;render()}};
 var sd=null;try{sd=JSON.parse(localStorage.getItem("rp"));if(sd&&!(sd.i>1))sd=null}catch(x){sd=null}
 function small(src,max,cb){var im=new Image();im.onload=function(){var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);try{cb(c.toDataURL("image/jpeg",0.85))}catch(x){cb(src)}};im.onerror=function(){cb(null)};im.src=src}
 function keepPic(){try{if(pics[0])localStorage.setItem("rpp",pics[0]);else localStorage.removeItem("rpp")}catch(x){}}
