@@ -362,7 +362,7 @@ function sc(n){var p=ST[n];
  return '<svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="190" fill="'+p.w+'"/>'+(p.x||"")+'<rect y="150" width="320" height="40" fill="'+p.f+'"/>'+LN+p.win+(p.a||fr(226,26,44,56,p.ar[0],p.ar[1]))+'<ellipse cx="160" cy="172" rx="120" ry="13" fill="'+p.r+'"/>'+sf(72,94,176,p.s,p.pl)+tb(124,150,72,p.t)+(p.d||"")+'</svg>'}
 ["Modern","Cozy and warm","Minimal","Farmhouse","Bright and airy","Eclectic","Coastal","Spanish","Not sure, surprise me"].forEach(function(n){ICO[n]=sc(n)});
 /* Real example photos for styles: files in img/styles/, made by our own server from the sample room. List a style here once its photo exists. */
-var STYLEPHOTOS=["Modern","Farmhouse","Bright and airy","Spanish"];
+var STYLEPHOTOS=["Modern","Cozy and warm","Minimal","Farmhouse","Bright and airy","Eclectic","Coastal","Spanish"];
 STYLEPHOTOS.forEach(function(n){ICO[n]='<img src="img/styles/'+n.toLowerCase().replace(/ /g,"-")+'.jpg" alt="'+n+' example room" loading="lazy">'});
 
 /* ---------- result previews ---------- */
