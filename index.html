@@ -93,7 +93,8 @@ input[type=number],textarea{width:100%;font:inherit;padding:11px;border:2px soli
 .now{display:flex;align-items:center;gap:12px;margin-bottom:14px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px}
 .now img{width:72px;height:72px;object-fit:cover;border-radius:10px}.now span{font-weight:600}
 .sh2{font:700 22px "Bricolage Grotesque",Georgia,serif;margin:6px 0 4px}
-.opt .ic:has(svg){height:auto;display:block;line-height:0;background:none}
+.opt .ic:has(svg),.opt .ic:has(img){height:auto;display:block;line-height:0;background:none}
+.opt .ic img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
 .opt .ic svg{width:100%;aspect-ratio:16/10;display:block}
 .chip svg{display:none}
 .opt.wide .ic svg{aspect-ratio:auto;height:96px}
@@ -360,6 +361,9 @@ function sc(n){var p=ST[n];
  if(!p)return '<svg viewBox="0 0 320 190" aria-hidden="true"><rect width="320" height="190" fill="#E4EEE6"/><path d="M160 26l13 38 38 13-38 13-13 38-13-38-38-13 38-13z" fill="#7E9C86"/><circle cx="62" cy="52" r="11" fill="#E9D9B8"/><circle cx="262" cy="132" r="15" fill="#D8B4A0"/><circle cx="256" cy="44" r="7" fill="#C9D6E3"/></svg>';
  return '<svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="190" fill="'+p.w+'"/>'+(p.x||"")+'<rect y="150" width="320" height="40" fill="'+p.f+'"/>'+LN+p.win+(p.a||fr(226,26,44,56,p.ar[0],p.ar[1]))+'<ellipse cx="160" cy="172" rx="120" ry="13" fill="'+p.r+'"/>'+sf(72,94,176,p.s,p.pl)+tb(124,150,72,p.t)+(p.d||"")+'</svg>'}
 ["Modern","Cozy and warm","Minimal","Farmhouse","Bright and airy","Eclectic","Coastal","Spanish","Not sure, surprise me"].forEach(function(n){ICO[n]=sc(n)});
+/* Real example photos for styles: files in img/styles/, made by our own server from the sample room. List a style here once its photo exists. */
+var STYLEPHOTOS=["Modern","Farmhouse","Bright and airy","Spanish"];
+STYLEPHOTOS.forEach(function(n){ICO[n]='<img src="img/styles/'+n.toLowerCase().replace(/ /g,"-")+'.jpg" alt="'+n+' example room" loading="lazy">'});
 
 /* ---------- result previews ---------- */
 function bedMode(){var b=(a.bed||[])[0]||"",n=(a.num||[])[0]||"";if(/^Two beds/.test(b))return "two";if(/^Bunk/.test(b))return "bunk";if(/^Not sure/.test(b)){if(n=="Two")return "two";if(/Three|Five/.test(n))return "bunk"}return "one"}
@@ -494,6 +498,19 @@ function has(k,rx){return rx.test(A_(k))}
 function sty1(){return lab((a.style||[])[0]||"")}
 function kp(){return has("who",/Kids|Pets/)}
 var PAINTS={"Modern":"Warm gray","Cozy and warm":"Warm taupe","Minimal":"Soft white","Farmhouse":"Sage green","Bright and airy":"Soft white","Eclectic":"Deep teal","Coastal":"Sea glass blue","Spanish":"Terracotta"};
+/* ===== STYLE: search word + one signature piece per style (living/office name, bathroom name, prices) ===== */
+var STYLEX={
+ "Modern":{kw:"modern",e:"🖤",n:"Black metal accent table",b:"Matte black bath accessories set",p:[60,120,250],bp:[40,80,160]},
+ "Cozy and warm":{kw:"cozy",e:"🧶",n:"Chunky knit throw and sheepskin",b:"Wood bath tray and waffle towels",p:[40,80,150],bp:[35,60,110]},
+ "Minimal":{kw:"minimalist",e:"🪵",n:"Low oak bench",b:"Floating wall shelf",p:[80,160,320],bp:[30,60,120]},
+ "Farmhouse":{kw:"farmhouse",e:"🧺",n:"Rustic wood shelf and baskets",b:"Wood ladder towel rack",p:[50,100,200],bp:[40,70,140]},
+ "Bright and airy":{kw:"scandinavian",e:"🪞",n:"Large round mirror to bounce light",b:"Sheer cafe curtain",p:[60,130,260],bp:[20,35,60]},
+ "Eclectic":{kw:"boho eclectic",e:"🖼️",n:"Gallery wall of mixed frames",b:"Patterned bath rug",p:[60,120,240],bp:[25,45,80]},
+ "Coastal":{kw:"coastal",e:"🐚",n:"Rattan accent chair",b:"Rattan basket and striped towels",p:[120,220,450],bp:[35,60,110]},
+ "Spanish":{kw:"spanish style",e:"🏺",n:"Terracotta pots and wrought-iron mirror",b:"Talavera tile accent",p:[60,140,300],bp:[60,150,300]}};
+function stys(){return (a.style||[]).map(lab).filter(function(s){return STYLEX[s]}).slice(0,2)}
+function styKw(){var s=stys()[0];return s?STYLEX[s].kw:""}
+function sigRules(bath){return Object.keys(STYLEX).map(function(s){var x=STYLEX[s];return {e:x.e,n:bath?x.b:x.n,p:bath?x.bp:x.p,f:function(){return stys().indexOf(s)>=0?"Signature piece for your "+(s=="Spanish"?s:s.toLowerCase())+" style":null}}})}
 function hireF(){return has("diy",/everything/)?1:has("diy",/some/)?0.5:0}
 /* ===== LIGHTING: from "How do you want the room lit?" and "Which kinds of lights?" ===== */
 function lt(){var v=A_("light");return /Soft/.test(v)?"dim":/Bright/.test(v)?"bright":/Regular/.test(v)?"reg":""}
@@ -575,7 +592,8 @@ ROOMS.bath=[
  {e:"🪜",n:"Step stool and non-slip mat",p:[25,35,50],f:function(){return has("who",/Kids/)?"Kids use this bathroom":null}},
  {e:"🙋",n:"Plumber or installer",p:[0,350,700],f:function(){return (bw(/Shower|Bathtub|Toilet|Sink|Tile/))?"The bigger pieces need a pro to install":hireF()?"You said you would hire help":null}}];
 function rkey(){var r=(a.room||[])[0]||"";return /Bathroom/.test(r)?"bath":/Office/.test(r)?"office":"living"}
-[ROOMS.living,ROOMS.office].forEach(function(R){R.splice.apply(R,[1,0].concat(LIGHTS))});
+[ROOMS.living,ROOMS.office].forEach(function(R){R.splice.apply(R,[1,0].concat(LIGHTS));R.splice.apply(R,[1,0].concat(sigRules(0)))});
+ROOMS.bath.splice.apply(ROOMS.bath,[1,0].concat(sigRules(1)));
 function planOf(t){var ti={low:0,mid:1,high:2}[t],R=ROOMS[rkey()],items=[],skipped=[];
  R.forEach(function(r){var nm=typeof r.n=="function"?r.n(ti):r.n,pr=r.p[ti];if(!pr)return;var why=r.f(ti);if(!why){var s=r.sk&&r.sk();if(s)skipped.push({n:nm,why:s});return}
   if(r.asm&&has("avoid",/assembly/)){skipped.push({n:nm,why:"you asked to avoid things that need assembly"});return}
@@ -609,13 +627,13 @@ var LOOKN={low:"light refresh",mid:"mid-range makeover",high:"high-end makeover"
 function shrink(src,cb){var im=new Image();im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(cb,"image/jpeg",0.85)};im.onerror=function(){cb(null)};im.src=src}
 function makeRoom(){var t=tier,gk=gkey(t),lk=lookLabel(t),pk=pkey();if(!API_URL||!pics.length||(gen[gk]&&(gen[gk].src||gen[gk].loading)))return;gen[gk]={loading:1};render();
  shrink(pics[0],function(blob){if(!blob){gen[gk]={err:"That photo could not be read."};render();return}
-  var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");f.append("look",LOOKN[t]);f.append("style",sty1());f.append("color",colorSel>=0?CATALOG.colors[colorSel].n:"");f.append("items",planOf(t).items.filter(function(x){return x.e!="🙋"}).map(function(x){var s=styleSel[x.n];return (s&&!/plants/i.test(s)?s+" ":"")+x.n}).concat(xnames()).join(", "));
+  var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");f.append("look",LOOKN[t]);f.append("style",stys().join(" mixed with ")||sty1());f.append("color",colorSel>=0?CATALOG.colors[colorSel].n:"");f.append("items",planOf(t).items.filter(function(x){return x.e!="🙋"}).map(function(x){var s=styleSel[x.n];return (s&&!/plants/i.test(s)?s+" ":"")+x.n}).concat(xnames()).join(", "));
   fetch(API_URL+"/redesign",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.image){gen[gk]={src:"data:image/png;base64,"+o.j.image};lastGen={src:gen[gk].src,look:lk,pk:pk,gk:gk};keepGen()}else gen[gk]={err:(o.j&&(o.j.detail||o.j.error))||"Something went wrong. Please try again."};render()}).catch(function(){gen[gk]={err:"Could not reach the server. Please try again."};render()})})}
 var helpOpen="";
 function aff(u){return u}
-function helpUI(nm){var base=nm.replace(/,.*$/,""),sf=styleFor(nm),st=styleSel[nm]||"",ck=(colorSel>=0&&!/paint/i.test(nm))?CATALOG.colors[colorSel].kw:"",sq=(st&&!/^(Real plants)$/.test(st)?st+" ":"")+(ck?ck+" ":"")+base,q=encodeURIComponent(sq),yq=encodeURIComponent("how to install or set up "+base),L=function(t,u){return '<a href="'+aff(u)+'" target="_blank" rel="noopener sponsored">'+t+'</a>'};
+function helpUI(nm){var base=nm.replace(/,.*$/,""),sf=styleFor(nm),st=styleSel[nm]||"",ck=(colorSel>=0&&!/paint/i.test(nm))?CATALOG.colors[colorSel].kw:"",sk=st?"":styKw(),sq=(st&&!/^(Real plants)$/.test(st)?st+" ":"")+(sk?sk+" ":"")+(ck?ck+" ":"")+base,q=encodeURIComponent(sq),yq=encodeURIComponent("how to install or set up "+base),L=function(t,u){return '<a href="'+aff(u)+'" target="_blank" rel="noopener sponsored">'+t+'</a>'};
  var sty=sf?'<div class="hr"><b>✨ Pick a style</b><div class="stl">'+sf.opts.map(function(o){return '<button data-st="'+nm+'|'+o+'" aria-pressed="'+(st==o)+'">'+o+'</button>'}).join("")+'</div></div>':"";
- return '<div class="help">'+sty+'<div class="hr"><b>🛒 Buy it'+((st||ck)?' <small style="display:inline;font-weight:400">(searching: '+sq+')</small>':"")+'</b>'+L("Amazon","https://www.amazon.com/s?k="+q)+L("IKEA","https://www.ikea.com/us/en/search/?q="+q)+L("Wayfair","https://www.wayfair.com/keyword.php?keyword="+q)+'</div><div class="hr"><b>🔧 Do it yourself</b>'+L("Watch how-to videos","https://www.youtube.com/results?search_query="+yq)+'</div><div class="hr"><b>🙋 Have someone do it</b>'+L("TaskRabbit (assembly and setup)","https://www.taskrabbit.com/")+L("Thumbtack (local pros)","https://www.thumbtack.com/")+'<small>Store links search for this item in your style and colors, so store prices will differ from ours. For pros, enter your area on their site.</small></div></div>'}
+ return '<div class="help">'+sty+'<div class="hr"><b>🛒 Buy it'+((st||ck||sk)?' <small style="display:inline;font-weight:400">(searching: '+sq+')</small>':"")+'</b>'+L("Amazon","https://www.amazon.com/s?k="+q)+L("IKEA","https://www.ikea.com/us/en/search/?q="+q)+L("Wayfair","https://www.wayfair.com/keyword.php?keyword="+q)+'</div><div class="hr"><b>🔧 Do it yourself</b>'+L("Watch how-to videos","https://www.youtube.com/results?search_query="+yq)+'</div><div class="hr"><b>🙋 Have someone do it</b>'+L("TaskRabbit (assembly and setup)","https://www.taskrabbit.com/")+L("Thumbtack (local pros)","https://www.thumbtack.com/")+'<small>Store links search for this item in your style and colors, so store prices will differ from ours. For pros, enter your area on their site.</small></div></div>'}
 function resDemo(){col();var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living/.test(rm0)?"living":/Office/.test(rm0)?"office":demo;var D=DMS[demo],M=D.set;if(!tierTouched)tier=autoTier();if(!M[tier])tier="mid";var PL_=planOf(tier),G=gen[gkey(tier)];var d=M[tier],nm=D.name.toLowerCase(),h="",mode=(showSample||!API_URL)?"sample":pics.length?"own":"empty",cn=colorSel>=0?CATALOG.colors[colorSel].n:"";
  function SL(af,bf,aa,ba,tag){return '<div class="ba"><img class="sz" src="'+bf+'" alt=""><img class="af" src="'+af+'" alt="'+aa+'"><div class="bf"><img src="'+bf+'" alt="'+ba+'"></div><span class="ln"></span><span class="kn">&#8596;</span><span class="tg" style="right:12px">'+tag+'</span><input type="range" min="0" max="100" value="12" aria-label="Drag to compare before and after" oninput="baSlide(this)"></div>'}
   col();var C='<p class="lbl">Colors</p><div class="crow" role="group" aria-label="Colors">'+CATALOG.colors.map(function(c,n){return '<button class="cs" data-cs="'+n+'" aria-pressed="'+(colorSel==n)+'"><i style="background:'+c.sw[0]+'"></i><i style="background:'+c.sw[1]+'"></i><span>'+c.n+'</span></button>'}).join("")+'</div>';
