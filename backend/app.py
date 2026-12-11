@@ -63,7 +63,8 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
               "Keep the same time of day, the same daylight from the windows and the same overall brightness as the original photo. "
               "Do not brighten, filter or retouch the whole image. Any extra light must come only from new lamps or light fixtures "
               "from the list above, shown clearly in the room and switched on, with a natural warm glow around them. "
-              "Photorealistic interior photo, realistic furniture, real products a person could buy.")
+              "It must look like an ordinary, real phone photo of a lived-in home, not a glossy render or a magazine shoot: "
+              "true-to-life colors, natural shadows, real textures and correct scale. Use furniture and decor a person could actually buy.")
     state["total"] += 1; state["ip"][ip] += 1
     try:
         r = client.images.edit(model=MODEL, image=("room.jpg", photo, "image/jpeg"), prompt=prompt, size=size, quality=QUALITY)
