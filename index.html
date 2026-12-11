@@ -157,13 +157,18 @@ input[type=text]{width:100%;font:inherit;padding:11px;border:2px solid var(--lin
 .nexts ol{margin:0;padding-left:22px}.nexts li{margin:6px 0}
 .backown{display:block;width:100%;max-width:440px;margin:0 auto 14px}
 .ba,.own{width:fit-content;max-width:min(100%,440px)}
-.ba .sz,.own img{display:block;width:auto;height:auto;max-width:100%;max-height:40vh;margin:0 auto}
+.ba .sz,.own img{display:block;width:auto;height:auto;max-width:100%;max-height:35vh;margin:0 auto}
 .ba .sz{visibility:hidden}
 .ba .af{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ba .tg,.own .tg{top:12px;bottom:auto}
-.ba .tg{max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pick3 .pk img{aspect-ratio:auto;height:64px}
+.ba .tg{max-width:calc(100% - 24px);white-space:normal;text-align:center}
+.pick3 .pk img{aspect-ratio:auto;height:48px}
 .gen{text-align:center;margin:0 0 12px}
+.lbl{font:600 14px Figtree,system-ui,sans-serif;color:var(--mute);margin:0 0 6px}
+.crow{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 8px;margin:0 -3px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.crow::-webkit-scrollbar{display:none}
+.crow .cs{flex:none;margin:0}
+.pick3{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -188,7 +193,7 @@ var S=[
 {k:"keep",t:"keep",q:"What do you want to keep?",h:"Tap anything you want to keep. If you added a photo, we look at it and list what we find."},
 {k:"avoid",q:"Anything to avoid?",h:"Optional. This helps us skip things you won’t like.",o:["Dark colors","Bold or bright colors","Lots of small decor","Anything that needs assembly","Nothing in particular|x"]},
 {k:"sum",t:"sum",q:"Here’s what we heard",h:"Tap Edit on anything to change it."},
-{k:"res",t:"res",q:"Here’s what your room could look like",h:"Tap one of the 3 looks below to switch."},
+{k:"res",t:"res",q:"Here’s what your room could look like",h:"Pick a look and colors below."},
 {k:"fb",t:"fb",q:"What did you think?",h:"You just tried an early version of our room planner app. Your honest feedback helps us make it better. It takes 30 seconds."}
 ];
 var a={},i=0,tier="save",pic="",pics=[],ret=null,dims={},swap={};
@@ -285,13 +290,13 @@ function render(){
  else if(s.t=="res")h+=res();
  else if(s.t=="fb")h+=fbView();
  else h+=opts(s.o,s.k,s.one,s.sw);
- app.innerHTML=h;scrollTo(0,0);
+ app.innerHTML=h;scrollTo(0,0);var pc=app.querySelector(".crow [aria-pressed=true]");if(pc)pc.parentNode.scrollLeft=Math.max(0,pc.offsetLeft-pc.parentNode.offsetLeft-40);
  bk.style.visibility=i?"visible":"hidden";
  nx.textContent=s.t=="intro"?"Let’s start":s.t=="sum"?"Make my plan":s.t=="res"?"Give feedback":s.t=="fb"?(fbDone?"Start over":"Send feedback"):(s.k=="avoid"||s.t=="photo"||s.t=="keep")?"Next":"Next";
  if(ret!=null)nx.textContent="Done, back to summary";upd()}
 function upd(){var s=S[i];nx.disabled=!!((s.o&&!s.t&&s.k!="avoid"&&!(a[s.k]||[]).length)||(s.t=="fb"&&!fbDone&&!fb.rating))}
 app.addEventListener("click",function(e){
- var sm=e.target.closest("[data-sample]");if(sm){showSample=sm.getAttribute("data-sample")=="1";var py3=scrollY;render();scrollTo(0,py3);return}if(e.target.closest("[data-gen]")){makeRoom();scrollTo({top:0,behavior:"smooth"});return}var cb=e.target.closest("[data-cs]"),sb=e.target.closest("[data-st]");if(cb){var cn=+cb.getAttribute("data-cs");colorSel=colorSel==cn?-1:cn;var p3=scrollY;render();scrollTo(0,p3);return}if(sb){var pr=sb.getAttribute("data-st").split("|");styleSel[pr[0]]=styleSel[pr[0]]==pr[1]?"":pr[1];var p4=scrollY;render();scrollTo(0,p4);return}var hp=e.target.closest("[data-help]");if(hp){var nm=hp.getAttribute("data-help");helpOpen=helpOpen==nm?"":nm;var py=scrollY;render();scrollTo(0,py);return}var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;helpOpen="";render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
+ var sm=e.target.closest("[data-sample]");if(sm){showSample=sm.getAttribute("data-sample")=="1";var py3=scrollY;render();scrollTo(0,py3);return}if(e.target.closest("[data-gen]")){makeRoom();scrollTo({top:0,behavior:"smooth"});return}var cb=e.target.closest("[data-cs]"),sb=e.target.closest("[data-st]");if(cb){var cn=+cb.getAttribute("data-cs");colorSel=cn;var p3=scrollY;render();scrollTo(0,p3);return}if(sb){var pr=sb.getAttribute("data-st").split("|");styleSel[pr[0]]=styleSel[pr[0]]==pr[1]?"":pr[1];var p4=scrollY;render();scrollTo(0,p4);return}var hp=e.target.closest("[data-help]");if(hp){var nm=hp.getAttribute("data-help");helpOpen=helpOpen==nm?"":nm;var py=scrollY;render();scrollTo(0,py);return}var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;helpOpen="";render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
  if(o){var k=S[i].k,l=o.dataset.l,cur=a[k]||[],x=o.dataset.x=="1";
   if(S[i].one)cur=[l];else if(x)cur=cur.indexOf(l)>=0?[]:[l];else{cur=cur.filter(function(v){return !/surprise|Nothing|Everyone/.test(v)});cur=cur.indexOf(l)>=0?cur.filter(function(v){return v!=l}):cur.concat(l)}
   a[k]=cur;var p=scrollY;render();scrollTo(0,p)}
@@ -304,7 +309,7 @@ app.addEventListener("click",function(e){
  if(rt||lk||uu){var pp=scrollY;if(rt)fb.rating=+rt.dataset.rate;if(lk){var L=lk.dataset.liked,x=fb.liked.indexOf(L);if(x>=0)fb.liked.splice(x,1);else fb.liked.push(L)}if(uu)fb.use=fb.use==uu.dataset.use?"":uu.dataset.use;render();scrollTo(0,pp)}
  var xa=e.target.closest("[data-xa]"),xr=e.target.closest("[data-xr]"),xt=e.target.closest("[data-xt]");
  if(xa||xr||xt){var px=scrollY;if(xa){extras.push(CAT[+xa.dataset.xa].slice());showPick=false}if(xr)extras.splice(+xr.dataset.xr,1);if(xt)showPick=!showPick;render();scrollTo(0,px)}
- var rs=e.target.closest("[data-res]");if(rs&&sd){a=sd.a;dims=sd.dims||{};tier=sd.tier||"save";i=sd.i;try{var pp0=localStorage.getItem("rpp");if(pp0&&!pics.length)pics=[pp0];var lg=JSON.parse(localStorage.getItem("rpg")||"null");if(lg&&lg.src&&lg.pk==pkey()){lastGen=lg;gen[lg.gk]={src:lg.src}}}catch(x){}render()}});
+ var rs=e.target.closest("[data-res]");if(rs&&sd){a=sd.a;dims=sd.dims||{};tier=sd.tier||"save";if(sd.c>=0)colorSel=sd.c;i=sd.i;try{var pp0=localStorage.getItem("rpp");if(pp0&&!pics.length)pics=[pp0];var lg=JSON.parse(localStorage.getItem("rpg")||"null");if(lg&&lg.src&&lg.pk==pkey()){lastGen=lg;gen[lg.gk]={src:lg.src}}}catch(x){}render()}});
 app.addEventListener("change",function(e){
  if(e.target.id=="pf"||e.target.id=="pf2")addP(e.target.files)});
 app.addEventListener("input",function(e){if(e.target.id=="ft")fb.text=e.target.value;if(e.target.id=="fn")fb.name=e.target.value;var m={dl:"l",dw:"w",dc:"c"}[e.target.id];if(m)dims[m]=e.target.value});
@@ -315,7 +320,7 @@ function small(src,max,cb){var im=new Image();im.onload=function(){var s=Math.mi
 function keepPic(){try{if(pics[0])localStorage.setItem("rpp",pics[0]);else localStorage.removeItem("rpp")}catch(x){}}
 function keepGen(){try{if(lastGen&&lastGen.src)small(lastGen.src,1024,function(u){try{localStorage.setItem("rpg",JSON.stringify({src:u,look:lastGen.look,pk:lastGen.pk,gk:lastGen.gk}))}catch(x){}});else localStorage.removeItem("rpg")}catch(x){}}
 function addP(fl){[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,6-pics.length).forEach(function(f){var r=new FileReader();r.onload=function(){small(r.result,1280,function(u){if(u&&pics.length<6){pics.push(u);showSample=false;keepPic();render()}})};r.readAsDataURL(f)})}
-function sv(){if(i<2)return;try{localStorage.setItem("rp",JSON.stringify({a:a,i:Math.min(i,ix("sum")),dims:dims,tier:tier}))}catch(x){}}
+function sv(){if(i<2)return;try{localStorage.setItem("rp",JSON.stringify({a:a,i:Math.min(i,ix("sum")),dims:dims,tier:tier,c:colorSel}))}catch(x){}}
 document.addEventListener("paste",function(e){if(S[i].t!="photo")return;addP((e.clipboardData&&e.clipboardData.files)||[])});
 /* ---------- richer room scenes ---------- */
 function wnd(x,y,w,h,sky,fr2,cur){var s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+sky+'"/><path d="M'+(x+w/2)+' '+y+'v'+h+'M'+x+' '+(y+h/2)+'h'+w+'" stroke="'+fr2+'" stroke-width="3"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+fr2+'" stroke-width="5"/>';
@@ -433,16 +438,16 @@ var demo="living",demoPicked=false;
 function cur(){return DMS[demo].set}
 function baSlide(el){var f=el.parentNode.querySelector(".bf"),l=el.parentNode.querySelector(".ln"),k=el.parentNode.querySelector(".kn");f.style.clipPath="inset(0 "+(100-el.value)+"% 0 0)";l.style.left=el.value+"%";k.style.left=el.value+"%"}
 /* ===== CATALOG: add new ideas here. No other code needs to change. =====
-   colors: room color schemes. n=name, sw=two swatch colors, kw=word added to shopping searches.
+   colors: room color schemes. n=name, sw=two swatch colors, kw=word added to shopping searches, paint=wall paint for this scheme.
    styles: style choices for a kind of item. match=words in the item name, opts=the choices shown. */
 var CATALOG={
  colors:[
-  {n:"Sage and cream",sw:["#9CAF88","#F3EFE7"],kw:"sage green"},
-  {n:"Navy and white",sw:["#1F3A5F","#FFFFFF"],kw:"navy"},
-  {n:"Warm neutrals",sw:["#C8B08A","#F3EFE7"],kw:"warm neutral"},
-  {n:"Black and white",sw:["#222222","#FFFFFF"],kw:"black and white"},
-  {n:"Blush and gold",sw:["#E8C4C0","#C9A24B"],kw:"blush gold"},
-  {n:"Ocean blue and sand",sw:["#5B8DB8","#E6D3A3"],kw:"coastal blue"}],
+  {n:"Sage and cream",sw:["#9CAF88","#F3EFE7"],kw:"sage green",paint:"Sage green"},
+  {n:"Navy and white",sw:["#1F3A5F","#FFFFFF"],kw:"navy",paint:"Navy accent wall"},
+  {n:"Warm neutrals",sw:["#C8B08A","#F3EFE7"],kw:"warm neutral",paint:"Warm greige"},
+  {n:"Black and white",sw:["#222222","#FFFFFF"],kw:"black and white",paint:"Soft white"},
+  {n:"Blush and gold",sw:["#E8C4C0","#C9A24B"],kw:"blush gold",paint:"Blush pink"},
+  {n:"Ocean blue and sand",sw:["#5B8DB8","#E6D3A3"],kw:"coastal blue",paint:"Sea glass blue"}],
  styles:[
   {cat:"Lighting",match:/light|lamp|sconce|fixture/i,opts:["Modern","Farmhouse","Brass and traditional","Industrial","Minimal"]},
   {cat:"Rug",match:/rug/i,opts:["Vintage","Modern geometric","Solid neutral","Shag","Natural jute"]},
@@ -453,6 +458,9 @@ var CATALOG={
   {cat:"Storage",match:/shelf|shelv|cabinet|bookshelf/i,opts:["Open shelves","Closed cabinet","Cube storage"]}]
 };
 var colorSel=-1,styleSel={};
+var STYLECOLOR={"Modern":"Black and white","Cozy and warm":"Warm neutrals","Minimal":"Warm neutrals","Farmhouse":"Sage and cream","Bright and airy":"Sage and cream","Eclectic":"Blush and gold","Coastal":"Ocean blue and sand","Spanish":"Warm neutrals"};
+function defColor(){var w=STYLECOLOR[sty1()]||"Warm neutrals";for(var j=0;j<CATALOG.colors.length;j++)if(CATALOG.colors[j].n==w)return j;return 0}
+function col(){if(colorSel<0||!CATALOG.colors[colorSel])colorSel=defColor();return CATALOG.colors[colorSel]}
 function styleFor(nm){for(var j=0;j<CATALOG.styles.length;j++)if(CATALOG.styles[j].match.test(nm))return CATALOG.styles[j];return null}
 /* ===== PLAN ENGINE: your answers decide the items. Each rule: e=emoji, n=name, p=[lighter,best fit,stretch] prices (0 = not in that look),
    f()=returns the reason it is included (or null to leave it out), asm=true if it needs assembly. Add new rules to the lists below. ===== */
@@ -464,7 +472,7 @@ var PAINTS={"Modern":"Warm gray","Cozy and warm":"Warm taupe","Minimal":"Soft wh
 function hireF(){return has("diy",/everything/)?1:has("diy",/some/)?0.5:0}
 var ROOMS={
 living:[
- {e:"🎨",n:function(){return (PAINTS[sty1()]||"Sage green")+" paint"},p:[90,90,120],f:function(){return has("stay",/add a few new/)?null:(sty1()&&PAINTS[sty1()]?"Matches your "+sty1().toLowerCase()+" style":"A fresh coat ties the room together")}},
+ {e:"🎨",n:function(){return col().paint+" paint"},p:[90,90,120],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors"}},
  {e:"🧶",n:function(){return kp()?"Washable area rug, 8x10":"Area rug, 8x10"},p:[180,260,380],f:function(){return has("stay",/just freshen/)?null:(kp()?"Washable and stain-resistant for kids and pets":"Anchors the seating area")}},
  {e:"🪟",n:"Curtains and rod",p:[60,90,240],f:function(){return has("stay",/add a few new/)?null:"Softens the light and frames the windows"}},
  {e:"🖼️",n:"Framed art",p:[70,140,320],f:function(){return "Adds personality to bare walls"}},
@@ -482,7 +490,7 @@ living:[
  {e:"🙋",n:"Painter and setup help",p:[200,350,600],f:function(){var x=hireF();return x==1?"You said you would hire help for everything":null}},
  {e:"🙋",n:"Help with the big jobs",p:[100,175,300],f:function(){return hireF()==0.5?"You said you would hire help for some of it":null}}],
 office:[
- {e:"🎨",n:function(){return (PAINTS[sty1()]||"Sage green")+" paint"},p:[40,40,40],f:function(){return has("stay",/add a few new/)?null:(sty1()&&PAINTS[sty1()]?"Matches your "+sty1().toLowerCase()+" style":"A fresh coat makes it feel finished")}},
+ {e:"🎨",n:function(){return col().paint+" paint"},p:[40,40,40],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors"}},
  {e:"🧶",n:"Area rug",p:[120,200,300],f:function(){return has("stay",/just freshen/)?null:"Warms up the floor and quiets the room"}},
  {e:"💡",n:"Desk lamp and lighting",p:[50,120,120],f:function(){return "Better light for working"}},
  {e:"🪟",n:"Curtains",p:[60,100,100],f:function(){return has("stay",/add a few new/)?null:"Softens glare on your screens"}},
@@ -518,7 +526,7 @@ var gen={},showSample=false,lastGen=null,autoDone={};
 function pkey(){var p=pics[0]||"";return p.length+":"+p.slice(-24)}
 function xnames(){return extras.map(function(x){return x[1]})}
 function gkey(t){return t+"|"+colorSel+"|"+xnames().join(",")+"|"+pkey()}
-function lookLabel(t){var m=DMS[demo].set[t],cn=colorSel>=0?CATALOG.colors[colorSel].n:"";return (m?m.n:t)+(cn?" in "+cn:"")}
+function lookLabel(t){var m=DMS[demo].set[t],cn=colorSel>=0?CATALOG.colors[colorSel].n:"";return (m?m.n:t)+(cn?", "+cn:"")}
 var LOOKN={low:"light refresh",mid:"mid-range makeover",high:"high-end makeover"};
 function shrink(src,cb){var im=new Image();im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(cb,"image/jpeg",0.85)};im.onerror=function(){cb(null)};im.src=src}
 function makeRoom(){var t=tier,gk=gkey(t),lk=lookLabel(t),pk=pkey();if(!API_URL||!pics.length||(gen[gk]&&(gen[gk].src||gen[gk].loading)))return;gen[gk]={loading:1};render();
@@ -530,26 +538,26 @@ function aff(u){return u}
 function helpUI(nm){var base=nm.replace(/,.*$/,""),sf=styleFor(nm),st=styleSel[nm]||"",ck=(colorSel>=0&&!/paint/i.test(nm))?CATALOG.colors[colorSel].kw:"",sq=(st&&!/^(Real plants)$/.test(st)?st+" ":"")+(ck?ck+" ":"")+base,q=encodeURIComponent(sq),yq=encodeURIComponent("how to install or set up "+base),L=function(t,u){return '<a href="'+aff(u)+'" target="_blank" rel="noopener sponsored">'+t+'</a>'};
  var sty=sf?'<div class="hr"><b>✨ Pick a style</b><div class="stl">'+sf.opts.map(function(o){return '<button data-st="'+nm+'|'+o+'" aria-pressed="'+(st==o)+'">'+o+'</button>'}).join("")+'</div></div>':"";
  return '<div class="help">'+sty+'<div class="hr"><b>🛒 Buy it'+((st||ck)?' <small style="display:inline;font-weight:400">(searching: '+sq+')</small>':"")+'</b>'+L("Amazon","https://www.amazon.com/s?k="+q)+L("IKEA","https://www.ikea.com/us/en/search/?q="+q)+L("Wayfair","https://www.wayfair.com/keyword.php?keyword="+q)+'</div><div class="hr"><b>🔧 Do it yourself</b>'+L("Watch how-to videos","https://www.youtube.com/results?search_query="+yq)+'</div><div class="hr"><b>🙋 Have someone do it</b>'+L("TaskRabbit (assembly and setup)","https://www.taskrabbit.com/")+L("Thumbtack (local pros)","https://www.thumbtack.com/")+'<small>Store links search for this item in your style and colors, so store prices will differ from ours. For pros, enter your area on their site.</small></div></div>'}
-function resDemo(){var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living/.test(rm0)?"living":/Office/.test(rm0)?"office":demo;var D=DMS[demo],M=D.set;if(!tierTouched)tier=autoTier();if(!M[tier])tier="mid";var PL_=planOf(tier),G=gen[gkey(tier)];var d=M[tier],nm=D.name.toLowerCase(),h="",mode=(showSample||!API_URL)?"sample":pics.length?"own":"empty",cn=colorSel>=0?CATALOG.colors[colorSel].n:"";
+function resDemo(){col();var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living/.test(rm0)?"living":/Office/.test(rm0)?"office":demo;var D=DMS[demo],M=D.set;if(!tierTouched)tier=autoTier();if(!M[tier])tier="mid";var PL_=planOf(tier),G=gen[gkey(tier)];var d=M[tier],nm=D.name.toLowerCase(),h="",mode=(showSample||!API_URL)?"sample":pics.length?"own":"empty",cn=colorSel>=0?CATALOG.colors[colorSel].n:"";
  function SL(af,bf,aa,ba,tag){return '<div class="ba"><img class="sz" src="'+bf+'" alt=""><img class="af" src="'+af+'" alt="'+aa+'"><div class="bf"><img src="'+bf+'" alt="'+ba+'"></div><span class="ln"></span><span class="kn">&#8596;</span><span class="tg" style="right:12px">'+tag+'</span><input type="range" min="0" max="100" value="12" aria-label="Drag to compare before and after" oninput="baSlide(this)"></div>'}
-  var P='<div class="pick3" role="group" aria-label="Pick a look">'+["low","mid","high"].map(function(t){var x=dsum(t)-bud();return '<button class="pk" data-t="'+t+'" aria-pressed="'+(tier==t)+'">'+(mode=="sample"?'<img src="'+M[t].img+'" alt="">':(gen[gkey(t)]&&gen[gkey(t)].src)?'<img src="'+gen[gkey(t)].src+'" alt="">':'<div style="height:10px"></div>')+'<b>'+M[t].n+'</b><span class="p">$'+dsum(t)+'</span><small>'+(x>0?"$"+x+" over budget":"Within budget")+'</small></button>'}).join("")+'</div>';
-  if(mode=="empty"){h+=P+'<div class="ph"><div class="ic"><span>Before</span><b>→</b><span>After</span></div><h3>See your room before and after</h3><p>Add a photo of your room and we will show it redesigned in this look.</p><label class="btn" for="pf2">📷 Add my photo</label><input id="pf2" type="file" accept="image/*" hidden><div><button class="lk" data-sample="1">See a sample instead</button></div></div>'}
+  col();var C='<p class="lbl">Colors</p><div class="crow" role="group" aria-label="Colors">'+CATALOG.colors.map(function(c,n){return '<button class="cs" data-cs="'+n+'" aria-pressed="'+(colorSel==n)+'"><i style="background:'+c.sw[0]+'"></i><i style="background:'+c.sw[1]+'"></i><span>'+c.n+'</span></button>'}).join("")+'</div>';
+ var P='<div class="pick3" role="group" aria-label="Pick a look">'+["low","mid","high"].map(function(t){var x=dsum(t)-bud();return '<button class="pk" data-t="'+t+'" aria-pressed="'+(tier==t)+'">'+(mode=="sample"?'<img src="'+M[t].img+'" alt="">':(gen[gkey(t)]&&gen[gkey(t)].src)?'<img src="'+gen[gkey(t)].src+'" alt="">':'<div style="height:10px"></div>')+'<b>'+M[t].n+'</b><span class="p">$'+dsum(t)+'</span><small>'+(x>0?"$"+x+" over budget":"Within budget")+'</small></button>'}).join("")+'</div>';
+  if(mode=="empty"){h+=P+C+'<div class="ph"><div class="ic"><span>Before</span><b>→</b><span>After</span></div><h3>See your room before and after</h3><p>Add a photo of your room and we will show it redesigned in this look.</p><label class="btn" for="pf2">📷 Add my photo</label><input id="pf2" type="file" accept="image/*" hidden><div><button class="lk" data-sample="1">See a sample instead</button></div></div>'}
   else if(mode=="own"){var LG=(lastGen&&lastGen.pk==pkey())?lastGen:null,lk=lookLabel(tier);
    if(!G&&!LG&&!autoDone[pkey()]){autoDone[pkey()]=1;setTimeout(makeRoom,0);G={loading:1}}
-   h+=P;
-   if(G&&G.loading)h+='<div class="tip" style="max-width:440px;margin:0 auto 12px"><span>⏳</span><div><b>Making your room in the '+lk+' look…</b> 30 to 60 seconds, a bit longer the first time of the day.</div></div>';
-   else if(!(G&&G.src))h+='<div class="gen"><button class="btn" data-gen="1" style="padding:14px 22px;font-size:17px">✨ Show my room in the '+lk+' look</button>'+(G&&G.err?'<p class="note" style="color:#b3261e">'+G.err+'</p>':"")+'</div>';
-   if(G&&G.src)h+=SL(G.src,pics[0],"Your room in the "+lk+" look","Your room today","After: "+lk)+'<p class="note" style="text-align:center;margin:-4px 0 14px"><b>This is your room.</b> Drag the arrow to compare. We ask the AI to keep your real daylight and add light only from lamps on your list. Details may vary.</p>';
-   else if(LG)h+=SL(LG.src,pics[0],"Your room in the "+LG.look+" look","Your room today","Showing: "+LG.look)+'<p class="note" style="text-align:center;margin:-4px 0 14px">This picture shows the <b>'+LG.look+'</b> look. Drag the arrow to compare.</p>';
+   h+=P+C;
+   if(G&&G.loading)h+='<div class="tip" style="max-width:440px;margin:0 auto 12px"><span>⏳</span><div><b>Making your room: '+lk+'…</b> 30 to 60 seconds, a bit longer the first time of the day.</div></div>';
+   else if(!(G&&G.src))h+='<div class="gen"><button class="btn" data-gen="1" style="padding:13px 18px;font-size:16px">✨ Show my room: '+lk+'</button>'+(G&&G.err?'<p class="note" style="color:#b3261e">'+G.err+'</p>':"")+'</div>';
+   if(G&&G.src)h+=SL(G.src,pics[0],"Your room: "+lk,"Your room today","After: "+lk)+'<p class="note" style="text-align:center;margin:-4px 0 14px"><b>This is your room.</b> Drag the arrow to compare. We ask the AI to keep your real daylight and add light only from lamps on your list. Details may vary.</p>';
+   else if(LG)h+=SL(LG.src,pics[0],"Your room in the "+LG.look+" look","Your room today","Showing: "+LG.look)+'<p class="note" style="text-align:center;margin:-4px 0 14px">This picture shows <b>'+LG.look+'</b>. Drag the arrow to compare.</p>';
    else h+='<div class="own"><img src="'+pics[0]+'" alt="Your room today"><span class="tg">Your room today</span></div>';
    if(!LG&&!(G&&(G.src||G.loading)))h+='<div style="text-align:center;margin:0 0 12px"><button class="lk" data-sample="1">See a sample instead</button></div>'}
   else{if(pics.length&&API_URL)h+='<button class="btn backown" data-sample="0">← Back to my own room</button>';h+=SAMP;
    h+='<div class="exs" role="group" aria-label="Example room">'+["living","office"].map(function(k){return '<button class="ex" data-demo="'+k+'" aria-pressed="'+(demo==k)+'">'+DMS[k].name+' example</button>'}).join("")+'</div>';
    if(!/Living|Office/.test(rm0)&&rm0)h+='<p class="note" style="text-align:center;margin:0 0 12px">You chose <b>'+rm0+'</b>. Here are examples of the kind of result you will get. Yours will be made for your own room.</p>';
-   h+=P+SL(d.img,D.before,"Example "+nm+" in the "+d.n+" look","Example "+nm+" before","Example: "+d.n)+'<p class="note" style="text-align:center;margin:-4px 0 14px">Drag the arrow to see the room before.'+(tier==autoTier()?" This look is the best fit for your budget.":"")+'</p>';
+   h+=P+C+SL(d.img,D.before,"Example "+nm+" in the "+d.n+" look","Example "+nm+" before","Example: "+d.n)+'<p class="note" style="text-align:center;margin:-4px 0 14px">Drag the arrow to see the room before.'+(tier==autoTier()?" This look is the best fit for your budget.":"")+'</p>';
    if(API_URL&&!pics.length)h+='<div style="text-align:center;margin:0 0 12px"><button class="lk" data-sample="0">Use my own photo instead</button></div>'}
   if(extras.length&&!(mode=="own"&&G&&G.src))h+='<div class="tip" style="max-width:440px;margin:0 auto 14px"><span>🖼️</span><div><b>Added: '+xnames().join(", ")+'.</b> '+(mode=="own"?'Tap the ✨ button at the top to put them in your picture.':'Samples can’t show your additions. Your own photo can.')+'</div></div>';
- h+='<h2 class="sh2">Pick your colors <small style="font-weight:400;font-size:14px;color:var(--mute)">(optional)</small></h2><div role="group" aria-label="Color scheme">'+CATALOG.colors.map(function(c,n){return '<button class="cs" data-cs="'+n+'" aria-pressed="'+(colorSel==n)+'"><i style="background:'+c.sw[0]+'"></i><i style="background:'+c.sw[1]+'"></i><span>'+c.n+'</span></button>'}).join("")+'</div>'+(colorSel>=0?'<p class="note" style="margin:0 0 14px">'+(mode=="own"?(G&&(G.src||G.loading)?'Your shopping searches use these colors too.':'<button class="btn" data-gen="1" style="width:100%;margin-bottom:8px">✨ Show my room in '+cn+'</button>Your shopping searches use these colors too.'):'Your shopping searches use these colors. Add your photo to see your own room in them.')+'</p>':"");
  h+='<h2 class="sh2">What’s in the '+d.n+' look</h2>';
  var il=inputsLine();if(il)h+='<p class="note" style="margin:0 0 12px"><b>Built from your answers:</b> '+il+'</p>';
  PL_.items.forEach(function(x){h+='<div class="item"><div class="sq emo">'+x.e+'</div><div class="m"><b>'+x.n+'</b><small style="display:block;color:var(--mute)">Because: '+x.why+'</small></div><div class="r"><b>$'+x.p+'</b><br><button class="buyb" data-help="'+x.n+'" aria-expanded="'+(helpOpen==x.n)+'">'+(helpOpen==x.n?"Close":"🛒 Buy")+'</button></div></div>'+(helpOpen==x.n?helpUI(x.n):"")});

@@ -37,6 +37,7 @@ About 2 to 4 cents per redesigned picture at low or medium quality, a little mor
 - Zalman: lighting looked like plain brightening. The server prompt now keeps the original daylight and brightness, and allows extra light only from visible lamps on the list. Living-room lighting items are now specific plug-in lights in every look.
 - Zalman: "how do I buy?" "Get it" became a clear "🛒 Buy" button, and a "Your next steps" box sits under the total.
 - Plans page order (iPhone-first): the 3 look tiles at the top, then the ✨ button, then the picture (max 40% of screen height). The before/after frame is sized by the user's photo so both line up. Hint text: "Tap one of the 3 looks below to switch." Picking a color shows a ✨ button right there.
+- Colors are a required choice, shown as one swipeable row right under the look tiles. The first color is picked from the style answer (`STYLECOLOR`); tapping another switches it. Each CATALOG color has a `paint` name, and the paint item follows the colors. The ✨ button reads "Show my room: <look>, <colors>".
 - Real server tested Dec 11 from Claude's workspace (owner allowed room-planner-mhrb.onrender.com): /identify ~3 s, /redesign ~30 s, tall and wide sizes both work, lighting comes from visible lamps.
 - Server: output size now matches the photo's shape (wide, tall or square). Real errors are printed to Render's Logs (the key is never printed). Furniture you add is sent to the picture step.
 
