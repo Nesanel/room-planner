@@ -21,7 +21,7 @@ A room-makeover website being built by Nesanel (builds; knows Python, PowerShell
 
 ## How the page works (important parts of index.html)
 - Plans page (`resDemo`) has three modes: no photo (add-photo card with a before/after icon), own photo (user's photo, button "Show my room in this look", then a drag slider), and sample (living room and office examples, only if the user taps "See a sample instead").
-- Plan engine: `ROOMS` rules (living, office) turn answers into items with a price per look (Lighter touch, Best fit, Stretch) and a "Because" reason. The total is the sum of listed items. Things the user keeps (from the "keep" page, detected from the photo) are left out with a note. Other rooms currently reuse the living-room rules.
+- Plan engine: `ROOMS` rules (living, office), plus shared `LIGHTS` rules turn answers into items with a price per look (Lighter touch, Best fit, Stretch) and a "Because" reason. The total is the sum of listed items. Things the user keeps (from the "keep" page, detected from the photo) are left out with a note. Other rooms currently reuse the living-room rules.
 - `CATALOG` block: color schemes and style choices (lighting, rugs, art, curtains, plants, desk, storage). Picking a color or style changes the shopping search and the generated picture. Add new ideas there.
 - "Get it" on each item opens: buy (Amazon, IKEA, Wayfair search links), do it yourself (YouTube how-to search), hire someone (TaskRabbit, Thumbtack). All links go through `aff()`, which is the one place to add affiliate tags later.
 - Feedback form: sends through formsubmit.co to the owner's email (already activated). If sending fails, a mailto button appears. No phone number is in the public site.
@@ -38,6 +38,8 @@ About 2 to 4 cents per redesigned picture at low or medium quality, a little mor
 - Zalman: "how do I buy?" "Get it" became a clear "🛒 Buy" button, and a "Your next steps" box sits under the total.
 - Plans page order (iPhone-first): the 3 look tiles at the top, then the ✨ button, then the picture (max 40% of screen height). The before/after frame is sized by the user's photo so both line up. Hint text: "Tap one of the 3 looks below to switch." Picking a color shows a ✨ button right there.
 - Colors are a required choice, shown as one swipeable row right under the look tiles. The first color is picked from the style answer (`STYLECOLOR`); tapping another switches it. Each CATALOG color has a `paint` name, and the paint item follows the colors. The ✨ button reads "Show my room: <look>, <colors>".
+- Lighting (daughter's idea): two questions after style, "How do you want the room lit?" (soft and dimmable / regular / bright) and "Which kinds of lights do you like?" (floor lamp, table lamps, plug-in sconces, ceiling light or chandelier, pendants, LED strips). The `LIGHTS` rules turn them into items: bulbs matched to the brightness (2700K dimmable / 3000K / 4000K), plus each picked fixture. Hardwired ones say "plan on an electrician". With no fixtures picked, the living room gets a default lamp set.
+- Start page: "↩ Continue" sits in the bottom bar (it used to be hidden behind the bar on iPhones).
 - Real server tested Dec 11 from Claude's workspace (owner allowed room-planner-mhrb.onrender.com): /identify ~3 s, /redesign ~30 s, tall and wide sizes both work, lighting comes from visible lamps.
 - Server: output size now matches the photo's shape (wide, tall or square). Real errors are printed to Render's Logs (the key is never printed). Furniture you add is sent to the picture step.
 
