@@ -49,21 +49,27 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
         raise HTTPException(413, "Photo is too large.")
     try:
         im = Image.open(io.BytesIO(raw)).convert("RGB")
-        im.thumbnail((1024, 1536))
+        w, h = im.size
+        size = "1536x1024" if w > h * 1.15 else "1024x1536" if h > w * 1.15 else "1024x1024"  # match the photo's shape
+        im.thumbnail((1536, 1536))
         buf = io.BytesIO(); im.save(buf, "JPEG", quality=88); photo = buf.getvalue()
     except Exception:
         raise HTTPException(400, "That file is not a usable photo.")
     prompt = (f"Redesign this {clean(room, 40)} as a {clean(look, 60)}. "
               + (f"Style: {clean(style, 80)}. " if style else "")
               + (f"Color scheme: {clean(color, 60)}. " if color else "")
-              + (f"Include: {clean(items, 300)}. " if items else "")
+              + (f"Include: {clean(items, 600)}. " if items else "")
               + "Keep the room's layout, walls, windows, doors and camera angle exactly the same. "
-              "Photorealistic interior photo, natural lighting, realistic furniture.")
+              "Keep the same time of day, the same daylight from the windows and the same overall brightness as the original photo. "
+              "Do not brighten, filter or retouch the whole image. Any extra light must come only from new lamps or light fixtures "
+              "from the list above, shown clearly in the room and switched on, with a natural warm glow around them. "
+              "Photorealistic interior photo, realistic furniture, real products a person could buy.")
     state["total"] += 1; state["ip"][ip] += 1
     try:
-        r = client.images.edit(model=MODEL, image=("room.jpg", photo, "image/jpeg"), prompt=prompt, size="1024x1536", quality=QUALITY)
+        r = client.images.edit(model=MODEL, image=("room.jpg", photo, "image/jpeg"), prompt=prompt, size=size, quality=QUALITY)
         return {"image": r.data[0].b64_json}
     except Exception as e:
+        print(f"redesign failed (model={MODEL}): {type(e).__name__}: {e}", flush=True)  # shows in Render's Logs; never contains the key
         state["total"] -= 1; state["ip"][ip] -= 1
         raise HTTPException(502, "The image service had a problem. Please try again.")
 
@@ -103,6 +109,7 @@ async def identify(request: Request, image: UploadFile = File(...)):
             if n and n not in items:
                 items.append(n)
         return {"items": items[:12]}
-    except Exception:
+    except Exception as e:
+        print(f"identify failed (model={VISION_MODEL}): {type(e).__name__}: {e}", flush=True)
         state["id_total"] -= 1; state["id_ip"][ip] -= 1
         raise HTTPException(502, "Could not look at the photo. Please try again.")

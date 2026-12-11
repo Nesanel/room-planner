@@ -30,6 +30,14 @@ A room-makeover website being built by Nesanel (builds; knows Python, PowerShell
 ## Costs (checked Dec 2026, third-party source, verify before relying)
 About 2 to 4 cents per redesigned picture at low or medium quality, a little more for edits. Reading a photo is a fraction of a cent. Server limits cap daily spend.
 
+## Tester feedback fixed (Dec 11, 2026)
+- People didn't understand the end result: the start page now shows 📷 your photo → ✨ your room redesigned → 🛒 what to buy. The photo step says the photo is what gets redesigned.
+- Zalman: "couldn't see my own room more than once, examples kept popping up". Cause: pictures were stored per look + color, and "See a sample instead" stuck. Now the latest picture of your room stays on screen with a "Redo my room in the X look" button, look tiles show your own pictures, samples hide once you have one (with a "Back to my own room" button), and the photo plus last picture survive a refresh ("Continue").
+- The plans page makes the first picture automatically when you arrive with a photo (owner OK'd the 2 to 4 cent cost). Other looks still need a tap.
+- Zalman: lighting looked like plain brightening. The server prompt now keeps the original daylight and brightness, and allows extra light only from visible lamps on the list. Living-room lighting items are now specific plug-in lights in every look.
+- Zalman: "how do I buy?" "Get it" became a clear "🛒 Buy" button, and a "Your next steps" box sits under the total.
+- Server: output size now matches the photo's shape (wide, tall or square). Real errors are printed to Render's Logs (the key is never printed). Furniture you add is sent to the picture step.
+
 ## Current state
 Early testing with family and friends (siblings, parents, a cousin). Feedback arrives by email. Prices and product links are placeholders. Only living room and office have real rule sets.
 
@@ -38,7 +46,7 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 - Uploaded photos are sent to the image server and OpenAI to make results. There is no database; nothing is stored by the app.
 
 ## Ideas and next steps
-1. Read tester feedback and fix the top few issues.
+1. Confirm the image and vision model names against OpenAI's docs (a redesign did work for a tester on Dec 10-11).
 2. Real products and prices with affiliate links (sign up: Amazon Associates first; check IKEA, Wayfair).
 3. Rule sets for more rooms (bedroom, kitchen, bathroom, kids room, basement).
 4. More colors, styles, and item categories in `CATALOG` (owner and daughter will keep adding).
