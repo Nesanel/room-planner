@@ -180,6 +180,7 @@ var S=[
 {k:"intro",t:"intro",q:"",h:""},
 {k:"room",q:"Which room are we working on?",h:"Pick one.",one:1,o:["Living room","Bedroom","Kitchen","Bathroom","Kids’ room","Basement","Office","Other"]},
 {k:"goal",q:"What do you want to change?",h:"Pick as many as you like.",o:["Look nicer","Feel more spacious","More storage","Cozier and more comfortable","Work better for how we use it","Other"]},
+{k:"bwork",c:isBath,q:"What do you want to change in the bathroom?",h:"Pick as many as you like.",o:["Just decor and accessories","Shower","Bathtub","Toilet","Sink and vanity","Tile and floors","Not sure, recommend what fits|x"]},
 {k:"style",q:"Pick your style",h:"Pick as many as you like.",sw:1,o:["Modern","Cozy and warm","Minimal","Farmhouse","Bright and airy","Eclectic","Coastal","Spanish","Not sure, surprise me|x"]},
 {k:"light",q:"How do you want the room lit?",h:"Pick one. Lighting changes a room more than almost anything.",one:1,o:["Soft and cozy, dimmable","Regular, everyday","Bright, for reading or working","Not sure, recommend what fits"]},
 {k:"fix",q:"Which kinds of lights do you like?",h:"Pick as many as you like.",o:["Floor lamp","Table lamps","Plug-in wall sconces","Ceiling light or chandelier","Pendant lights","LED strip lights","Not sure, recommend what fits|x"]},
@@ -213,7 +214,7 @@ ICO={"Living room":R("#9DB5A0",'<rect y="72" width="160" height="28" fill="#B58B
 "Office":R("#C9D6E3",'<rect y="76" width="160" height="24" fill="#B58B62"/><rect x="24" y="62" width="112" height="8" fill="#9C6B43"/><rect x="34" y="70" width="6" height="14" fill="#9C6B43"/><rect x="120" y="70" width="6" height="14" fill="#9C6B43"/><rect x="56" y="22" width="48" height="34" rx="3" fill="#3E4A4F"/><rect x="61" y="27" width="38" height="24" fill="#9DB5A0"/><rect x="78" y="56" width="4" height="6" fill="#3E4A4F"/><circle cx="126" cy="50" r="8" fill="#E9D9B8"/>'),
 "Other":R("#D8B4A0",'<path d="M80 14l8 26 26 8-26 8-8 26-8-26-26-8 26-8z" fill="#F3EFE7"/><circle cx="34" cy="26" r="5" fill="#E9D9B8"/><circle cx="130" cy="72" r="6" fill="#E9D9B8"/>')};
 ICO={"Living room":"🛋️","Bedroom":"🛏️","Kitchen":"🍳","Bathroom":"🛁","Kids’ room":"🧸","Basement":"🪜","Office":"💻","Other":"✨"};
-Object.assign(ICO,{"One bed":"🛏️","Two beds":"🛏️🛏️","Bunk bed":"🛌","Not sure, recommend what fits":"💡","Soft and cozy, dimmable":"🌙","Regular, everyday":"🌤️","Bright, for reading or working":"☀️","Floor lamp":"🪔","Table lamps":"🛋️","Plug-in wall sconces":"🕯️","Ceiling light or chandelier":"🔆","Pendant lights":"🏮","LED strip lights":"🌟","Just one":"🧍","Two":"👫","Three or four":"👨‍👩‍👧","Five or more":"👥","Baby or toddler":"🍼","Child":"🧒","Teen":"🎧","Adult":"🧑","Shared by a few people":"👯","Boy or man":"👦","Girl or woman":"👧","Neutral or shared":"⭐","Eclectic":"🎭","Coastal":"🌊","Spanish":"🏺","Everyone":"👨‍👩‍👧‍👦","Adults":"🧑","Pets hang out here":"🐶","Look nicer":"🎨","Feel more spacious":"🪟","More storage":"📦","Cozier and more comfortable":"🧣","Work better for how we use it":"⚙️","Modern":"🏙️","Cozy and warm":"🕯️","Minimal":"🤍","Farmhouse":"🌾","Bright and airy":"☀️","Not sure, surprise me":"🎲","Under $250":"💵","$250 to $750":"💰","$750 to $1,500":"💸","$1,500+":"💎","Not sure":"🤷","Keep everything, just freshen it up":"🧽","Keep everything, add a few new pieces":"➕","Keep the big pieces, replace the rest":"🔄","Replace most things":"🛒","Start fresh":"🆕","Not sure, recommend what makes sense":"💡","I’ll do it myself":"🔨","I’ll hire help for some of it":"🤝","I’ll hire help for everything":"👷","Kids":"🧒","Pets":"🐶","Guests":"🧳","Just adults":"🧑","Dark colors":"🌑","Bold or bright colors":"🌈","Lots of small decor":"🏺","Anything that needs assembly":"🔧","Nothing in particular":"👍","Sofa":"🛋️","Bookshelf":"📚","Rug":"🧶","TV stand":"📺","Curtains":"🪟","Lamp":"💡"});
+Object.assign(ICO,{"One bed":"🛏️","Two beds":"🛏️🛏️","Bunk bed":"🛌","Not sure, recommend what fits":"💡","Just decor and accessories":"🧴","Shower":"🚿","Bathtub":"🛁","Toilet":"🚽","Sink and vanity":"🚰","Tile and floors":"🧱","Vanity light bar":"💡","Wall sconces by the mirror":"🕯️","Ceiling light":"🔆","Lighted mirror":"🪞","Night light":"🌙","Soft and cozy, dimmable":"🌙","Regular, everyday":"🌤️","Bright, for reading or working":"☀️","Floor lamp":"🪔","Table lamps":"🛋️","Plug-in wall sconces":"🕯️","Ceiling light or chandelier":"🔆","Pendant lights":"🏮","LED strip lights":"🌟","Just one":"🧍","Two":"👫","Three or four":"👨‍👩‍👧","Five or more":"👥","Baby or toddler":"🍼","Child":"🧒","Teen":"🎧","Adult":"🧑","Shared by a few people":"👯","Boy or man":"👦","Girl or woman":"👧","Neutral or shared":"⭐","Eclectic":"🎭","Coastal":"🌊","Spanish":"🏺","Everyone":"👨‍👩‍👧‍👦","Adults":"🧑","Pets hang out here":"🐶","Look nicer":"🎨","Feel more spacious":"🪟","More storage":"📦","Cozier and more comfortable":"🧣","Work better for how we use it":"⚙️","Modern":"🏙️","Cozy and warm":"🕯️","Minimal":"🤍","Farmhouse":"🌾","Bright and airy":"☀️","Not sure, surprise me":"🎲","Under $250":"💵","$250 to $750":"💰","$750 to $1,500":"💸","$1,500+":"💎","Not sure":"🤷","Keep everything, just freshen it up":"🧽","Keep everything, add a few new pieces":"➕","Keep the big pieces, replace the rest":"🔄","Replace most things":"🛒","Start fresh":"🆕","Not sure, recommend what makes sense":"💡","I’ll do it myself":"🔨","I’ll hire help for some of it":"🤝","I’ll hire help for everything":"👷","Kids":"🧒","Pets":"🐶","Guests":"🧳","Just adults":"🧑","Dark colors":"🌑","Bold or bright colors":"🌈","Lots of small decor":"🏺","Anything that needs assembly":"🔧","Nothing in particular":"👍","Sofa":"🛋️","Bookshelf":"📚","Rug":"🧶","TV stand":"📺","Curtains":"🪟","Lamp":"💡"});
 HERO=HERO.replace(/<svg[\s\S]*?<\/svg>/,'<svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A room shown before and after a makeover"><defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C79A6B"/><stop offset="1" stop-color="#A07446"/></linearGradient></defs><rect width="160" height="150" fill="#E4DFD3"/><rect x="160" width="160" height="150" fill="#9DB5A0"/><rect y="150" width="320" height="40" fill="url(#fl)"/><path d="M0 164H320M0 178H320" stroke="#000" stroke-opacity=".12"/><rect x="44" y="20" width="64" height="70" rx="3" fill="#BFD8EA"/><circle cx="90" cy="40" r="10" fill="#F6E3A8"/><path d="M76 90V20M44 55h64" stroke="#F3EFE7" stroke-width="4"/><rect x="44" y="20" width="64" height="70" rx="3" fill="none" stroke="#F3EFE7" stroke-width="5"/><rect x="226" y="24" width="48" height="60" rx="2" fill="#F3EFE7"/><circle cx="250" cy="46" r="13" fill="#E9D9B8"/><path d="M232 78q18-24 36 0z" fill="#7E9C86"/><ellipse cx="160" cy="170" rx="112" ry="14" fill="#F3EFE7"/><rect x="74" y="92" width="172" height="44" rx="14" fill="#5F686D"/><rect x="62" y="112" width="196" height="40" rx="14" fill="#7D868B"/><rect x="52" y="102" width="24" height="50" rx="11" fill="#6B7378"/><rect x="244" y="102" width="24" height="50" rx="11" fill="#6B7378"/><rect x="86" y="102" width="30" height="28" rx="9" fill="#E9D9B8" transform="rotate(-8 101 116)"/><rect x="204" y="102" width="30" height="28" rx="9" fill="#D8B4A0" transform="rotate(8 219 116)"/><rect x="18" y="128" width="24" height="24" rx="4" fill="#B58B62"/><path d="M30 128c-14-10-14-26-6-34 4 12 10 20 6 34zM30 128c8-8 18-12 24-26-12 4-22 12-24 26z" fill="#4F7A5C"/><path d="M296 152V86" stroke="#3E4A4F" stroke-width="4"/><path d="M282 86l8-26h12l8 26z" fill="#F6E3A8"/><rect x="158" width="4" height="190" fill="#fff"/><circle cx="160" cy="96" r="14" fill="#fff" stroke="#2E5A4A" stroke-width="3"/><path d="M153 96l6-5v10zM167 96l-6-5v10z" fill="#2E5A4A"/><rect x="10" y="10" width="52" height="22" rx="11" fill="#1F2B26" fill-opacity=".6"/><text x="36" y="25" text-anchor="middle" font-size="12" font-family="sans-serif" font-weight="600" fill="#fff">Before</text><rect x="262" y="10" width="48" height="22" rx="11" fill="#fff" fill-opacity=".9"/><text x="286" y="25" text-anchor="middle" font-size="12" font-family="sans-serif" font-weight="600" fill="#2E5A4A">After</text></svg>');
 HERO=HERO.replace(/<svg[\s\S]*?<\/svg>/,'<svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A cozy sage green living room with a gray sofa, plant and lamp"><defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C79A6B"/><stop offset="1" stop-color="#A07446"/></linearGradient></defs><rect width="320" height="150" fill="#9DB5A0"/><rect y="150" width="320" height="40" fill="url(#fl)"/><path d="M0 164H320M0 178H320" stroke="#000" stroke-opacity=".12"/><rect x="40" y="20" width="64" height="70" rx="3" fill="#BFD8EA"/><circle cx="86" cy="40" r="10" fill="#F6E3A8"/><path d="M72 90V20M40 55h64" stroke="#F3EFE7" stroke-width="4"/><rect x="40" y="20" width="64" height="70" rx="3" fill="none" stroke="#F3EFE7" stroke-width="5"/><rect x="214" y="24" width="52" height="62" rx="2" fill="#F3EFE7"/><circle cx="240" cy="47" r="14" fill="#E9D9B8"/><path d="M220 80q20-26 40 0z" fill="#7E9C86"/><ellipse cx="160" cy="170" rx="112" ry="14" fill="#F3EFE7"/><rect x="74" y="92" width="172" height="44" rx="14" fill="#5F686D"/><rect x="62" y="112" width="196" height="40" rx="14" fill="#7D868B"/><rect x="52" y="102" width="24" height="50" rx="11" fill="#6B7378"/><rect x="244" y="102" width="24" height="50" rx="11" fill="#6B7378"/><rect x="86" y="102" width="30" height="28" rx="9" fill="#E9D9B8" transform="rotate(-8 101 116)"/><rect x="204" y="102" width="30" height="28" rx="9" fill="#D8B4A0" transform="rotate(8 219 116)"/><rect x="14" y="128" width="24" height="24" rx="4" fill="#B58B62"/><path d="M26 128c-14-10-14-26-6-34 4 12 10 20 6 34zM26 128c8-8 18-12 24-26-12 4-22 12-24 26z" fill="#4F7A5C"/><path d="M296 152V86" stroke="#3E4A4F" stroke-width="4"/><path d="M282 86l8-26h12l8 26z" fill="#F6E3A8"/></svg>');
 HERO=HERO.replace(/<h1>[\s\S]*<\/ul>/,'<h1>See your own room, redesigned</h1><p class="hint">Take a photo of your room. We redraw it in a new look and list what to buy to get there.</p><div class="st3"><div><span>📷</span>Your photo</div><div><span>✨</span>Your room, redesigned</div><div><span>🛒</span>What to buy, with prices</div></div><ul class="pts"><li>⏱️ About 2 minutes of taps</li><li>💰 Fits your budget</li></ul>');
@@ -227,12 +228,13 @@ function opts(list,key,one,sw){
   var wide=(n==list.length-1&&list.length%2)?" wide":"";
   h+='<button class="opt'+wide+'" aria-pressed="'+on+'" data-l="'+l.replace(/"/g,"&quot;")+'" data-x="'+(ex(o)?1:0)+'">'+(ICO[l]?'<span class="ic">'+ICO[l]+'</span>':'<span class="sw"'+(sw?' style="--c:'+SW[n%6]+'"':"")+'></span>')+'<span class="t">'+l+'</span></button>'});
  return h+"</div>"}
-function sumRows(){var rows=[["Room","room"],["Goal","goal"],["Style","style"],["Light","light"],["Lights","fix"],["Budget","budget"],["Furniture","stay"],["Work","diy"],["Used by","who"],["People","num"],["Beds","bed"],["Age","age"],["For","gen"],["Keep","keep"],["Avoid","avoid"]],h="";
+function sumRows(){var rows=[["Room","room"],["Goal","goal"],["Bathroom work","bwork"],["Style","style"],["Light","light"],["Lights","fix"],["Budget","budget"],["Furniture","stay"],["Work","diy"],["Used by","who"],["People","num"],["Beds","bed"],["Age","age"],["For","gen"],["Keep","keep"],["Avoid","avoid"]],h="";
  rows.filter(function(r){return !sk(ix(r[1]))}).forEach(function(r){var v=a[r[1]]||[];h+='<div class="sr"><div class="sh"><b>'+r[0]+'</b><button class="mini" data-ed="'+r[1]+'">Edit</button></div><div class="chips">'+(v.length?v.map(function(l){return '<span class="chip">'+(ICO[l]||"")+" "+l+"</span>"}).join(""):'<span class="chip n">Skipped</span>')+"</div></div>"});
  var pc=[];if(pics.length)pc.push("📷 "+pics.length+(pics.length>1?" photos":" photo"));if(dims.l||dims.w)pc.push("📏 "+(dims.l||"?")+" × "+(dims.w||"?")+" ft");
  h+='<div class="sr"><div class="sh"><b>Photos and size</b><button class="mini" data-ed="photo">Edit</button></div><div class="chips">'+(pc.length?pc.map(function(t){return '<span class="chip">'+t+"</span>"}).join(""):'<span class="chip n">Skipped</span>')+"</div></div>";
  return h}
 function ix(k){for(var j=0;j<S.length;j++)if(S[j].k==k)return j}
+function isBath(){return /Bathroom/.test((a.room||[])[0]||"")}
 function kid(){return /Bedroom|Kids/.test((a.room||[])[0]||"")}
 function sk(j){var s2=S[j];return !!(s2&&s2.c&&!s2.c())}
 function sumOld(){var rows=[["Room","room"],["Goal","goal"],["Style","style"],["Budget","budget"],["Existing items","stay"],["Who does the work","diy"],["Who uses it","who"],["Keeping","keep"],["Avoiding","avoid"]];
@@ -286,6 +288,7 @@ function resOld(){var d=D[tier],tot=0,h='<div class="tog" role="group" aria-labe
  return h}
 function render(){
  sv();var s=S[i],mu=(s.o&&!s.t&&!s.one)||s.t=="keep",sg=s.o&&!s.t&&s.one,hn=(s.h||"").replace(/^Pick (one|as many as you like)\.\s*/,""),h=prog()+(i>1?'<div class="saved">✓ Progress saved</div>':"")+"<h1>"+s.q+"</h1>"+(mu?'<div class="pill m">✓ Pick as many as you like</div>':sg?'<div class="pill">Pick one</div>':"")+(hn?'<p class="hint">'+hn+"</p>":"");
+ if(s.k=="fix")s.o=isBath()?FIXB:FIXL;
  if(s.t=="intro"){h=HERO}
  else if(s.t=="photo"){h+=(pics.length?"":'<div class="tip" style="margin:0 0 14px"><span>✨</span><div><b>This is the photo we redesign.</b> With it, you see your own room in the new look. Without it, you only see examples.</div></div>')+'<div class="thumbs">'+pics.map(function(p,n){return '<div class="th"><img src="'+p+'" alt="Room photo '+(n+1)+'"><button class="x" data-rm="'+n+'" aria-label="Remove photo">×</button></div>'}).join("")+'</div><label class="drop" for="pf">'+(pics.length?"+ Add another angle":"Tap to add photos, or paste them")+'</label><input id="pf" type="file" accept="image/*" multiple hidden>'
   +'<h1 style="font-size:20px;margin-top:26px">Room size (optional)</h1><div class="field"><label>Length (ft)<input type="number" id="dl" value="'+(dims.l||"")+'" inputmode="numeric"></label><label>Width (ft)<input type="number" id="dw" value="'+(dims.w||"")+'" inputmode="numeric"></label><label>Ceiling (ft)<input type="number" id="dc" value="'+(dims.c||"")+'" inputmode="numeric"></label></div><div class="tip"><span>📏</span><div><b>No tape measure?</b> About 4 steps per 10 feet. Or skip and we’ll estimate from your photo.</div></div>'}
@@ -312,7 +315,7 @@ app.addEventListener("click",function(e){
  var rt=e.target.closest("[data-rate]"),lk=e.target.closest("[data-liked]"),uu=e.target.closest("[data-use]");
  if(rt||lk||uu){var pp=scrollY;if(rt)fb.rating=+rt.dataset.rate;if(lk){var L=lk.dataset.liked,x=fb.liked.indexOf(L);if(x>=0)fb.liked.splice(x,1);else fb.liked.push(L)}if(uu)fb.use=fb.use==uu.dataset.use?"":uu.dataset.use;render();scrollTo(0,pp)}
  var xa=e.target.closest("[data-xa]"),xr=e.target.closest("[data-xr]"),xt=e.target.closest("[data-xt]");
- if(xa||xr||xt){var px=scrollY;if(xa){extras.push(CAT[+xa.dataset.xa].slice());showPick=false}if(xr)extras.splice(+xr.dataset.xr,1);if(xt)showPick=!showPick;render();scrollTo(0,px)}
+ if(xa||xr||xt){var px=scrollY;if(xa){extras.push(catL()[+xa.dataset.xa].slice());showPick=false}if(xr)extras.splice(+xr.dataset.xr,1);if(xt)showPick=!showPick;render();scrollTo(0,px)}
  var rs=e.target.closest("[data-res]");if(rs)resume();if(e.target.closest("[data-redet]")){det={};render()}});
 function resume(){if(!sd)return;a=sd.a;dims=sd.dims||{};tier=sd.tier||"save";if(sd.c>=0)colorSel=sd.c;i=sd.i;try{var pp0=localStorage.getItem("rpp");if(pp0&&!pics.length)pics=[pp0];var lg=JSON.parse(localStorage.getItem("rpg")||"null");if(lg&&lg.src&&lg.pk==pkey()){lastGen=lg;gen[lg.gk]={src:lg.src}}}catch(x){}render()}
 app.addEventListener("change",function(e){
@@ -454,9 +457,20 @@ var CATALOG={
   {n:"Blush and gold",sw:["#E8C4C0","#C9A24B"],kw:"blush gold",paint:"Blush pink"},
   {n:"Ocean blue and sand",sw:["#5B8DB8","#E6D3A3"],kw:"coastal blue",paint:"Sea glass blue"}],
  styles:[
+  {cat:"Shower curtain",match:/shower curtain/i,opts:["Linen","Waffle","Striped","Patterned"]},
+  {cat:"Shower head",match:/shower head/i,opts:["Rainfall","Handheld combo","Matte black","Brushed nickel","Chrome"]},
+  {cat:"Shower door",match:/shower door/i,opts:["Frameless","Sliding","Black frame"]},
+  {cat:"Bathtub",match:/new bathtub/i,opts:["Freestanding","Alcove","Clawfoot","Soaking"]},
+  {cat:"Toilet",match:/new toilet/i,opts:["One-piece","Comfort height","Wall-hung","With bidet seat"]},
+  {cat:"Vanity",match:/vanity with/i,opts:["Floating","Double sink","Pedestal sink","Vessel sink","Wood","White"]},
+  {cat:"Tile",match:/tile/i,opts:["Subway","Hexagon","Large-format","Marble-look","Patterned","Zellige"]},
+  {cat:"Faucet",match:/faucet/i,opts:["Matte black","Brushed gold","Brushed nickel","Chrome"]},
+  {cat:"Hardware",match:/towel bar/i,opts:["Matte black","Brushed gold","Brushed nickel","Chrome"]},
   {cat:"Lighting",match:/light|lamp|sconce|fixture/i,opts:["Modern","Farmhouse","Brass and traditional","Industrial","Minimal"]},
   {cat:"Rug",match:/rug/i,opts:["Vintage","Modern geometric","Solid neutral","Shag","Natural jute"]},
   {cat:"Wall art",match:/art|print/i,opts:["Landscape","Abstract","Botanical","Black and white photo"]},
+  {cat:"Mirror",match:/^mirror|large mirror/i,opts:["Round","Arched","Rectangular","Medicine cabinet"]},
+  {cat:"Window",match:/blind|shade/i,opts:["Bamboo shade","Cellular shade","Frosted window film"]},
   {cat:"Curtains",match:/curtain|drape/i,opts:["Sheer","Linen","Blackout","Patterned"]},
   {cat:"Plants",match:/plant|tree/i,opts:["Real plants","Realistic faux plants"]},
   {cat:"Desk",match:/desk/i,opts:["Standing desk","Corner desk","Writing desk"]},
@@ -523,8 +537,40 @@ office:[
  {e:"🖥️",n:"Monitor stand and organizer",p:[40,70,110],f:function(){return has("stay",/Keep the big/)?"You keep the big pieces and replace the rest":null}},
  {e:"🙋",n:"Setup and painting help",p:[150,250,450],f:function(){return hireF()==1?"You said you would hire help for everything":hireF()==0.5?"You said you would hire help for some of it":null}}]
 };
+/* ===== BATHROOM ===== bw(x): the person wants to change x (or said "Not sure" and is replacing most things) */
+function bw(rx){return has("bwork",rx)||(has("bwork",/Not sure/)&&has("stay",/Replace most|Start fresh/))}
+function anyBFix(){return /Vanity light|sconces by|Ceiling light|Lighted mirror|Night light/.test(A_("fix"))}
+var PRO=". A pro installs it";
+ROOMS.bath=[
+ {e:"🎨",n:function(){return col().paint+" bathroom paint (mildew-resistant)"},p:[45,60,80],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors and stands up to steam"}},
+ LIGHTS[0],
+ {e:"💡",n:"Vanity light bar",p:[60,120,250],f:function(){return fx(/Vanity light/)?WIRED:anyBFix()?null:"Even light at the mirror, no shadows on your face. Hardwired, so plan on an electrician"}},
+ {e:"🕯️",n:"Wall sconces by the mirror, pair",p:[70,150,300],f:function(){return fx(/sconces by/)?WIRED:null}},
+ {e:"🔆",n:"Ceiling light",p:[50,110,250],f:function(){return fx(/^Ceiling light|\|Ceiling light/)?WIRED:null}},
+ {e:"🪞",n:"Lighted mirror",p:[120,250,450],f:function(){return fx(/Lighted mirror/)?"You picked it. Some plug in, some are hardwired":null}},
+ {e:"🌙",n:"Plug-in night light",p:[10,20,30],f:function(){return fx(/Night light/)?"You picked it. Soft light for late-night trips":(has("who",/Kids/)?"Kids use this bathroom at night":null)}},
+ {e:"🚿",n:"Rainfall shower head",p:[40,90,200],f:function(){return bw(/Shower|Not sure/)?"A better shower for little money. Screws on, no plumber":null}},
+ {e:"🚪",n:"Glass shower door",p:[0,450,900],f:function(){return bw(/Shower/)?"Opens up the room and looks clean"+PRO:null}},
+ {e:"🚿",n:"Shower curtain and rod",p:[35,60,120],f:function(ti){return bw(/Shower/)&&ti>0?null:"The fastest way to change the look of the bathroom"}},
+ {e:"🛁",n:"Tub refinishing kit",p:[80,0,0],f:function(){return bw(/Bathtub/)?"Makes an old tub look new for much less":null}},
+ {e:"🛁",n:"New bathtub",p:[0,700,1600],f:function(){return bw(/Bathtub/)?"You want to change the tub"+PRO+" (plumber)":null}},
+ {e:"🚽",n:"Soft-close toilet seat",p:[35,0,0],f:function(){return bw(/Toilet/)?"Fresh and quiet, installs in minutes":null}},
+ {e:"🚽",n:"New toilet",p:[0,300,550],f:function(){return bw(/Toilet/)?"Comfort height and water-saving"+PRO+" (plumber)":null}},
+ {e:"🚰",n:"New faucet",p:[70,0,0],f:function(){return bw(/Sink/)?"A new faucet freshens the sink for little money":null}},
+ {e:"🚰",n:"New vanity with sink and faucet",p:[0,550,1200],asm:1,f:function(){return bw(/Sink/)?"You want to change the sink and vanity"+PRO+" (plumber)":null}},
+ {e:"🧱",n:"Peel-and-stick tile",p:[120,0,0],f:function(){return bw(/Tile/)?"Covers old tile in a weekend, no grout":null}},
+ {e:"🧱",n:"Wall and floor tile",p:[0,900,2200],f:function(){return bw(/Tile/)?"The biggest change to the look"+PRO+" (tiler)":null}},
+ {e:"🪞",n:"Mirror",p:[50,120,260],f:function(){return fx(/Lighted mirror/)?null:has("goal",/spacious/)?"A bigger mirror makes the room feel larger":"A new mirror changes the whole wall"}},
+ {e:"🔩",n:"Towel bar, hooks and toilet paper holder",p:[30,60,120],f:function(){return "Matching hardware pulls the look together"}},
+ {e:"🧺",n:"Bath mat and towels",p:[40,80,150],f:function(){return "Soft and fresh, in your colors"}},
+ {e:"🪟",n:"Window blind or shade",p:[25,45,90],f:function(){return has("stay",/add a few new/)?null:"Privacy and softer light, if you have a window"}},
+ {e:"🗄️",n:"Over-toilet storage or shelves",p:[45,90,180],asm:1,f:function(){return has("goal",/storage/)?"You wanted more storage":null}},
+ {e:"🪴",n:"A plant that likes humidity",p:[15,30,50],f:function(){return has("avoid",/small decor/)?null:"Brings life, and bathrooms are perfect for ferns"}},
+ {e:"🪜",n:"Step stool and non-slip mat",p:[25,35,50],f:function(){return has("who",/Kids/)?"Kids use this bathroom":null}},
+ {e:"🙋",n:"Plumber or installer",p:[0,350,700],f:function(){return (bw(/Shower|Bathtub|Toilet|Sink|Tile/))?"The bigger pieces need a pro to install":hireF()?"You said you would hire help":null}}];
+function rkey(){var r=(a.room||[])[0]||"";return /Bathroom/.test(r)?"bath":/Office/.test(r)?"office":"living"}
 [ROOMS.living,ROOMS.office].forEach(function(R){R.splice.apply(R,[1,0].concat(LIGHTS))});
-function planOf(t){var ti={low:0,mid:1,high:2}[t],R=ROOMS[demo],items=[],skipped=[];
+function planOf(t){var ti={low:0,mid:1,high:2}[t],R=ROOMS[rkey()],items=[],skipped=[];
  R.forEach(function(r){var nm=typeof r.n=="function"?r.n(ti):r.n,pr=r.p[ti];if(!pr)return;var why=r.f(ti);if(!why){var s=r.sk&&r.sk();if(s)skipped.push({n:nm,why:s});return}
   if(r.asm&&has("avoid",/assembly/)){skipped.push({n:nm,why:"you asked to avoid things that need assembly"});return}
   var kept=(a.keep||[]).map(lab).join("|"),kk=null;KEEPMAP.forEach(function(m){if(!kk&&m[0].test(nm)&&m[1].test(kept))kk=1});if(kk){skipped.push({n:nm,why:"you are keeping your own"});return}
@@ -540,22 +586,24 @@ function keepUI(){if(API_URL&&pics.length){
   if(det.none)return '<div class="tip"><span>👀</span><div><b>We didn’t spot furniture to keep in your photo.</b> Tap Next to go on.</div></div>';
   return '<div class="tip"><span>🙏</span><div><b>We couldn’t look at your photo just now.</b> <button class="mini" data-redet="1">Try again</button> or tap Next to skip.</div></div>'}
  return opts(roomKeep(),"keep")}
-var KEEPMAP=[[/rug/i,/rug|carpet/i],[/^New sofa/i,/sofa|couch/i],[/curtain/i,/curtain|drape|blind/i],[/tables/i,/table/i],[/art/i,/art|picture|painting|frame/i],[/lamp|lighting|sconce/i,/lamp|light|chandelier/i],[/^Plants/i,/plant/i],[/Ergonomic desk chair|^Second chair|^Guest chair/i,/chair/i],[/^Second desk/i,/desk/i],[/storage|shelv/i,/shelf|shelves|bookcase|bookshelf|cabinet/i]];
+var FIXL=["Floor lamp","Table lamps","Plug-in wall sconces","Ceiling light or chandelier","Pendant lights","LED strip lights","Not sure, recommend what fits|x"];
+var FIXB=["Vanity light bar","Wall sconces by the mirror","Ceiling light","Lighted mirror","Night light","Not sure, recommend what fits|x"];
+var KEEPMAP=[[/Shower curtain/i,/shower curtain/i],[/shower head|shower door/i,/shower(?! curtain)/i],[/bathtub|tub refinish/i,/tub/i],[/New toilet|toilet seat/i,/toilet/i],[/vanity with|faucet/i,/vanity|sink|faucet/i],[/tile/i,/tile/i],[/^Mirror/i,/mirror/i],[/Towel bar/i,/towel bar|hardware/i],[/Bath mat/i,/bath mat/i],[/Vanity light|^Ceiling light|Lighted mirror/i,/light fixture|vanity light|ceiling light|lighted mirror/i],[/rug/i,/rug|carpet/i],[/^New sofa/i,/sofa|couch/i],[/curtain/i,/curtain|drape|blind/i],[/tables/i,/table/i],[/art/i,/art|picture|painting|frame/i],[/lamp|lighting|sconce/i,/lamp|light|chandelier/i],[/^Plants/i,/plant/i],[/Ergonomic desk chair|^Second chair|^Guest chair/i,/chair/i],[/^Second desk/i,/desk/i],[/storage|shelv/i,/shelf|shelves|bookcase|bookshelf|cabinet/i]];
 var tierTouched=false;
 function autoTier(){var b=bud(),best="low";["low","mid","high"].forEach(function(t){if(dsum(t)<=b)best=t});return best}
-function inputsLine(){var out=[];["room","goal","style","light","fix","who","num","stay","diy","budget"].forEach(function(k){var v=(a[k]||[]).map(lab).filter(function(x){return !/^Not sure/.test(x)});if(v.length)out.push(v.join(", "))});return out.join(" · ")}
+function inputsLine(){var out=[];["room","goal","bwork","style","light","fix","who","num","stay","diy","budget"].forEach(function(k){var v=(a[k]||[]).map(lab).filter(function(x){return !/^Not sure/.test(x)});if(v.length)out.push(v.join(", "))});return out.join(" · ")}
 /* Set this to your server address once it is running (see backend/README.md). Leave empty to hide the feature. */
 var API_URL="https://room-planner-mhrb.onrender.com";
 var gen={},showSample=false,lastGen=null,autoDone={};
 function pkey(){var p=pics[0]||"";return p.length+":"+p.slice(-24)}
 function xnames(){return extras.map(function(x){return x[1]})}
-function gkey(t){return t+"|"+colorSel+"|"+xnames().join(",")+"|"+pkey()}
+function gkey(t){return t+"|"+colorSel+"|"+JSON.stringify(styleSel)+"|"+xnames().join(",")+"|"+pkey()}
 function lookLabel(t){var m=DMS[demo].set[t],cn=colorSel>=0?CATALOG.colors[colorSel].n:"";return (m?m.n:t)+(cn?", "+cn:"")}
 var LOOKN={low:"light refresh",mid:"mid-range makeover",high:"high-end makeover"};
 function shrink(src,cb){var im=new Image();im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(cb,"image/jpeg",0.85)};im.onerror=function(){cb(null)};im.src=src}
 function makeRoom(){var t=tier,gk=gkey(t),lk=lookLabel(t),pk=pkey();if(!API_URL||!pics.length||(gen[gk]&&(gen[gk].src||gen[gk].loading)))return;gen[gk]={loading:1};render();
  shrink(pics[0],function(blob){if(!blob){gen[gk]={err:"That photo could not be read."};render();return}
-  var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");f.append("look",LOOKN[t]);f.append("style",sty1());f.append("color",colorSel>=0?CATALOG.colors[colorSel].n:"");f.append("items",planOf(t).items.map(function(x){return x.n}).concat(xnames()).join(", "));
+  var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");f.append("look",LOOKN[t]);f.append("style",sty1());f.append("color",colorSel>=0?CATALOG.colors[colorSel].n:"");f.append("items",planOf(t).items.filter(function(x){return x.e!="🙋"}).map(function(x){var s=styleSel[x.n];return (s&&!/plants/i.test(s)?s+" ":"")+x.n}).concat(xnames()).join(", "));
   fetch(API_URL+"/redesign",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.image){gen[gk]={src:"data:image/png;base64,"+o.j.image};lastGen={src:gen[gk].src,look:lk,pk:pk,gk:gk};keepGen()}else gen[gk]={err:(o.j&&(o.j.detail||o.j.error))||"Something went wrong. Please try again."};render()}).catch(function(){gen[gk]={err:"Could not reach the server. Please try again."};render()})})}
 var helpOpen="";
 function aff(u){return u}
@@ -598,14 +646,16 @@ function fbView(){
  h+='<p class="fbq">What would make it better? <span class="mut">Optional</span></p><textarea id="ft" rows="3" placeholder="Anything confusing or missing?">'+esc(fb.text)+'</textarea><p class="fbq">Your name <span class="mut">Optional</span></p><input type="text" id="fn" value="'+esc(fb.name)+'" autocomplete="off">';
  return h}
 var extras=[],showPick=false;
+var BCAT=[["🧺","Laundry hamper",35],["🪞","Medicine cabinet",120],["🗄️","Linen cabinet",140],["📐","Floating shelves",35],["🪑","Small stool",30],["🧴","Countertop organizers",25]];
+function catL(){return isBath()?BCAT:CAT}
 var CAT=[["🗄️","Storage cabinet",90],["📚","Bookshelf",70],["🧺","Storage bench",80],["📐","Floating shelves",35],["🛋️","Extra seating",120],["🪑","Accent chair",110],["☕","Side table",45],["📺","TV stand",100],["🧥","Dresser",150],["🖥️","Extra desk",120],["🧶","Rug",110],["🪞","Mirror",60]];
 function xsum(){return extras.reduce(function(s,x){return s+x[2]},0)}
 function addUI(){var h='<h2 class="sh2" style="margin-top:22px">Your additions</h2>';
  if(!extras.length&&/More storage/.test((a.goal||[]).join(",")))h+='<div class="tip" style="margin:6px 0 10px"><span>📦</span><div>You picked <b>More storage</b>. Tap Add furniture to choose a piece.</div></div>';
  extras.forEach(function(x,n){h+='<div class="item"><div class="sq emo">'+x[0]+'</div><div class="m"><b>'+x[1]+'</b><small>Added by you</small></div><div class="r"><b>$'+x[2]+'</b><br><button class="mini" data-xr="'+n+'">Remove</button></div></div>'});
  h+='<button class="btn ghost" style="width:100%;margin:4px 0 6px" data-xt="1" aria-expanded="'+showPick+'">'+(showPick?"Close":"+ Add furniture")+'</button>';
- if(showPick){var st=/More storage/.test((a.goal||[]).join(","));var L=CAT.slice();if(st)L.sort(function(p,q){var f=function(x){return /Storage|Bookshelf|shelves|Dresser/.test(x[1])?0:1};return f(p)-f(q)});
-  h+='<div class="picker">'+L.map(function(x){return '<button class="pillb" data-xa="'+CAT.indexOf(x)+'">'+x[0]+' '+x[1]+' · $'+x[2]+'</button>'}).join("")+'</div>'}
+ if(showPick){var st=/More storage/.test((a.goal||[]).join(","));var L=catL().slice();if(st)L.sort(function(p,q){var f=function(x){return /Storage|Bookshelf|shelves|Dresser/.test(x[1])?0:1};return f(p)-f(q)});
+  h+='<div class="picker">'+L.map(function(x){return '<button class="pillb" data-xa="'+catL().indexOf(x)+'">'+x[0]+' '+x[1]+' · $'+x[2]+'</button>'}).join("")+'</div>'}
  return h}
 function sendFb(){var t="Room planner feedback: "+fb.rating+" of 5. Liked: "+(fb.liked.join(", ")||"-")+". Would use: "+(fb.use||"-")+". Comments: "+(fb.text||"-")+(fb.name?" - "+fb.name:"")+" (Room: "+((a.room||[]).join(", ")||"-")+", budget: "+((a.budget||[]).join(", ")||"-")+")";
  var mail="mailto:nesanelhorowitz@gmail.com?subject="+encodeURIComponent("Room planner feedback")+"&body="+encodeURIComponent(t);
