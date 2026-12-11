@@ -109,6 +109,12 @@ input[type=number],textarea{width:100%;font:inherit;padding:11px;border:2px soli
 .ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
 .ba .tg{position:absolute;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font:600 13px Figtree,sans-serif;padding:4px 11px;border-radius:999px;line-height:1.3;pointer-events:none}
 .exs{display:flex;gap:8px;justify-content:center;margin:0 0 12px}.ex{border:3px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 15px Figtree,sans-serif;padding:8px 16px;cursor:pointer}.ex[aria-pressed=true]{border-color:var(--deep);box-shadow:0 0 0 3px var(--sel)}
+.help{background:var(--sel);border-radius:14px;padding:12px;margin:-4px 0 10px;display:grid;gap:8px}
+.help h4{margin:0 0 2px;font:700 16px Figtree,sans-serif}
+.help .hr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.help .hr>b{flex:0 0 100%;font-size:15px}
+.help a{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--ink);font:600 14px Figtree,sans-serif;text-decoration:none}
+.help small{color:var(--mute);font-size:13px;flex:0 0 100%}
 .hero2{position:relative;max-width:440px;margin:0 auto 14px;border-radius:18px;overflow:hidden;line-height:0}
 .hero2 img{width:100%;height:auto;display:block}
 .hero2 .rec{top:12px;left:12px;transform:none;font-size:13px;padding:4px 12px;line-height:1.3}
@@ -255,7 +261,7 @@ function render(){
  if(ret!=null)nx.textContent="Done, back to summary";upd()}
 function upd(){var s=S[i];nx.disabled=!!((s.o&&!s.t&&s.k!="avoid"&&!(a[s.k]||[]).length)||(s.t=="fb"&&!fbDone&&!fb.rating))}
 app.addEventListener("click",function(e){
- var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
+ var hp=e.target.closest("[data-help]");if(hp){var nm=hp.getAttribute("data-help");helpOpen=helpOpen==nm?"":nm;var py=scrollY;render();scrollTo(0,py);return}var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;helpOpen="";render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
  if(o){var k=S[i].k,l=o.dataset.l,cur=a[k]||[],x=o.dataset.x=="1";
   if(S[i].one)cur=[l];else if(x)cur=cur.indexOf(l)>=0?[]:[l];else{cur=cur.filter(function(v){return !/surprise|Nothing|Everyone/.test(v)});cur=cur.indexOf(l)>=0?cur.filter(function(v){return v!=l}):cur.concat(l)}
   a[k]=cur;var p=scrollY;render();scrollTo(0,p)}
@@ -272,7 +278,7 @@ app.addEventListener("click",function(e){
 app.addEventListener("change",function(e){
  if(e.target.id=="pf")addP(e.target.files)});
 app.addEventListener("input",function(e){if(e.target.id=="ft")fb.text=e.target.value;if(e.target.id=="fn")fb.name=e.target.value;var m={dl:"l",dw:"w",dc:"c"}[e.target.id];if(m)dims[m]=e.target.value});
-nx.onclick=function(){if(S[i].t=="fb"&&!fbDone){sendFb();return}if(S[i].t=="fb"){fbDone=null;extras=[];showPick=false;demoPicked=false;fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;sd=null;ret=null;try{localStorage.removeItem("rp")}catch(x){}}else if(ret!=null){i=ret;ret=null}else{i++;while(i<S.length-1&&sk(i))i++}render()};
+nx.onclick=function(){if(S[i].t=="fb"&&!fbDone){sendFb();return}if(S[i].t=="fb"){fbDone=null;extras=[];showPick=false;demoPicked=false;helpOpen="";fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;sd=null;ret=null;try{localStorage.removeItem("rp")}catch(x){}}else if(ret!=null){i=ret;ret=null}else{i++;while(i<S.length-1&&sk(i))i++}render()};
 bk.onclick=function(){if(ret!=null){i=ret;ret=null;render()}else if(i>0){i--;while(i>0&&sk(i))i--;render()}};
 var sd=null;try{sd=JSON.parse(localStorage.getItem("rp"));if(sd&&!(sd.i>1))sd=null}catch(x){sd=null}
 function addP(fl){[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,6-pics.length).forEach(function(f){var r=new FileReader();r.onload=function(){if(pics.length<6){pics.push(r.result);render()}};r.readAsDataURL(f)})}
@@ -393,6 +399,10 @@ var DMS={living:{name:"Living room",before:BEFORE_L,set:DML},office:{name:"Offic
 var demo="living",demoPicked=false;
 function cur(){return DMS[demo].set}
 function baSlide(el){var f=el.parentNode.querySelector(".bf"),l=el.parentNode.querySelector(".ln"),k=el.parentNode.querySelector(".kn");f.style.clipPath="inset(0 "+(100-el.value)+"% 0 0)";l.style.left=el.value+"%";k.style.left=el.value+"%"}
+var helpOpen="";
+function aff(u){return u}
+function helpUI(nm){var q=encodeURIComponent(nm.replace(/,.*$/,"")),yq=encodeURIComponent("how to install or set up "+nm.replace(/,.*$/,"")),L=function(t,u){return '<a href="'+aff(u)+'" target="_blank" rel="noopener sponsored">'+t+'</a>'};
+ return '<div class="help"><div class="hr"><b>🛒 Buy it</b>'+L("Amazon","https://www.amazon.com/s?k="+q)+L("IKEA","https://www.ikea.com/us/en/search/?q="+q)+L("Wayfair","https://www.wayfair.com/keyword.php?keyword="+q)+'</div><div class="hr"><b>🔧 Do it yourself</b>'+L("Watch how-to videos","https://www.youtube.com/results?search_query="+yq)+'</div><div class="hr"><b>🙋 Have someone do it</b>'+L("TaskRabbit (assembly and setup)","https://www.taskrabbit.com/")+L("Thumbtack (local pros)","https://www.thumbtack.com/")+'<small>Example links. In the full app these will match your exact item and your area.</small></div></div>'}
 function resDemo(){var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living/.test(rm0)?"living":/Office/.test(rm0)?"office":demo;var D=DMS[demo],M=D.set;if(!M[tier])tier="mid";var d=M[tier],h=SAMP,nm=D.name.toLowerCase();
  h+='<div class="exs" role="group" aria-label="Example room">'+["living","office"].map(function(k){return '<button class="ex" data-demo="'+k+'" aria-pressed="'+(demo==k)+'">'+DMS[k].name+' example</button>'}).join("")+'</div>';
  if(!/Living|Office/.test(rm0)&&rm0)h+='<p class="note" style="text-align:center;margin:0 0 12px">You chose <b>'+rm0+'</b>. Here are examples of the kind of result you will get. Yours will be made for your own room.</p>';
@@ -401,7 +411,7 @@ function resDemo(){var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living/.test
  if(extras.length)h+='<div class="tip" style="max-width:440px;margin:0 auto 14px"><span>🖼️</span><div><b>Added: '+extras.map(function(x){return x[1]}).join(", ")+'.</b> This photo can’t show your additions yet. The real app will redraw the room photo with them in it.</div></div>';
  h+='<div class="pick3" role="group" aria-label="Pick a look">'+["low","mid","high"].map(function(t){var x=dsum(t)-bud();return '<button class="pk" data-t="'+t+'" aria-pressed="'+(tier==t)+'"><img src="'+M[t].img+'" alt=""><b>'+M[t].n+'</b><span class="p">$'+dsum(t)+'</span><small>'+(x>0?"$"+x+" over budget":"Within budget")+'</small></button>'}).join("")+'</div>';
  h+='<h2 class="sh2">What’s in the '+d.n+' look</h2>';
- d.it.forEach(function(x){h+='<div class="item"><div class="sq emo">'+x[0]+'</div><div class="m"><b>'+x[1]+'</b></div><div class="r"><b>$'+x[2]+'</b><br><button class="mini" data-buy="1">Buy</button></div></div>'});
+ d.it.forEach(function(x){h+='<div class="item"><div class="sq emo">'+x[0]+'</div><div class="m"><b>'+x[1]+'</b></div><div class="r"><b>$'+x[2]+'</b><br><button class="mini" data-help="'+x[1]+'">'+(helpOpen==x[1]?"Close":"Get it")+'</button></div></div>'+(helpOpen==x[1]?helpUI(x[1]):"")});
  h+=addUI();var T=dsum(tier),o=T-bud();
  return h+'<div class="total"><span>Total</span><b>$'+T+'</b></div><div class="meter"><i style="width:'+Math.min(100,T/bud()*100)+'%"></i></div><p class="note">'+(o>0?"$"+o+" over your $"+bud()+" budget.":"$"+(-o)+" left of your $"+bud()+" budget.")+' These are examples only. The real app will do this for your own room and choices, with live prices and buy links.</p>'}
 var fb={rating:0,liked:[],use:"",text:"",name:""},fbDone=null;
