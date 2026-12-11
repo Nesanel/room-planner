@@ -476,7 +476,7 @@ var tierTouched=false;
 function autoTier(){var b=bud(),best="low";["low","mid","high"].forEach(function(t){if(dsum(t)<=b)best=t});return best}
 function inputsLine(){var out=[];["room","goal","style","who","num","stay","diy","budget"].forEach(function(k){var v=(a[k]||[]).map(lab).filter(function(x){return !/^Not sure/.test(x)});if(v.length)out.push(v.join(", "))});return out.join(" · ")}
 /* Set this to your server address once it is running (see backend/README.md). Leave empty to hide the feature. */
-var API_URL="";
+var API_URL="https://room-planner-mhrb.onrender.com";
 var gen={};
 var LOOKN={low:"light refresh",mid:"mid-range makeover",high:"high-end makeover"};
 function shrink(src,cb){var im=new Image();im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(cb,"image/jpeg",0.85)};im.onerror=function(){cb(null)};im.src=src}
