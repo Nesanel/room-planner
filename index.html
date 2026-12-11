@@ -59,6 +59,7 @@ input[type=number],textarea{width:100%;font:inherit;padding:11px;border:2px soli
 .meter i{display:block;height:100%;background:var(--deep)}
 .note{color:var(--mute);font-size:14px;margin-top:14px}
 .saved{font-size:13px;color:var(--mute);text-align:right;margin-top:6px}
+.saved .so{font-size:13px;padding:0;color:var(--mute);text-decoration:underline}
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 16px}
 .pl{position:relative;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:16px 6px 10px;text-align:center;font:inherit;cursor:pointer}
 .pl[aria-pressed=true]{border-color:var(--deep);background:var(--sel)}
@@ -291,7 +292,7 @@ function resOld(){var d=D[tier],tot=0,h='<div class="tog" role="group" aria-labe
  h+='<div class="meter"><i style="width:'+Math.min(100,tot/bud*100)+'%"></i></div><p class="note">$'+tot+" of $"+bud+" budget. This is sample data. The real app will build this from your answers and photo, with live prices and buy links.</p>";
  return h}
 function render(){
- sv();var s=S[i],mu=(s.o&&!s.t&&!s.one)||s.t=="keep",sg=s.o&&!s.t&&s.one,hn=(s.h||"").replace(/^Pick (one|as many as you like)\.\s*/,""),h=prog()+(i>1?'<div class="saved">✓ Progress saved</div>':"")+"<h1>"+s.q+"</h1>"+(mu?'<div class="pill m">✓ Pick as many as you like</div>':sg?'<div class="pill">Pick one</div>':"")+(hn?'<p class="hint">'+hn+"</p>":"");
+ sv();var s=S[i],mu=(s.o&&!s.t&&!s.one)||s.t=="keep",sg=s.o&&!s.t&&s.one,hn=(s.h||"").replace(/^Pick (one|as many as you like)\.\s*/,""),h=prog()+(i>1?'<div class="saved">✓ Progress saved · <button class="lk so" data-so="1">Start over</button></div>':"")+"<h1>"+s.q+"</h1>"+(mu?'<div class="pill m">✓ Pick as many as you like</div>':sg?'<div class="pill">Pick one</div>':"")+(hn?'<p class="hint">'+hn+"</p>":"");
  if(s.k=="fix")s.o=isBath()?FIXB:FIXL;
  if(s.t=="intro"){var sr=sd&&sd.a&&sd.a.room&&sd.a.room[0];h=(sr?'<div class="resume"><div><b>Welcome back</b><small>Your '+sr.toLowerCase()+' plan is saved.</small></div><button class="btn" data-res="1">Continue</button></div>':"")+HERO}
  else if(s.t=="photo"){h+=(pics.length?"":'<div class="tip" style="margin:0 0 14px"><span>✨</span><div><b>This is the photo we redesign.</b> With it, you see your own room in the new look. Without it, you only see examples.</div></div>')+'<div class="thumbs">'+pics.map(function(p,n){return '<div class="th"><img src="'+p+'" alt="Room photo '+(n+1)+'"><button class="x" data-rm="'+n+'" aria-label="Remove photo">×</button></div>'}).join("")+'</div><label class="drop" for="pf">'+(pics.length?"+ Add another angle":"Tap to add photos, or paste them")+'</label><input id="pf" type="file" accept="image/*" multiple hidden>'
@@ -303,12 +304,13 @@ function render(){
  else h+=opts(s.o,s.k,s.one,s.sw);
  app.innerHTML=h;scrollTo(0,0);var pc=app.querySelector(".crow [aria-pressed=true]");if(pc)pc.parentNode.scrollLeft=Math.max(0,pc.offsetLeft-pc.parentNode.offsetLeft-40);
  bk.style.visibility=i?"visible":"hidden";bk.textContent="Back";
- nx.textContent=s.t=="intro"?"Let’s start":s.t=="sum"?"Make my plan":s.t=="res"?"Give feedback":s.t=="fb"?(fbDone?"Start over":"Send feedback"):(s.k=="avoid"||s.t=="photo"||s.t=="keep")?"Next":"Next";
+ nx.textContent=s.t=="intro"?(sd&&sd.a&&sd.a.room?"Start a new room":"Let’s start"):s.t=="sum"?"Make my plan":s.t=="res"?"Give feedback":s.t=="fb"?(fbDone?"Start over":"Send feedback"):(s.k=="avoid"||s.t=="photo"||s.t=="keep")?"Next":"Next";
  if(ret!=null)nx.textContent="Done, back to summary";upd()}
 function upd(){var s=S[i];nx.disabled=!!((s.o&&!s.t&&s.k!="avoid"&&!(a[s.k]||[]).length)||(s.t=="fb"&&!fbDone&&!fb.rating))}
 app.addEventListener("click",function(e){
  var sm=e.target.closest("[data-sample]");if(sm){showSample=sm.getAttribute("data-sample")=="1";var py3=scrollY;render();scrollTo(0,py3);return}if(e.target.closest("[data-gen]")){makeRoom();scrollTo({top:0,behavior:"smooth"});return}var cb=e.target.closest("[data-cs]"),sb=e.target.closest("[data-st]");if(cb){var cn=+cb.getAttribute("data-cs");colorSel=cn;var p3=scrollY;render();scrollTo(0,p3);return}if(sb){var pr=sb.getAttribute("data-st").split("|");styleSel[pr[0]]=styleSel[pr[0]]==pr[1]?"":pr[1];var p4=scrollY;render();scrollTo(0,p4);return}var hp=e.target.closest("[data-help]");if(hp){var nm=hp.getAttribute("data-help");helpOpen=helpOpen==nm?"":nm;var py=scrollY;render();scrollTo(0,py);return}var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;helpOpen="";render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
  if(o){var k=S[i].k,l=o.dataset.l,cur=a[k]||[],x=o.dataset.x=="1";
+  if(k=="room"&&(a.room||[])[0]&&a.room[0]!=l)roomChanged();
   if(S[i].one)cur=[l];else if(x)cur=cur.indexOf(l)>=0?[]:[l];else{cur=cur.filter(function(v){return !/surprise|Nothing|Everyone/.test(v)});cur=cur.indexOf(l)>=0?cur.filter(function(v){return v!=l}):cur.concat(l)}
   a[k]=cur;var p=scrollY;render();scrollTo(0,p)}
  if(t){tier=t.dataset.t;tierTouched=true;var p2=scrollY;render();scrollTo(0,p2)}
@@ -320,19 +322,23 @@ app.addEventListener("click",function(e){
  if(rt||lk||uu){var pp=scrollY;if(rt)fb.rating=+rt.dataset.rate;if(lk){var L=lk.dataset.liked,x=fb.liked.indexOf(L);if(x>=0)fb.liked.splice(x,1);else fb.liked.push(L)}if(uu)fb.use=fb.use==uu.dataset.use?"":uu.dataset.use;render();scrollTo(0,pp)}
  var xa=e.target.closest("[data-xa]"),xr=e.target.closest("[data-xr]"),xt=e.target.closest("[data-xt]");
  if(xa||xr||xt){var px=scrollY;if(xa){extras.push(catL()[+xa.dataset.xa].slice());showPick=false}if(xr)extras.splice(+xr.dataset.xr,1);if(xt)showPick=!showPick;render();scrollTo(0,px)}
- var rs=e.target.closest("[data-res]");if(rs)resume();if(e.target.closest("[data-redet]")){det={};render()}});
+ var rs=e.target.closest("[data-res]");if(rs)resume();if(e.target.closest("[data-so]")&&confirm("Start over? This clears your answers and photo.")){resetAll();render();return}if(e.target.closest("[data-redet]")){det={};render()}});
 function resume(){if(!sd)return;a=sd.a;dims=sd.dims||{};tier=sd.tier||"save";if(sd.c>=0)colorSel=sd.c;i=sd.i;try{var pp0=localStorage.getItem("rpp");if(pp0&&!pics.length)pics=[pp0];var lg=JSON.parse(localStorage.getItem("rpg")||"null");if(lg&&lg.src&&lg.pk==pkey()){lastGen=lg;gen[lg.gk]={src:lg.src}}}catch(x){}render()}
 app.addEventListener("change",function(e){
  if(e.target.id=="pf"||e.target.id=="pf2")addP(e.target.files)});
 app.addEventListener("input",function(e){if(e.target.id=="ft")fb.text=e.target.value;if(e.target.id=="fn")fb.name=e.target.value;var m={dl:"l",dw:"w",dc:"c"}[e.target.id];if(m)dims[m]=e.target.value});
-nx.onclick=function(){if(S[i].t=="fb"&&!fbDone){sendFb();return}if(S[i].t=="fb"){fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};det={};showSample=false;helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;sd=null;ret=null;lastGen=null;autoDone={};try{localStorage.removeItem("rp");localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}else if(ret!=null){i=ret;ret=null}else{i++;while(i<S.length-1&&sk(i))i++}render()};
+/* Start over: forget every answer, the photo and the saved plan */
+function resetAll(){fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};det={};showSample=false;helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;sd=null;ret=null;lastGen=null;autoDone={};try{localStorage.removeItem("rp");localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
+/* Switching rooms: drop what belonged to the old room, keep general answers (style, colors, light, budget, who) */
+function roomChanged(){delete a.bwork;delete a.fix;delete a.keep;delete a.bed;extras=[];styleSel={};helpOpen="";pics=[];pic="";det={};gen={};lastGen=null;autoDone={};showSample=false;dims={};swap={};try{localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
+nx.onclick=function(){if(S[i].t=="fb"&&!fbDone){sendFb();return}if(S[i].t=="fb"){resetAll()}else if(i==0&&sd){resetAll();i=1}else if(ret!=null){i=ret;ret=null}else{i++;while(i<S.length-1&&sk(i))i++}render()};
 bk.onclick=function(){if(ret!=null){i=ret;ret=null;render()}else if(i>0){i--;while(i>0&&sk(i))i--;render()}};
-var sd=null;try{sd=JSON.parse(localStorage.getItem("rp"));if(sd&&!(sd.i>1))sd=null}catch(x){sd=null}
+var sd=null;try{sd=JSON.parse(localStorage.getItem("rp"));if(sd&&!(sd.i>=1&&sd.a&&sd.a.room))sd=null}catch(x){sd=null}
 function small(src,max,cb){var im=new Image();im.onload=function(){var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);try{cb(c.toDataURL("image/jpeg",0.85))}catch(x){cb(src)}};im.onerror=function(){cb(null)};im.src=src}
 function keepPic(){try{if(pics[0])localStorage.setItem("rpp",pics[0]);else localStorage.removeItem("rpp")}catch(x){}}
 function keepGen(){try{if(lastGen&&lastGen.src)small(lastGen.src,1024,function(u){try{localStorage.setItem("rpg",JSON.stringify({src:u,look:lastGen.look,pk:lastGen.pk,gk:lastGen.gk}))}catch(x){}});else localStorage.removeItem("rpg")}catch(x){}}
 function addP(fl){[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,6-pics.length).forEach(function(f){var r=new FileReader();r.onload=function(){small(r.result,1280,function(u){if(u&&pics.length<6){pics.push(u);showSample=false;keepPic();render()}})};r.readAsDataURL(f)})}
-function sv(){if(i<2)return;try{localStorage.setItem("rp",JSON.stringify({a:a,i:Math.min(i,ix("sum")),dims:dims,tier:tier,c:colorSel}))}catch(x){}}
+function sv(){if(i<1||!a.room)return;try{localStorage.setItem("rp",JSON.stringify({a:a,i:Math.min(i,ix("sum")),dims:dims,tier:tier,c:colorSel}))}catch(x){}}
 document.addEventListener("paste",function(e){if(S[i].t!="photo")return;addP((e.clipboardData&&e.clipboardData.files)||[])});
 /* ---------- richer room scenes ---------- */
 function wnd(x,y,w,h,sky,fr2,cur){var s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+sky+'"/><path d="M'+(x+w/2)+' '+y+'v'+h+'M'+x+' '+(y+h/2)+'h'+w+'" stroke="'+fr2+'" stroke-width="3"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+fr2+'" stroke-width="5"/>';
