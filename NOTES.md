@@ -1,0 +1,46 @@
+# Room planner: project notes
+
+Read this first in a new chat. It captures decisions and current state. The code is the source of truth.
+
+## What this is
+A room-makeover website being built by Nesanel (builds; knows Python, PowerShell, KQL; uses AI help) and his daughter (designs). Goal: reduce renovation overwhelm. A person answers a few tap questions, adds a photo of their room, and gets a redesigned picture of their own room plus a shopping list with a total, reasons, and where to buy. Possible later business: affiliate links first, maybe freemium. Realistic affiliate income is side income, not a main income.
+
+## How the owner wants it
+- Pictures matter a lot. No walls of text. Keep it simple.
+- Must work for non-technical people (his parents): no accounts, no copy/paste.
+- Honest wording. Do not claim things are "ready" when they are samples.
+- Website first, not a native app. Low spend.
+- Never ask for or paste API keys in chat. The OpenAI key lives only in Render's environment settings.
+
+## Where things are
+- Site (GitHub Pages): https://nesanel.github.io/room-planner/  (repo Nesanel/room-planner, branch main, file index.html). Pages updates a few minutes after each push. Browsers cache; test with ?v=N on the URL or a private tab.
+- `index.html`: the whole app. Vanilla JS, no framework, one file. Questions are the array `S`; answers are in `a`.
+- `backend/app.py`: FastAPI image server on Render (https://room-planner-mhrb.onrender.com). Endpoints: `GET /` health, `POST /redesign` (photo + look -> redesigned photo), `POST /identify` (photo -> list of furniture). Limits per person and per day are environment settings. Free Render sleeps, so the first call can take up to a minute.
+- Render environment variables: `OPENAI_API_KEY` (required, secret). Optional: `OPENAI_IMAGE_MODEL`, `OPENAI_VISION_MODEL`, `IMAGE_QUALITY`, `MAX_PER_DAY`, `MAX_PER_IP_PER_DAY`, `MAX_ID_PER_DAY`, `MAX_ID_PER_IP_PER_DAY`, `ALLOWED_ORIGIN`, `ACCESS_CODE`. Model names were not confirmed against OpenAI's docs at the time; if image or photo reading fails, check these first.
+- `API_URL` near the top of the page script points at the Render server.
+
+## How the page works (important parts of index.html)
+- Plans page (`resDemo`) has three modes: no photo (add-photo card with a before/after icon), own photo (user's photo, button "Show my room in this look", then a drag slider), and sample (living room and office examples, only if the user taps "See a sample instead").
+- Plan engine: `ROOMS` rules (living, office) turn answers into items with a price per look (Lighter touch, Best fit, Stretch) and a "Because" reason. The total is the sum of listed items. Things the user keeps (from the "keep" page, detected from the photo) are left out with a note. Other rooms currently reuse the living-room rules.
+- `CATALOG` block: color schemes and style choices (lighting, rugs, art, curtains, plants, desk, storage). Picking a color or style changes the shopping search and the generated picture. Add new ideas there.
+- "Get it" on each item opens: buy (Amazon, IKEA, Wayfair search links), do it yourself (YouTube how-to search), hire someone (TaskRabbit, Thumbtack). All links go through `aff()`, which is the one place to add affiliate tags later.
+- Feedback form: sends through formsubmit.co to the owner's email (already activated). If sending fails, a mailto button appears. No phone number is in the public site.
+- Progress saves in localStorage; "Continue" resumes at the summary.
+
+## Costs (checked Dec 2026, third-party source, verify before relying)
+About 2 to 4 cents per redesigned picture at low or medium quality, a little more for edits. Reading a photo is a fraction of a cent. Server limits cap daily spend.
+
+## Current state
+Early testing with family and friends (siblings, parents, a cousin). Feedback arrives by email. Prices and product links are placeholders. Only living room and office have real rule sets.
+
+## Privacy
+- The repo and site are public. The living-room "before" sample has personal items blurred. The office "before" sample shows framed certificates.
+- Uploaded photos are sent to the image server and OpenAI to make results. There is no database; nothing is stored by the app.
+
+## Ideas and next steps
+1. Read tester feedback and fix the top few issues.
+2. Real products and prices with affiliate links (sign up: Amazon Associates first; check IKEA, Wayfair).
+3. Rule sets for more rooms (bedroom, kitchen, bathroom, kids room, basement).
+4. More colors, styles, and item categories in `CATALOG` (owner and daughter will keep adding).
+5. Daughter's design pass on the look.
+6. Later: room scanning, style subcategories, freemium limits.
