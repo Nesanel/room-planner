@@ -115,6 +115,9 @@ input[type=number],textarea{width:100%;font:inherit;padding:11px;border:2px soli
 .help .hr>b{flex:0 0 100%;font-size:15px}
 .help a{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--ink);font:600 14px Figtree,sans-serif;text-decoration:none}
 .help small{color:var(--mute);font-size:13px;flex:0 0 100%}
+.cs{display:inline-flex;align-items:center;gap:8px;border:3px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 14px Figtree,sans-serif;padding:6px 12px 6px 8px;cursor:pointer;margin:0 6px 8px 0}.cs[aria-pressed=true]{border-color:var(--deep);box-shadow:0 0 0 3px var(--sel)}
+.cs i{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.25);margin-right:-12px}.cs i+i{margin-right:0}.cs span{margin-left:12px}
+.stl{display:flex;gap:6px;flex-wrap:wrap}.stl button{border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 14px Figtree,sans-serif;padding:6px 12px;cursor:pointer}.stl button[aria-pressed=true]{border-color:var(--deep);background:var(--sel)}
 .hero2{position:relative;max-width:440px;margin:0 auto 14px;border-radius:18px;overflow:hidden;line-height:0}
 .hero2 img{width:100%;height:auto;display:block}
 .hero2 .rec{top:12px;left:12px;transform:none;font-size:13px;padding:4px 12px;line-height:1.3}
@@ -261,7 +264,7 @@ function render(){
  if(ret!=null)nx.textContent="Done, back to summary";upd()}
 function upd(){var s=S[i];nx.disabled=!!((s.o&&!s.t&&s.k!="avoid"&&!(a[s.k]||[]).length)||(s.t=="fb"&&!fbDone&&!fb.rating))}
 app.addEventListener("click",function(e){
- var hp=e.target.closest("[data-help]");if(hp){var nm=hp.getAttribute("data-help");helpOpen=helpOpen==nm?"":nm;var py=scrollY;render();scrollTo(0,py);return}var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;helpOpen="";render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
+ var cb=e.target.closest("[data-cs]"),sb=e.target.closest("[data-st]");if(cb){var cn=+cb.getAttribute("data-cs");colorSel=colorSel==cn?-1:cn;var p3=scrollY;render();scrollTo(0,p3);return}if(sb){var pr=sb.getAttribute("data-st").split("|");styleSel[pr[0]]=styleSel[pr[0]]==pr[1]?"":pr[1];var p4=scrollY;render();scrollTo(0,p4);return}var hp=e.target.closest("[data-help]");if(hp){var nm=hp.getAttribute("data-help");helpOpen=helpOpen==nm?"":nm;var py=scrollY;render();scrollTo(0,py);return}var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;helpOpen="";render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
  if(o){var k=S[i].k,l=o.dataset.l,cur=a[k]||[],x=o.dataset.x=="1";
   if(S[i].one)cur=[l];else if(x)cur=cur.indexOf(l)>=0?[]:[l];else{cur=cur.filter(function(v){return !/surprise|Nothing|Everyone/.test(v)});cur=cur.indexOf(l)>=0?cur.filter(function(v){return v!=l}):cur.concat(l)}
   a[k]=cur;var p=scrollY;render();scrollTo(0,p)}
@@ -278,7 +281,7 @@ app.addEventListener("click",function(e){
 app.addEventListener("change",function(e){
  if(e.target.id=="pf")addP(e.target.files)});
 app.addEventListener("input",function(e){if(e.target.id=="ft")fb.text=e.target.value;if(e.target.id=="fn")fb.name=e.target.value;var m={dl:"l",dw:"w",dc:"c"}[e.target.id];if(m)dims[m]=e.target.value});
-nx.onclick=function(){if(S[i].t=="fb"&&!fbDone){sendFb();return}if(S[i].t=="fb"){fbDone=null;extras=[];showPick=false;demoPicked=false;helpOpen="";fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;sd=null;ret=null;try{localStorage.removeItem("rp")}catch(x){}}else if(ret!=null){i=ret;ret=null}else{i++;while(i<S.length-1&&sk(i))i++}render()};
+nx.onclick=function(){if(S[i].t=="fb"&&!fbDone){sendFb();return}if(S[i].t=="fb"){fbDone=null;extras=[];showPick=false;demoPicked=false;helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;sd=null;ret=null;try{localStorage.removeItem("rp")}catch(x){}}else if(ret!=null){i=ret;ret=null}else{i++;while(i<S.length-1&&sk(i))i++}render()};
 bk.onclick=function(){if(ret!=null){i=ret;ret=null;render()}else if(i>0){i--;while(i>0&&sk(i))i--;render()}};
 var sd=null;try{sd=JSON.parse(localStorage.getItem("rp"));if(sd&&!(sd.i>1))sd=null}catch(x){sd=null}
 function addP(fl){[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,6-pics.length).forEach(function(f){var r=new FileReader();r.onload=function(){if(pics.length<6){pics.push(r.result);render()}};r.readAsDataURL(f)})}
@@ -399,10 +402,33 @@ var DMS={living:{name:"Living room",before:BEFORE_L,set:DML},office:{name:"Offic
 var demo="living",demoPicked=false;
 function cur(){return DMS[demo].set}
 function baSlide(el){var f=el.parentNode.querySelector(".bf"),l=el.parentNode.querySelector(".ln"),k=el.parentNode.querySelector(".kn");f.style.clipPath="inset(0 "+(100-el.value)+"% 0 0)";l.style.left=el.value+"%";k.style.left=el.value+"%"}
+/* ===== CATALOG: add new ideas here. No other code needs to change. =====
+   colors: room color schemes. n=name, sw=two swatch colors, kw=word added to shopping searches.
+   styles: style choices for a kind of item. match=words in the item name, opts=the choices shown. */
+var CATALOG={
+ colors:[
+  {n:"Sage and cream",sw:["#9CAF88","#F3EFE7"],kw:"sage green"},
+  {n:"Navy and white",sw:["#1F3A5F","#FFFFFF"],kw:"navy"},
+  {n:"Warm neutrals",sw:["#C8B08A","#F3EFE7"],kw:"warm neutral"},
+  {n:"Black and white",sw:["#222222","#FFFFFF"],kw:"black and white"},
+  {n:"Blush and gold",sw:["#E8C4C0","#C9A24B"],kw:"blush gold"},
+  {n:"Ocean blue and sand",sw:["#5B8DB8","#E6D3A3"],kw:"coastal blue"}],
+ styles:[
+  {cat:"Lighting",match:/light|lamp|sconce|fixture/i,opts:["Modern","Farmhouse","Brass and traditional","Industrial","Minimal"]},
+  {cat:"Rug",match:/rug/i,opts:["Vintage","Modern geometric","Solid neutral","Shag","Natural jute"]},
+  {cat:"Wall art",match:/art|print/i,opts:["Landscape","Abstract","Botanical","Black and white photo"]},
+  {cat:"Curtains",match:/curtain|drape/i,opts:["Sheer","Linen","Blackout","Patterned"]},
+  {cat:"Plants",match:/plant|tree/i,opts:["Real plants","Realistic faux plants"]},
+  {cat:"Desk",match:/desk/i,opts:["Standing desk","Corner desk","Writing desk"]},
+  {cat:"Storage",match:/shelf|shelv|cabinet|bookshelf/i,opts:["Open shelves","Closed cabinet","Cube storage"]}]
+};
+var colorSel=-1,styleSel={};
+function styleFor(nm){for(var j=0;j<CATALOG.styles.length;j++)if(CATALOG.styles[j].match.test(nm))return CATALOG.styles[j];return null}
 var helpOpen="";
 function aff(u){return u}
-function helpUI(nm){var q=encodeURIComponent(nm.replace(/,.*$/,"")),yq=encodeURIComponent("how to install or set up "+nm.replace(/,.*$/,"")),L=function(t,u){return '<a href="'+aff(u)+'" target="_blank" rel="noopener sponsored">'+t+'</a>'};
- return '<div class="help"><div class="hr"><b>🛒 Buy it</b>'+L("Amazon","https://www.amazon.com/s?k="+q)+L("IKEA","https://www.ikea.com/us/en/search/?q="+q)+L("Wayfair","https://www.wayfair.com/keyword.php?keyword="+q)+'</div><div class="hr"><b>🔧 Do it yourself</b>'+L("Watch how-to videos","https://www.youtube.com/results?search_query="+yq)+'</div><div class="hr"><b>🙋 Have someone do it</b>'+L("TaskRabbit (assembly and setup)","https://www.taskrabbit.com/")+L("Thumbtack (local pros)","https://www.thumbtack.com/")+'<small>Example links. In the full app these will match your exact item and your area.</small></div></div>'}
+function helpUI(nm){var base=nm.replace(/,.*$/,""),sf=styleFor(nm),st=styleSel[nm]||"",ck=(colorSel>=0&&!/paint/i.test(nm))?CATALOG.colors[colorSel].kw:"",sq=(st&&!/^(Real plants)$/.test(st)?st+" ":"")+(ck?ck+" ":"")+base,q=encodeURIComponent(sq),yq=encodeURIComponent("how to install or set up "+base),L=function(t,u){return '<a href="'+aff(u)+'" target="_blank" rel="noopener sponsored">'+t+'</a>'};
+ var sty=sf?'<div class="hr"><b>✨ Pick a style</b><div class="stl">'+sf.opts.map(function(o){return '<button data-st="'+nm+'|'+o+'" aria-pressed="'+(st==o)+'">'+o+'</button>'}).join("")+'</div></div>':"";
+ return '<div class="help">'+sty+'<div class="hr"><b>🛒 Buy it'+((st||ck)?' <small style="display:inline;font-weight:400">(searching: '+sq+')</small>':"")+'</b>'+L("Amazon","https://www.amazon.com/s?k="+q)+L("IKEA","https://www.ikea.com/us/en/search/?q="+q)+L("Wayfair","https://www.wayfair.com/keyword.php?keyword="+q)+'</div><div class="hr"><b>🔧 Do it yourself</b>'+L("Watch how-to videos","https://www.youtube.com/results?search_query="+yq)+'</div><div class="hr"><b>🙋 Have someone do it</b>'+L("TaskRabbit (assembly and setup)","https://www.taskrabbit.com/")+L("Thumbtack (local pros)","https://www.thumbtack.com/")+'<small>Example links. In the full app these will match your exact item and your area.</small></div></div>'}
 function resDemo(){var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living/.test(rm0)?"living":/Office/.test(rm0)?"office":demo;var D=DMS[demo],M=D.set;if(!M[tier])tier="mid";var d=M[tier],h=SAMP,nm=D.name.toLowerCase();
  h+='<div class="exs" role="group" aria-label="Example room">'+["living","office"].map(function(k){return '<button class="ex" data-demo="'+k+'" aria-pressed="'+(demo==k)+'">'+DMS[k].name+' example</button>'}).join("")+'</div>';
  if(!/Living|Office/.test(rm0)&&rm0)h+='<p class="note" style="text-align:center;margin:0 0 12px">You chose <b>'+rm0+'</b>. Here are examples of the kind of result you will get. Yours will be made for your own room.</p>';
@@ -410,6 +436,7 @@ function resDemo(){var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living/.test
  h+='<div class="ba"><img src="'+d.img+'" alt="Example '+nm+' in the '+d.n+' look"><div class="bf"><img src="'+D.before+'" alt="Example '+nm+' before"></div><span class="ln"></span><span class="kn">&#8596;</span><span class="tg" style="right:12px">After</span><input type="range" min="0" max="100" value="12" aria-label="Drag to compare before and after" oninput="baSlide(this)"></div><p class="note" style="text-align:center;margin:-4px 0 14px">Drag the arrow to see the room before. Showing the '+d.n+' look'+(tier=="mid"?" (Recommended)":"")+'.</p>';
  if(extras.length)h+='<div class="tip" style="max-width:440px;margin:0 auto 14px"><span>🖼️</span><div><b>Added: '+extras.map(function(x){return x[1]}).join(", ")+'.</b> This photo can’t show your additions yet. The real app will redraw the room photo with them in it.</div></div>';
  h+='<div class="pick3" role="group" aria-label="Pick a look">'+["low","mid","high"].map(function(t){var x=dsum(t)-bud();return '<button class="pk" data-t="'+t+'" aria-pressed="'+(tier==t)+'"><img src="'+M[t].img+'" alt=""><b>'+M[t].n+'</b><span class="p">$'+dsum(t)+'</span><small>'+(x>0?"$"+x+" over budget":"Within budget")+'</small></button>'}).join("")+'</div>';
+ h+='<h2 class="sh2">Pick your colors <small style="font-weight:400;font-size:14px;color:var(--mute)">(optional)</small></h2><div role="group" aria-label="Color scheme">'+CATALOG.colors.map(function(c,n){return '<button class="cs" data-cs="'+n+'" aria-pressed="'+(colorSel==n)+'"><i style="background:'+c.sw[0]+'"></i><i style="background:'+c.sw[1]+'"></i><span>'+c.n+'</span></button>'}).join("")+'</div>'+(colorSel>=0?'<p class="note" style="margin:0 0 14px">The real app will redo your room photo in these colors. For now, your shopping searches use them.</p>':"");
  h+='<h2 class="sh2">What’s in the '+d.n+' look</h2>';
  d.it.forEach(function(x){h+='<div class="item"><div class="sq emo">'+x[0]+'</div><div class="m"><b>'+x[1]+'</b></div><div class="r"><b>$'+x[2]+'</b><br><button class="mini" data-help="'+x[1]+'">'+(helpOpen==x[1]?"Close":"Get it")+'</button></div></div>'+(helpOpen==x[1]?helpUI(x[1]):"")});
  h+=addUI();var T=dsum(tier),o=T-bud();
