@@ -159,7 +159,7 @@ var S=[
 {k:"age",c:kid,q:"How old is the person using it?",h:"Pick one.",one:1,o:["Baby or toddler","Child","Teen","Adult","Shared by a few people"]},
 {k:"gen",c:kid,q:"Is the room for a…",h:"Pick one. This helps with color and decor ideas.",one:1,o:["Boy or man","Girl or woman","Neutral or shared"]},
 {k:"photo",t:"photo",q:"Add a photo of your room",h:"Stand in a corner so the whole room is in the shot. Add up to 6 photos from different angles."},
-{k:"keep",t:"keep",q:"What do you want to keep?",h:"Tap the things you love. (In the real app, we’ll spot these from your photo.)"},
+{k:"keep",t:"keep",q:"What do you want to keep?",h:"Tap anything you want to keep. If you added a photo, we look at it and list what we find."},
 {k:"avoid",q:"Anything to avoid?",h:"Optional. This helps us skip things you won’t like.",o:["Dark colors","Bold or bright colors","Lots of small decor","Anything that needs assembly","Nothing in particular|x"]},
 {k:"sum",t:"sum",q:"Here’s what we heard",h:"Tap Edit on anything to change it."},
 {k:"res",t:"res",q:"Your room, ready to go",h:"Tap a look to see what’s in it."},
@@ -253,7 +253,7 @@ function render(){
  if(s.t=="intro"){h=HERO+(sd?'<p class="note"><button class="mini" data-res="1">Continue where you left off</button></p>':"")}
  else if(s.t=="photo"){h+='<div class="thumbs">'+pics.map(function(p,n){return '<div class="th"><img src="'+p+'" alt="Room photo '+(n+1)+'"><button class="x" data-rm="'+n+'" aria-label="Remove photo">×</button></div>'}).join("")+'</div><label class="drop" for="pf">'+(pics.length?"+ Add another angle":"Tap to add photos, or paste them")+'</label><input id="pf" type="file" accept="image/*" multiple hidden>'
   +'<h1 style="font-size:20px;margin-top:26px">Room size (optional)</h1><div class="field"><label>Length (ft)<input type="number" id="dl" value="'+(dims.l||"")+'" inputmode="numeric"></label><label>Width (ft)<input type="number" id="dw" value="'+(dims.w||"")+'" inputmode="numeric"></label><label>Ceiling (ft)<input type="number" id="dc" value="'+(dims.c||"")+'" inputmode="numeric"></label></div><div class="tip"><span>📏</span><div><b>No tape measure?</b> About 4 steps per 10 feet. Or skip and we’ll estimate from your photo.</div></div>'}
- else if(s.t=="keep")h+=opts(KEEP,"keep");
+ else if(s.t=="keep"){h+=keepUI();setTimeout(detect,0)}
  else if(s.t=="sum")h+=sumRows();
  else if(s.t=="res")h+=res();
  else if(s.t=="fb")h+=fbView();
@@ -281,7 +281,7 @@ app.addEventListener("click",function(e){
 app.addEventListener("change",function(e){
  if(e.target.id=="pf")addP(e.target.files)});
 app.addEventListener("input",function(e){if(e.target.id=="ft")fb.text=e.target.value;if(e.target.id=="fn")fb.name=e.target.value;var m={dl:"l",dw:"w",dc:"c"}[e.target.id];if(m)dims[m]=e.target.value});
-nx.onclick=function(){if(S[i].t=="fb"&&!fbDone){sendFb();return}if(S[i].t=="fb"){fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;sd=null;ret=null;try{localStorage.removeItem("rp")}catch(x){}}else if(ret!=null){i=ret;ret=null}else{i++;while(i<S.length-1&&sk(i))i++}render()};
+nx.onclick=function(){if(S[i].t=="fb"&&!fbDone){sendFb();return}if(S[i].t=="fb"){fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};det={};helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;sd=null;ret=null;try{localStorage.removeItem("rp")}catch(x){}}else if(ret!=null){i=ret;ret=null}else{i++;while(i<S.length-1&&sk(i))i++}render()};
 bk.onclick=function(){if(ret!=null){i=ret;ret=null;render()}else if(i>0){i--;while(i>0&&sk(i))i--;render()}};
 var sd=null;try{sd=JSON.parse(localStorage.getItem("rp"));if(sd&&!(sd.i>1))sd=null}catch(x){sd=null}
 function addP(fl){[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,6-pics.length).forEach(function(f){var r=new FileReader();r.onload=function(){if(pics.length<6){pics.push(r.result);render()}};r.readAsDataURL(f)})}
@@ -470,8 +470,15 @@ office:[
 function planOf(t){var ti={low:0,mid:1,high:2}[t],R=ROOMS[demo],items=[],skipped=[];
  R.forEach(function(r){var nm=typeof r.n=="function"?r.n():r.n,pr=r.p[ti];if(!pr)return;var why=r.f();if(!why){var s=r.sk&&r.sk();if(s)skipped.push({n:nm,why:s});return}
   if(r.asm&&has("avoid",/assembly/)){skipped.push({n:nm,why:"you asked to avoid things that need assembly"});return}
+  var kept=(a.keep||[]).map(lab).join("|"),kk=null;KEEPMAP.forEach(function(m){if(!kk&&m[0].test(nm)&&m[1].test(kept))kk=1});if(kk){skipped.push({n:nm,why:"you are keeping your own"});return}
   items.push({e:r.e,n:nm,p:pr,why:why})});
  return {items:items,skipped:skipped}}
+var det={};
+function detect(){var src=pics[0];if(!API_URL||!src||(det.src==src&&(det.loading||det.items||det.err)))return;det={src:src,loading:1};render();
+ shrink(src,function(blob){if(!blob){det={src:src,err:1};render();return}var f=new FormData();f.append("image",blob,"room.jpg");
+  fetch(API_URL+"/identify",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.items&&o.j.items.length){det={src:src,items:o.j.items};a.keep=[]}else det={src:src,err:1};render()}).catch(function(){det={src:src,err:1};render()})})}
+function keepUI(){if(API_URL&&pics.length&&det.src==pics[0]){if(det.loading)return '<div class="tip"><span>🔍</span><div><b>Looking at your photo…</b> This takes a few seconds.</div></div>';if(det.items)return '<p class="note" style="margin:0 0 10px"><b>We spotted these in your photo.</b> Tap what you want to keep. We will leave those out of your shopping list.</p>'+opts(det.items,"keep")}return opts(KEEP,"keep")}
+var KEEPMAP=[[/rug/i,/rug|carpet/i],[/^New sofa/i,/sofa|couch/i],[/curtain/i,/curtain|drape|blind/i],[/tables/i,/table/i],[/art/i,/art|picture|painting|frame/i],[/lamp|lighting|sconce/i,/lamp|light|chandelier/i],[/^Plants/i,/plant/i],[/Ergonomic desk chair|^Second chair|^Guest chair/i,/chair/i],[/^Second desk/i,/desk/i],[/storage|shelv/i,/shelf|shelves|bookcase|bookshelf|cabinet/i]];
 var tierTouched=false;
 function autoTier(){var b=bud(),best="low";["low","mid","high"].forEach(function(t){if(dsum(t)<=b)best=t});return best}
 function inputsLine(){var out=[];["room","goal","style","who","num","stay","diy","budget"].forEach(function(k){var v=(a[k]||[]).map(lab).filter(function(x){return !/^Not sure/.test(x)});if(v.length)out.push(v.join(", "))});return out.join(" · ")}
