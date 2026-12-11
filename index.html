@@ -264,7 +264,7 @@ nx.onclick=function(){if(S[i].t=="fb"&&!fbDone){sendFb();return}if(S[i].t=="fb")
 bk.onclick=function(){if(ret!=null){i=ret;ret=null;render()}else if(i>0){i--;while(i>0&&sk(i))i--;render()}};
 var sd=null;try{sd=JSON.parse(localStorage.getItem("rp"));if(sd&&!(sd.i>1))sd=null}catch(x){sd=null}
 function addP(fl){[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,6-pics.length).forEach(function(f){var r=new FileReader();r.onload=function(){if(pics.length<6){pics.push(r.result);render()}};r.readAsDataURL(f)})}
-function sv(){if(i<2)return;try{localStorage.setItem("rp",JSON.stringify({a:a,i:i,dims:dims,tier:tier}))}catch(x){}}
+function sv(){if(i<2)return;try{localStorage.setItem("rp",JSON.stringify({a:a,i:Math.min(i,ix("sum")),dims:dims,tier:tier}))}catch(x){}}
 document.addEventListener("paste",function(e){if(S[i].t!="photo")return;addP((e.clipboardData&&e.clipboardData.files)||[])});
 /* ---------- richer room scenes ---------- */
 function wnd(x,y,w,h,sky,fr2,cur){var s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+sky+'"/><path d="M'+(x+w/2)+' '+y+'v'+h+'M'+x+' '+(y+h/2)+'h'+w+'" stroke="'+fr2+'" stroke-width="3"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+fr2+'" stroke-width="5"/>';
@@ -388,6 +388,16 @@ function fbView(){
  h+='<p class="fbq">What worked well? <span class="mut">Pick any</span></p>'+["The room pictures","The prices and items","The quick questions","The style choices","How simple it was"].map(function(t){return '<button class="pillb" data-liked="'+t+'" aria-pressed="'+(fb.liked.indexOf(t)>=0)+'">'+t+'</button>'}).join("");
  h+='<p class="fbq">Would you use an app like this?</p>'+["Yes","Maybe","No"].map(function(t){return '<button class="pillb" data-use="'+t+'" aria-pressed="'+(fb.use==t)+'">'+t+'</button>'}).join("");
  h+='<p class="fbq">What would make it better? <span class="mut">Optional</span></p><textarea id="ft" rows="3" placeholder="Anything confusing or missing?">'+esc(fb.text)+'</textarea><p class="fbq">Your name <span class="mut">Optional</span></p><input type="text" id="fn" value="'+esc(fb.name)+'" autocomplete="off">';
+ return h}
+var extras=[],showPick=false;
+var CAT=[["🗄️","Storage cabinet",90],["📚","Bookshelf",70],["🧺","Storage bench",80],["📐","Floating shelves",35],["🛋️","Extra seating",120],["🪑","Accent chair",110],["☕","Side table",45],["📺","TV stand",100],["🧥","Dresser",150],["🖥️","Extra desk",120],["🧶","Rug",110],["🪞","Mirror",60]];
+function xsum(){return extras.reduce(function(s,x){return s+x[2]},0)}
+function addUI(){var h='<h2 class="sh2" style="margin-top:22px">Your additions</h2>';
+ if(!extras.length&&/More storage/.test((a.goal||[]).join(",")))h+='<div class="tip" style="margin:6px 0 10px"><span>📦</span><div>You picked <b>More storage</b>. Tap Add furniture to choose a piece.</div></div>';
+ extras.forEach(function(x,n){h+='<div class="item"><div class="sq emo">'+x[0]+'</div><div class="m"><b>'+x[1]+'</b><small>Added by you</small></div><div class="r"><b>$'+x[2]+'</b><br><button class="mini" data-xr="'+n+'">Remove</button></div></div>'});
+ h+='<button class="btn ghost" style="width:100%;margin:4px 0 6px" data-xt="1" aria-expanded="'+showPick+'">'+(showPick?"Close":"+ Add furniture")+'</button>';
+ if(showPick){var st=/More storage/.test((a.goal||[]).join(","));var L=CAT.slice();if(st)L.sort(function(p,q){var f=function(x){return /Storage|Bookshelf|shelves|Dresser/.test(x[1])?0:1};return f(p)-f(q)});
+  h+='<div class="picker">'+L.map(function(x){return '<button class="pillb" data-xa="'+CAT.indexOf(x)+'">'+x[0]+' '+x[1]+' · $'+x[2]+'</button>'}).join("")+'</div>'}
  return h}
 function sendFb(){var r={rating:fb.rating,liked:fb.liked,use:fb.use},t="Room planner feedback: "+fb.rating+" of 5. Liked: "+(fb.liked.join(", ")||"-")+". Would use: "+(fb.use||"-")+". Comments: "+(fb.text||"-")+(fb.name?" - "+fb.name:"")+" (Room: "+((a.room||[]).join(", ")||"-")+", budget: "+((a.budget||[]).join(", ")||"-")+")";
  fbDone={mail:"mailto:?subject="+encodeURIComponent("Room planner feedback")+"&body="+encodeURIComponent(t)};render()}
