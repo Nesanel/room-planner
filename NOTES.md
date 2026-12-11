@@ -36,6 +36,8 @@ About 2 to 4 cents per redesigned picture at low or medium quality, a little mor
 - The plans page makes the first picture automatically when you arrive with a photo (owner OK'd the 2 to 4 cent cost). Other looks still need a tap.
 - Zalman: lighting looked like plain brightening. The server prompt now keeps the original daylight and brightness, and allows extra light only from visible lamps on the list. Living-room lighting items are now specific plug-in lights in every look.
 - Zalman: "how do I buy?" "Get it" became a clear "🛒 Buy" button, and a "Your next steps" box sits under the total.
+- Plans page order (iPhone-first): the 3 look tiles at the top, then the ✨ button, then the picture (max 40% of screen height). The before/after frame is sized by the user's photo so both line up. Hint text: "Tap one of the 3 looks below to switch." Picking a color shows a ✨ button right there.
+- Real server tested Dec 11 from Claude's workspace (owner allowed room-planner-mhrb.onrender.com): /identify ~3 s, /redesign ~30 s, tall and wide sizes both work, lighting comes from visible lamps.
 - Server: output size now matches the photo's shape (wide, tall or square). Real errors are printed to Render's Logs (the key is never printed). Furniture you add is sent to the picture step.
 
 ## Current state
@@ -46,7 +48,6 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 - Uploaded photos are sent to the image server and OpenAI to make results. There is no database; nothing is stored by the app.
 
 ## Ideas and next steps
-1. Confirm the image and vision model names against OpenAI's docs (a redesign did work for a tester on Dec 10-11).
 2. Real products and prices with affiliate links (sign up: Amazon Associates first; check IKEA, Wayfair).
 3. Rule sets for more rooms (bedroom, kitchen, bathroom, kids room, basement).
 4. More colors, styles, and item categories in `CATALOG` (owner and daughter will keep adding).
