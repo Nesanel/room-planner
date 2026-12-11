@@ -218,6 +218,8 @@ HERO=HERO.replace(/<svg[\s\S]*?<\/svg>/,'<svg viewBox="0 0 320 190" preserveAspe
 HERO=HERO.replace(/<svg[\s\S]*?<\/svg>/,'<svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A cozy sage green living room with a gray sofa, plant and lamp"><defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C79A6B"/><stop offset="1" stop-color="#A07446"/></linearGradient></defs><rect width="320" height="150" fill="#9DB5A0"/><rect y="150" width="320" height="40" fill="url(#fl)"/><path d="M0 164H320M0 178H320" stroke="#000" stroke-opacity=".12"/><rect x="40" y="20" width="64" height="70" rx="3" fill="#BFD8EA"/><circle cx="86" cy="40" r="10" fill="#F6E3A8"/><path d="M72 90V20M40 55h64" stroke="#F3EFE7" stroke-width="4"/><rect x="40" y="20" width="64" height="70" rx="3" fill="none" stroke="#F3EFE7" stroke-width="5"/><rect x="214" y="24" width="52" height="62" rx="2" fill="#F3EFE7"/><circle cx="240" cy="47" r="14" fill="#E9D9B8"/><path d="M220 80q20-26 40 0z" fill="#7E9C86"/><ellipse cx="160" cy="170" rx="112" ry="14" fill="#F3EFE7"/><rect x="74" y="92" width="172" height="44" rx="14" fill="#5F686D"/><rect x="62" y="112" width="196" height="40" rx="14" fill="#7D868B"/><rect x="52" y="102" width="24" height="50" rx="11" fill="#6B7378"/><rect x="244" y="102" width="24" height="50" rx="11" fill="#6B7378"/><rect x="86" y="102" width="30" height="28" rx="9" fill="#E9D9B8" transform="rotate(-8 101 116)"/><rect x="204" y="102" width="30" height="28" rx="9" fill="#D8B4A0" transform="rotate(8 219 116)"/><rect x="14" y="128" width="24" height="24" rx="4" fill="#B58B62"/><path d="M26 128c-14-10-14-26-6-34 4 12 10 20 6 34zM26 128c8-8 18-12 24-26-12 4-22 12-24 26z" fill="#4F7A5C"/><path d="M296 152V86" stroke="#3E4A4F" stroke-width="4"/><path d="M282 86l8-26h12l8 26z" fill="#F6E3A8"/></svg>');
 HERO=HERO.replace(/<h1>[\s\S]*<\/ul>/,'<h1>See your own room, redesigned</h1><p class="hint">Take a photo of your room. We redraw it in a new look and list what to buy to get there.</p><div class="st3"><div><span>📷</span>Your photo</div><div><span>✨</span>Your room, redesigned</div><div><span>🛒</span>What to buy, with prices</div></div><ul class="pts"><li>⏱️ About 2 minutes of taps</li><li>💰 Fits your budget</li></ul>');
 var KEEP=["Sofa","Bookshelf","Rug","TV stand","Curtains","Lamp"];
+var KEEPS={"Living room":KEEP,"Bedroom":["Bed","Dresser","Nightstands","Rug","Curtains","Lamp"],"Kitchen":["Table and chairs","Bar stools","Rug","Light fixture","Shelving","Curtains"],"Bathroom":["Vanity","Mirror","Towel bar","Shower curtain","Bath mat","Light fixture"],"Kids’ room":["Bed","Dresser","Toy storage","Desk","Rug","Lamp"],"Basement":["Sofa","TV stand","Rug","Shelving","Lamp","Storage bins"],"Office":["Desk","Desk chair","Bookshelf","Lamp","Rug","Curtains"],"Other":["Furniture","Rug","Curtains","Lamp","Shelving","Wall art"]};
+function roomKeep(){return KEEPS[(a.room||[])[0]]||KEEPS.Other}
 function prog(){var h='<div class="prog" aria-hidden="true">';for(var j=0;j<S.length;j++)if(!sk(j))h+='<i class="'+(j<i?"d":j==i?"c":"")+'"></i>';return h+"</div>"}
 function opts(list,key,one,sw){
  var h='<div class="opts">';
@@ -311,7 +313,7 @@ app.addEventListener("click",function(e){
  if(rt||lk||uu){var pp=scrollY;if(rt)fb.rating=+rt.dataset.rate;if(lk){var L=lk.dataset.liked,x=fb.liked.indexOf(L);if(x>=0)fb.liked.splice(x,1);else fb.liked.push(L)}if(uu)fb.use=fb.use==uu.dataset.use?"":uu.dataset.use;render();scrollTo(0,pp)}
  var xa=e.target.closest("[data-xa]"),xr=e.target.closest("[data-xr]"),xt=e.target.closest("[data-xt]");
  if(xa||xr||xt){var px=scrollY;if(xa){extras.push(CAT[+xa.dataset.xa].slice());showPick=false}if(xr)extras.splice(+xr.dataset.xr,1);if(xt)showPick=!showPick;render();scrollTo(0,px)}
- var rs=e.target.closest("[data-res]");if(rs)resume()});
+ var rs=e.target.closest("[data-res]");if(rs)resume();if(e.target.closest("[data-redet]")){det={};render()}});
 function resume(){if(!sd)return;a=sd.a;dims=sd.dims||{};tier=sd.tier||"save";if(sd.c>=0)colorSel=sd.c;i=sd.i;try{var pp0=localStorage.getItem("rpp");if(pp0&&!pics.length)pics=[pp0];var lg=JSON.parse(localStorage.getItem("rpg")||"null");if(lg&&lg.src&&lg.pk==pkey()){lastGen=lg;gen[lg.gk]={src:lg.src}}}catch(x){}render()}
 app.addEventListener("change",function(e){
  if(e.target.id=="pf"||e.target.id=="pf2")addP(e.target.files)});
@@ -529,10 +531,15 @@ function planOf(t){var ti={low:0,mid:1,high:2}[t],R=ROOMS[demo],items=[],skipped
   items.push({e:r.e,n:nm,p:pr,why:why})});
  return {items:items,skipped:skipped}}
 var det={};
-function detect(){var src=pics[0];if(!API_URL||!src||(det.src==src&&(det.loading||det.items||det.err)))return;det={src:src,loading:1};render();
- shrink(src,function(blob){if(!blob){det={src:src,err:1};render();return}var f=new FormData();f.append("image",blob,"room.jpg");
-  fetch(API_URL+"/identify",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.items&&o.j.items.length){det={src:src,items:o.j.items};a.keep=[]}else det={src:src,err:1};render()}).catch(function(){det={src:src,err:1};render()})})}
-function keepUI(){if(API_URL&&pics.length&&det.src==pics[0]){if(det.loading)return '<div class="tip"><span>🔍</span><div><b>Looking at your photo…</b> This takes a few seconds.</div></div>';if(det.items)return '<p class="note" style="margin:0 0 10px"><b>We spotted these in your photo.</b> Tap what you want to keep. We will leave those out of your shopping list.</p>'+opts(det.items,"keep")}return opts(KEEP,"keep")}
+function detect(){var src=pics[0];if(!API_URL||!src||(det.src==src&&(det.loading||det.items||det.none||det.err)))return;det={src:src,loading:1};render();
+ shrink(src,function(blob){if(!blob){det={src:src,err:1};render();return}var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");
+  fetch(API_URL+"/identify",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.items){det=o.j.items.length?{src:src,items:o.j.items}:{src:src,none:1};a.keep=[]}else det={src:src,err:1};render()}).catch(function(){det={src:src,err:1};render()})})}
+function keepUI(){if(API_URL&&pics.length){
+  if(det.src!=pics[0]||det.loading)return '<div class="tip"><span>🔍</span><div><b>Looking at your photo…</b> This takes a few seconds.</div></div>';
+  if(det.items)return '<p class="note" style="margin:0 0 10px"><b>We spotted these in your photo.</b> Tap what you want to keep. We will leave those out of your shopping list.</p>'+opts(det.items,"keep");
+  if(det.none)return '<div class="tip"><span>👀</span><div><b>We didn’t spot furniture to keep in your photo.</b> Tap Next to go on.</div></div>';
+  return '<div class="tip"><span>🙏</span><div><b>We couldn’t look at your photo just now.</b> <button class="mini" data-redet="1">Try again</button> or tap Next to skip.</div></div>'}
+ return opts(roomKeep(),"keep")}
 var KEEPMAP=[[/rug/i,/rug|carpet/i],[/^New sofa/i,/sofa|couch/i],[/curtain/i,/curtain|drape|blind/i],[/tables/i,/table/i],[/art/i,/art|picture|painting|frame/i],[/lamp|lighting|sconce/i,/lamp|light|chandelier/i],[/^Plants/i,/plant/i],[/Ergonomic desk chair|^Second chair|^Guest chair/i,/chair/i],[/^Second desk/i,/desk/i],[/storage|shelv/i,/shelf|shelves|bookcase|bookshelf|cabinet/i]];
 var tierTouched=false;
 function autoTier(){var b=bud(),best="low";["low","mid","high"].forEach(function(t){if(dsum(t)<=b)best=t});return best}

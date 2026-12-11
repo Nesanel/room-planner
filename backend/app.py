@@ -75,7 +75,7 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
 
 
 @app.post("/identify")
-async def identify(request: Request, image: UploadFile = File(...)):
+async def identify(request: Request, image: UploadFile = File(...), room: str = Form("room")):
     """Looks at a room photo and returns a short list of furniture and decor it can see."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
         raise HTTPException(403, "Access code needed.")
@@ -96,9 +96,10 @@ async def identify(request: Request, image: UploadFile = File(...)):
     state["id_total"] += 1; state["id_ip"][ip] += 1
     try:
         r = client.chat.completions.create(model=VISION_MODEL, messages=[{"role": "user", "content": [
-            {"type": "text", "text": "List the main furniture and decor items visible in this room photo that a person might want to keep or replace, "
-             "such as sofa, rug, bookshelf, curtains, desk, chair, lamp, table, TV stand, framed art, plants. Use short plain names (1 to 3 words), "
-             "at most 12, most prominent first. Reply ONLY with a JSON array of strings."},
+            {"type": "text", "text": f"This is a photo of a {clean(room, 40) or 'room'}. List only the furniture, fixtures and decor you can clearly see "
+             "in this photo that a person might want to keep or replace. Never guess and never list anything that is not visible. "
+             "Leave out walls, floors, windows, doors and built-in plumbing. Use short plain names (1 to 3 words), at most 12, most prominent first. "
+             "If you see nothing worth listing, reply []. Reply ONLY with a JSON array of strings."},
             {"type": "image_url", "image_url": {"url": url}}]}])
         txt = r.choices[0].message.content or ""
         m = re.search(r"\[.*\]", txt, re.S)
