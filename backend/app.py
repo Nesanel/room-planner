@@ -120,3 +120,57 @@ async def identify(request: Request, image: UploadFile = File(...), room: str = 
         print(f"identify failed (model={VISION_MODEL}): {type(e).__name__}: {e}", flush=True)
         state["id_total"] -= 1; state["id_ip"][ip] -= 1
         raise HTTPException(502, "Could not look at the photo. Please try again.")
+
+
+LOCATE_MODEL = os.environ.get("OPENAI_LOCATE_MODEL", "gpt-4.1-mini")  # finds where each item is in the new picture; falls back to VISION_MODEL
+
+@app.post("/locate")
+async def locate(request: Request, image: UploadFile = File(...), items: str = Form("[]")):
+    """Finds each shopping-list item in the redesigned picture so the app can show a close-up next to it."""
+    if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
+        raise HTTPException(403, "Access code needed.")
+    ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host)
+    new_day()
+    if state["id_total"] >= MAX_ID_PER_DAY or state["id_ip"][ip] >= MAX_ID_PER_IP:
+        raise HTTPException(429, "Daily limit reached. Please try again tomorrow.")
+    try:
+        names = [clean(str(n), 60) for n in json.loads(items)][:20]
+    except Exception:
+        raise HTTPException(400, "Bad item list.")
+    if not names:
+        return {"boxes": []}
+    raw = await image.read()
+    if len(raw) > 8_000_000:
+        raise HTTPException(413, "Photo is too large.")
+    try:
+        im = Image.open(io.BytesIO(raw)).convert("RGB")
+        im.thumbnail((1024, 1024))
+        buf = io.BytesIO(); im.save(buf, "JPEG", quality=85)
+        url = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    except Exception:
+        raise HTTPException(400, "That file is not a usable photo.")
+    listing = "\n".join(f"{i}: {n}" for i, n in enumerate(names))
+    prompt = ("Here is a photo of a room and a numbered shopping list:\n" + listing + "\n\n"
+              "For each list item you can clearly see in the photo, give a tight bounding box around it. "
+              "Skip items you cannot see (like paint you can only see as wall color, bulbs, or services). Never guess. "
+              "Boxes use [ymin, xmin, ymax, xmax], each from 0 to 1000 relative to the image height and width. "
+              'Reply ONLY with JSON like [{"i": 0, "box": [ymin, xmin, ymax, xmax]}].')
+    state["id_total"] += 1; state["id_ip"][ip] += 1
+    for model in dict.fromkeys([LOCATE_MODEL, VISION_MODEL]):
+        try:
+            r = client.chat.completions.create(model=model, messages=[{"role": "user", "content": [
+                {"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": url, "detail": "high"}}]}])
+            txt = r.choices[0].message.content or ""
+            m = re.search(r"\[.*\]", txt, re.S)
+            out = []
+            for o in (json.loads(m.group(0)) if m else []):
+                i, b = int(o.get("i", -1)), [float(v) for v in o.get("box", [])]
+                if 0 <= i < len(names) and len(b) == 4:
+                    y0, x0, y1, x1 = [max(0.0, min(1000.0, v)) for v in b]
+                    if y1 - y0 > 15 and x1 - x0 > 15:
+                        out.append({"i": i, "box": [y0, x0, y1, x1]})
+            return {"boxes": out, "model": model}
+        except Exception as e:
+            print(f"locate failed (model={model}): {type(e).__name__}: {e}", flush=True)
+    state["id_total"] -= 1; state["id_ip"][ip] -= 1
+    raise HTTPException(502, "Could not look at the picture. Please try again.")
