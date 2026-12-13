@@ -86,4 +86,4 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 - Keep page: every item gets a matching icon (keepIco keyword map, 🏠 fallback); no more mix of photos, icons and blanks.
 - Budget: "$1,500+" split into "$1,500 to $3,000" (limit 3000) and "$3,000+" (no limit). "$3,000+" and "Not sure" have no meter and no over/fits badges; Not sure defaults to Upgrade. Old saved "$1,500+" counts as 3000. Totals use $f() with commas.
 - Plan page: removed the "Your next steps" box at the bottom; a one-line "Tap 🛒 Buy…" hint now sits right under "What’s in the … look", above the items. Item prices use commas.
-- Copyright line "© 2026 Nesanel. All rights reserved." at the bottom of the start page; LICENSE file (all rights reserved; stock photos under Unsplash License). Name can be swapped for full legal name or a company later.
+- Copyright line "© 2026 Nisano & Co. All rights reserved." at the bottom of the start page; LICENSE file (all rights reserved; stock photos under Unsplash License). Name can be swapped for full legal name or a company later.
