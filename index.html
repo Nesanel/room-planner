@@ -399,7 +399,7 @@ function small(src,max,cb){var im=new Image();im.onload=function(){var s=Math.mi
 function mainChanged(){lastGen=null;autoDone={};det={};try{localStorage.removeItem("rpg")}catch(x){}}
 function keepPic(){try{if(pics[0])localStorage.setItem("rpp",pics[0]);else localStorage.removeItem("rpp")}catch(x){}}
 function keepGen(){try{if(lastGen&&lastGen.src)small(lastGen.src,1024,function(u){try{localStorage.setItem("rpg",JSON.stringify({src:u,look:lastGen.look,pk:lastGen.pk,gk:lastGen.gk}))}catch(x){}});else localStorage.removeItem("rpg")}catch(x){}}
-function addP(fl){[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,6-pics.length).forEach(function(f){var r=new FileReader();r.onload=function(){small(r.result,1280,function(u){if(u&&pics.length<6){pics.push(u);showSample=false;keepPic();render();setTimeout(detect,0)}})};r.readAsDataURL(f)})}
+function addP(fl){[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,10-pics.length).forEach(function(f){var r=new FileReader();r.onload=function(){small(r.result,1280,function(u){if(u&&pics.length<10){pics.push(u);showSample=false;keepPic();render();setTimeout(detect,0)}})};r.readAsDataURL(f)})}
 function sv(){if(i<1||!a.room)return;try{localStorage.setItem("rp",JSON.stringify({a:a,ik:S[Math.min(i,ix("sum"))].k,i:Math.min(i,ix("sum")),dims:dims,tier:tier,c:colorSel,far:far}))}catch(x){}}
 document.addEventListener("paste",function(e){if(S[i].t!="photo")return;addP((e.clipboardData&&e.clipboardData.files)||[])});
 /* ---------- richer room scenes ---------- */
