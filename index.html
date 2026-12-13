@@ -858,11 +858,13 @@ var det={};
 var detCache={},detPend={};
 function pk1(p){return p.length+":"+p.slice(-16)}
 function detKey(){return pics.map(pk1).join("|")}
+/* "Chair" and "Chairs" are the same thing: compare words without their plural ending */
+function nk(x){return String(x).toLowerCase().trim().split(/\s+/).map(function(w){return w.length<4?w:w.replace(/ies$/,"y").replace(/ves$/,"f").replace(/sses$/,"ss").replace(/(ch|sh|x)es$/,"$1").replace(/([^s])s$/,"$1")}).join(" ")}
 function detMerge(){var k=detKey(),all=[],seen={},ok=0,bad=0,wait=0;
- pics.forEach(function(p){var c=detCache[pk1(p)];if(c===undefined){wait++;return}if(c==="err"){bad++;return}ok++;c.forEach(function(x){var lk=x.toLowerCase();if(!seen[lk]){seen[lk]=1;all.push(x)}})});
+ pics.forEach(function(p){var c=detCache[pk1(p)];if(c===undefined){wait++;return}if(c==="err"){bad++;return}ok++;c.forEach(function(x){var lk=nk(x);if(seen[lk]===undefined){seen[lk]=all.length;all.push(x)}else if(nk(x)!=x.toLowerCase().trim()&&nk(all[seen[lk]])==all[seen[lk]].toLowerCase().trim())all[seen[lk]]=x})});
  if(wait)return;var prev=det.src;
  det=ok?(all.length?{src:k,items:all.slice(0,16)}:{src:k,none:1}):{src:k,err:1};
- if(prev!==k)a.keep=(a.keep||[]).filter(function(x){return seen[x.toLowerCase()]});
+ var kp=(a.keep||[]).map(function(x){return seen[nk(x)]===undefined?null:all[seen[nk(x)]]}).filter(function(x,n,A){return x&&A.indexOf(x)==n});if(prev!==k||kp.length!=(a.keep||[]).length||kp.some(function(x,n){return x!=a.keep[n]}))a.keep=kp;
  if(det.items&&isKitchen()&&!(a.klay||[]).length&&det.items.some(function(x){return /island/i.test(x)})){a.klay=["Yes, it has an island"];det.isl=1}
  render()}
 function detect(){if(!API_URL||!pics.length)return;var k=detKey();if(det.src==k&&(det.items||det.none||det.err))return;
