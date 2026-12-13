@@ -46,7 +46,7 @@ def health():
 
 @app.post("/redesign")
 async def redesign(request: Request, image: UploadFile = File(...), room: str = Form("room"), look: str = Form("makeover"),
-                   style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form(""),
+                   style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form(""), swap: str = Form(""),
                    ref: Optional[UploadFile] = File(None)):
     """Makes the new picture. With `ref` (the finished main picture), redesigns another corner so it matches the same room."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
@@ -81,6 +81,7 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
               + (f"Style: {clean(style, 80)}. " if style else "")
               + (f"Color scheme: {clean(color, 60)}. " if color else "")
               + (f"Include: {clean(items, 600)}. " if items else "")
+              + (f"Most important, do not skip: swap these, putting each new piece in the same spot as the old one it replaces: {clean(swap, 300)}. " if swap else "")
               + (f"Take these out of the room completely: {clean(remove, 300)}. " if remove else "")
               + (f"The owner said these bother them, so fix them visibly: {clean(issues, 300)}. " if issues else "")
               + "Keep the room's layout, walls, windows, doors and camera angle exactly the same. "
