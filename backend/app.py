@@ -40,7 +40,7 @@ def check_limits(ip):
     if state["total"] >= MAX_PER_DAY:
         raise HTTPException(429, "We’ve made all the room pictures we can for today. Your plan and shopping list still work. Please try again tomorrow.")
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])  # HEAD too, for uptime checkers that keep the free server awake
 def health():
     return {"ok": True}
 
