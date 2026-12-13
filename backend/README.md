@@ -8,5 +8,5 @@ Small private server that holds the secret OpenAI key and makes redesigned room 
    - Root directory: `backend`
    - Build command: `pip install -r requirements.txt`
    - Start command: `uvicorn app:app --host 0.0.0.0 --port $PORT`
-3. In the host's Environment settings add: `OPENAI_API_KEY` = your key. Optional: `MAX_PER_DAY` (default 100), `MAX_PER_IP_PER_DAY` (default 6), `IMAGE_QUALITY` (low/medium/high), `OPENAI_IMAGE_MODEL`, `ALLOWED_ORIGIN`.
+3. In the host's Environment settings add: `OPENAI_API_KEY` = your key. Optional: `MAX_PER_DAY` (default 100), `MAX_PER_IP_PER_DAY` (default 15), `IMAGE_QUALITY` (low/medium/high), `OPENAI_IMAGE_MODEL`, `ALLOWED_ORIGIN`.
 4. When it is running, copy its address (like https://something.onrender.com) and put it in `API_URL` near the top of the page script in `index.html`.

@@ -12,7 +12,7 @@ from PIL import Image
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "https://nesanel.github.io")
 MODEL = os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-2.6-sunburst")  # confirm the current name in OpenAI's docs
 QUALITY = os.environ.get("IMAGE_QUALITY", "medium")                      # low | medium | high
-MAX_PER_IP = int(os.environ.get("MAX_PER_IP_PER_DAY", "6"))
+MAX_PER_IP = int(os.environ.get("MAX_PER_IP_PER_DAY", "15"))  # raised from 6 for corner pictures (Dec 13)
 MAX_PER_DAY = int(os.environ.get("MAX_PER_DAY", "100"))                  # hard cap for the whole app
 VISION_MODEL = os.environ.get("OPENAI_VISION_MODEL", "gpt-4o-mini")        # looks at the photo and lists furniture; confirm the current name in OpenAI docs
 MAX_ID_PER_IP = int(os.environ.get("MAX_ID_PER_IP_PER_DAY", "40"))
