@@ -100,6 +100,7 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 - Room photo limit raised from 6 to 10 (Dec 13, `addP`). The daily limit of 6 redesigned pictures per person is separate: Render env var `MAX_PER_IP_PER_DAY`.
 - Keep list duplicates fixed (Dec 13): "Chair" and "Chairs" (also shelf/shelves, pillow/pillows, etc.) count as one item (`nk()` in `detMerge`); the plural is kept, and anything already ticked carries over.
 - What bothers you, general choices (Dec 13): added at the top: Just needs sprucing up, Feels dated or old, Too dark, Cramped or cluttered (`GENISS`). They are about the whole room, so they don't ask for a close-up. Too dark adds an extra lamp (brighter bulbs in bathrooms); Cramped adds storage baskets. All picked issues now also go to `/redesign` ("fix them visibly") and to `/advise`.
+- Keep list tidier (Dec 13): `/identify` now lists only furniture, lights, rugs, curtains, mirrors, wall art and larger decor, skips small loose things (papers, books, boxes, tools, toys, small electronics; a TV is fine), and names each kind once. Backup filter on the page (`SMALLTHING`). Icons: printer 🖨️, monitor/computer 💻, globe 🌐, toolbox 🧰; "Printer" no longer gets the art icon.
 
 ## Still to check on a phone (as of Dec 13)
 - Close-ups appear in the shopping list after a picture is made.

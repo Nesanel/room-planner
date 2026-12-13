@@ -104,9 +104,11 @@ async def identify(request: Request, image: UploadFile = File(...), room: str = 
     state["id_total"] += 1; state["id_ip"][ip] += 1
     try:
         r = client.chat.completions.create(model=VISION_MODEL, messages=[{"role": "user", "content": [
-            {"type": "text", "text": f"This is a photo of a {clean(room, 40) or 'room'}. List only the furniture, fixtures and decor you can clearly see "
-             "in this photo that a person might want to keep or replace. Never guess and never list anything that is not visible. "
-             "Leave out walls, floors, windows, doors and built-in plumbing. Use short plain names (1 to 3 words), at most 12, most prominent first. "
+            {"type": "text", "text": f"This is a photo of a {clean(room, 40) or 'room'}. List only the furniture, lights, rugs, curtains, mirrors, wall art and larger decor "
+             "you can clearly see in this photo that a person might want to keep or replace when redecorating. Never guess and never list anything that is not visible. "
+             "Leave out walls, floors, windows, doors and built-in plumbing. Also leave out small loose things: papers, books, boxes, tools, toys, clothes, bags, cables, "
+             "dishes and small electronics like printers, laptops and monitors (a TV is fine). Name each kind of thing once, using the plural if there are several "
+             "(for example \"Chairs\", never both \"Chair\" and \"Chairs\"). Use short plain names (1 to 3 words), at most 12, most prominent first. "
              "If you see nothing worth listing, reply []. Reply ONLY with a JSON array of strings."},
             {"type": "image_url", "image_url": {"url": url}}]}])
         txt = r.choices[0].message.content or ""
