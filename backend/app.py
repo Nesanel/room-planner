@@ -44,7 +44,7 @@ def health():
 
 @app.post("/redesign")
 async def redesign(request: Request, image: UploadFile = File(...), room: str = Form("room"), look: str = Form("makeover"),
-                   style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form("")):
+                   style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form("")):
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
         raise HTTPException(403, "Access code needed.")
     ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host)
@@ -65,6 +65,7 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
               + (f"Color scheme: {clean(color, 60)}. " if color else "")
               + (f"Include: {clean(items, 600)}. " if items else "")
               + (f"Take these out of the room completely: {clean(remove, 300)}. " if remove else "")
+              + (f"The owner said these bother them, so fix them visibly: {clean(issues, 300)}. " if issues else "")
               + "Keep the room's layout, walls, windows, doors and camera angle exactly the same. "
               "Keep the same time of day, the same daylight from the windows and the same overall brightness as the original photo. "
               "Do not brighten, filter or retouch the whole image. Any extra light must come only from new lamps or light fixtures "
