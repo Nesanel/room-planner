@@ -1,6 +1,6 @@
 # Light type photos
 
-Free Unsplash photos (Unsplash License: free commercial use, no credit needed; https://unsplash.com/license). Cropped to 480x300. "Chandelier" is also used for "Chandelier over the table". Night light has no photo yet (none found).
+Free Unsplash photos (Unsplash License: free commercial use, no credit needed; https://unsplash.com/license). Cropped to 480x300. "Chandelier" is also used for "Chandelier over the table".
 
 | File | Source |
 |---|---|
@@ -19,3 +19,4 @@ Free Unsplash photos (Unsplash License: free commercial use, no credit needed; h
 | vanity-bar.jpg | https://images.unsplash.com/photo-1656646523527-f7db786e767b |
 | lighted-mirror.jpg | https://images.unsplash.com/photo-1784653548747-dfe7370326b3 |
 | bath-sconces.jpg | https://images.unsplash.com/photo-1763485955998-a9284d042d50 |
+| night-light.jpg | https://images.unsplash.com/photo-1795575634175-5c0b80137236 |

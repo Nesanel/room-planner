@@ -379,8 +379,8 @@ function sc(n){var p=ST[n];
 /* Real example photos for styles: files in img/styles/, made by our own server from the sample room. List a style here once its photo exists. */
 var STYLEPHOTOS=["Modern","Cozy and warm","Minimal","Farmhouse","Bright and airy","Eclectic","Coastal","Spanish"];
 /* Per-room photo sets live in img/styles/<folder>/; rooms without their own set use the living-room photos */
-/* Light photos: img/lights/ (sources in img/lights/SOURCES.md). Night light keeps its icon. */
-var LIGHTPHOTOS={"Floor lamp":"floor-lamp","Table lamps":"table-lamps","Plug-in wall sconces":"wall-sconces","Chandelier":"chandelier","Chandelier over the table":"chandelier","Ceiling light":"ceiling-light","Ceiling fan with light":"ceiling-fan","Pendant lights":"pendants","Recessed lights":"recessed","LED strip lights":"led-strip","String lights":"string-lights","Under-cabinet lights":"under-cabinet","Track lighting":"track","Vanity light bar":"vanity-bar","Lighted mirror":"lighted-mirror","Wall sconces by the mirror":"bath-sconces"};
+/* Light photos: img/lights/ (sources in img/lights/SOURCES.md). */
+var LIGHTPHOTOS={"Floor lamp":"floor-lamp","Table lamps":"table-lamps","Plug-in wall sconces":"wall-sconces","Chandelier":"chandelier","Chandelier over the table":"chandelier","Ceiling light":"ceiling-light","Ceiling fan with light":"ceiling-fan","Pendant lights":"pendants","Recessed lights":"recessed","LED strip lights":"led-strip","String lights":"string-lights","Under-cabinet lights":"under-cabinet","Track lighting":"track","Vanity light bar":"vanity-bar","Lighted mirror":"lighted-mirror","Wall sconces by the mirror":"bath-sconces","Night light":"night-light"};
 Object.keys(LIGHTPHOTOS).forEach(function(n){ICO[n]='<img src="img/lights/'+LIGHTPHOTOS[n]+'.jpg" alt="'+n+'" loading="lazy">'});
 var STYLEDIRS={kitchen:"kitchen/",bath:"bathroom/",bedroom:"bedroom/",kids:"bedroom/"};
 function setStylePhotos(){var dir=STYLEDIRS[rkey()]||"",rn=((a.room||[])[0]||"room").toLowerCase();STYLEPHOTOS.forEach(function(n){ICO[n]='<img src="img/styles/'+dir+n.toLowerCase().replace(/ /g,"-")+'.jpg" alt="'+n+' '+rn+' example" loading="lazy">'})}
