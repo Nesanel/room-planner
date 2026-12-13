@@ -212,6 +212,7 @@ var S=[
 {k:"photo",t:"photo",q:"Add a photo of your room",h:"Stand in a corner so the whole room is in the shot."},
 {k:"keep",t:"keep",q:"What do you want to keep?",h:"Tap anything you want to keep. If you added a photo, we look at it and list what we find."},
 {k:"goal",q:"What do you want to change?",h:"Pick as many as you like.",o:["Look nicer","Feel more spacious","More storage","Cozier and more comfortable","Work better for how we use it","Other"]},
+{k:"issues",q:"What bothers you about the room?",h:"Optional. Pick anything that bugs you. Then scroll down to add a close-up photo of each one.",get o(){return ["Worn or scratched wood floors",/bath|kitchen/.test(rkey())?"Cracked tile or grout":"Stained or worn carpet","Scuffed or dated walls","Old or ugly light fixture","Drafty windows or old blinds","Water stains or damp","Nothing in particular|x"]}},
 {k:"bwork",c:isBath,q:"What do you want to change in the bathroom?",h:"Pick as many as you like. Shower, tub, toilet, vanity and tile work usually needs a pro, so it costs more than other rooms.",o:["Just decor and accessories","Shower","Bathtub","Toilet","Sink and vanity","Tile and floors","Not sure, recommend what fits|x"]},
 {k:"klay",c:isKitchen,q:"Does your kitchen have an island?",h:"Pick one. This tells us what fits.",one:1,o:["Yes, it has an island","No, but there’s room for one","No, it’s too narrow for one","Not sure"]},
 {k:"kwork",c:isKitchen,q:"What do you want to change in the kitchen?",h:"Pick as many as you like. Cabinets, counters, floors and appliances cost more and usually need a pro.",o:["Just decor and lighting","Cabinet look (paint or new doors)","Countertops","Backsplash","Island","Stools, table and chairs","Sink and faucet","Appliances","Floors","Not sure, recommend what fits|x"]},
@@ -261,7 +262,7 @@ function opts(list,key,one,sw){
   var wide=(n==list.length-1&&list.length%2)?" wide":"";
   h+='<button class="opt'+wide+'" aria-pressed="'+on+'" data-l="'+l.replace(/"/g,"&quot;")+'" data-x="'+(ex(o)?1:0)+'">'+(optIco(key,l)?'<span class="ic">'+optIco(key,l)+'</span>':'<span class="sw"'+(sw?' style="--c:'+SW[n%6]+'"':"")+'></span>')+'<span class="t">'+l+'</span></button>'});
  return h+"</div>"}
-function sumRows(){var rows=[["Room","room"],["Goal","goal"],["Bathroom work","bwork"],["Kitchen island","klay"],["Kitchen work","kwork"],["Basement use","buse"],["Style","style"],["Colors","colors"],["Light","light"],["Lights","fix"],["Budget","budget"],["Furniture","stay"],["Work","diy"],["Used by","who"],["Beds","bed"],["Age","age"],["For","gen"],["Keep","keep"],["Avoid","avoid"]],h="";
+function sumRows(){var rows=[["Room","room"],["Goal","goal"],["Bothers you","issues"],["Bathroom work","bwork"],["Kitchen island","klay"],["Kitchen work","kwork"],["Basement use","buse"],["Style","style"],["Colors","colors"],["Light","light"],["Lights","fix"],["Budget","budget"],["Furniture","stay"],["Work","diy"],["Used by","who"],["Beds","bed"],["Age","age"],["For","gen"],["Keep","keep"],["Avoid","avoid"]],h="";
  rows.filter(function(r){return !sk(ix(r[1]))}).forEach(function(r){var v=a[r[1]]||[];h+='<div class="sr"><div class="sh"><b>'+r[0]+'</b><button class="mini" data-ed="'+r[1]+'">Edit</button></div><div class="chips">'+(v.length?v.map(function(l){return '<span class="chip">'+(optIco(r[1],l)||"")+" "+l+"</span>"}).join(""):'<span class="chip n">Skipped</span>')+"</div></div>"});
  var pc=[];if(pics.length)pc.push("📷 "+pics.length+(pics.length>1?" photos":" photo"));if(dims.l||dims.w)pc.push("📏 "+(dims.l||"?")+" × "+(dims.w||"?")+" ft");
  h+='<div class="sr"><div class="sh"><b>Photos and size</b><button class="mini" data-ed="photo">Edit</button></div><div class="chips">'+(pc.length?pc.map(function(t){return '<span class="chip">'+t+"</span>"}).join(""):'<span class="chip n">Skipped</span>')+"</div></div>";
@@ -335,12 +336,12 @@ function render(){
  else if(s.t=="sum")h+=sumRows();
  else if(s.t=="res")h+=res();
  else if(s.t=="fb")h+=fbView();
- else h+=opts(s.o,s.k,s.one,s.sw);
+ else{h+=opts(s.o,s.k,s.one,s.sw);if(s.k=="issues")h+=issueUI()}
  app.innerHTML=h;scrollTo(0,0);var pc=app.querySelector(".crow [aria-pressed=true]");if(pc)pc.parentNode.scrollLeft=Math.max(0,pc.offsetLeft-pc.parentNode.offsetLeft-40);
  bk.style.visibility=i?"visible":"hidden";bk.textContent="Back";
  nx.textContent=s.t=="intro"?(sd&&sd.a&&sd.a.room?"Start a new room":"Let’s start"):s.t=="sum"?"Make my plan":s.t=="res"?"Give feedback":s.t=="fb"?(fbDone?"Start over":"Send feedback"):(s.k=="avoid"||s.t=="photo"||s.t=="keep")?"Next":"Next";
  if(ret!=null)nx.textContent=S[ret].t=="sum"?"Done, back to summary":S[ret].t=="res"?"Done, back to my plan":"Done, go back";upd()}
-function upd(){var s=S[i];nx.disabled=!!((s.o&&!s.t&&s.k!="avoid"&&!(a[s.k]||[]).length)||(s.t=="fb"&&!fbDone&&!fb.rating))}
+function upd(){var s=S[i];nx.disabled=!!((s.o&&!s.t&&s.k!="avoid"&&s.k!="issues"&&!(a[s.k]||[]).length)||(s.t=="fb"&&!fbDone&&!fb.rating))}
 app.addEventListener("click",function(e){
  var sm=e.target.closest("[data-sample]");if(sm){showSample=sm.getAttribute("data-sample")=="1";var py3=scrollY;render();scrollTo(0,py3);return}if(e.target.closest("[data-gen]")){makeRoom();scrollTo({top:0,behavior:"smooth"});return}var cb=e.target.closest("[data-cs]"),sb=e.target.closest("[data-st]");if(cb){var cn=+cb.getAttribute("data-cs");colorSel=cn;a.colors=[CATALOG.colors[cn].n];var p3=scrollY;render();scrollTo(0,p3);return}if(sb){var pr=sb.getAttribute("data-st").split("|");styleSel[pr[0]]=styleSel[pr[0]]==pr[1]?"":pr[1];var p4=scrollY;render();scrollTo(0,p4);return}var hp=e.target.closest("[data-help]");if(hp){var nm=hp.getAttribute("data-help");helpOpen=helpOpen==nm?"":nm;var py=scrollY;render();scrollTo(0,py);return}var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;helpOpen="";render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
  if(o){var k=S[i].k,l=o.dataset.l,cur=a[k]||[],x=o.dataset.x=="1";
@@ -358,19 +359,20 @@ app.addEventListener("click",function(e){
   var mn=e.target.closest("[data-main]");if(mn){var mp=pics.splice(+mn.dataset.main,1)[0];pics.unshift(mp);mainChanged();keepPic();render();setTimeout(detect,0);return}
  var rt=e.target.closest("[data-rate]"),lk=e.target.closest("[data-liked]"),uu=e.target.closest("[data-use]");
  if(rt||lk||uu){var pp=scrollY;if(rt)fb.rating=+rt.dataset.rate;if(lk){var L=lk.dataset.liked,x=fb.liked.indexOf(L);if(x>=0)fb.liked.splice(x,1);else fb.liked.push(L)}if(uu)fb.use=fb.use==uu.dataset.use?"":uu.dataset.use;render();scrollTo(0,pp)}
+ var ipr=e.target.closest("[data-ipr]");if(ipr){delete ipics[ipr.dataset.ipr];try{localStorage.setItem("rpi",JSON.stringify(ipics))}catch(x){}var yy=scrollY;render();scrollTo(0,yy);return}
  if(e.target.closest("[data-adv]")){getAdvice();return}var aa=e.target.closest("[data-advadd]"),ao=e.target.closest("[data-advok]");
  if(aa||ao){var A0=adv[advKey()],py=scrollY;if(A0&&A0.tips){if(aa){var t0=A0.tips[+aa.dataset.advadd];if(t0&&xnames().indexOf(t0.instead)<0)extras.push([t0.kind=="replace"?"🔄":"➕",t0.instead,t0.price])}if(ao)A0.ok[+ao.dataset.advok]=1}render();scrollTo(0,py);return}
  var xa=e.target.closest("[data-xa]"),xr=e.target.closest("[data-xr]"),xt=e.target.closest("[data-xt]");
  if(xa||xr||xt){var px=scrollY;if(xa){extras.push(catL()[+xa.dataset.xa].slice());showPick=false}if(xr)extras.splice(+xr.dataset.xr,1);if(xt)showPick=!showPick;render();scrollTo(0,px)}
  if(e.target.closest("[data-jm]")){jmOpen();return}var fsb=e.target.closest("[data-fs]");if(fsb){fsOpen(fsb.closest(".ba"));return}var rs=e.target.closest("[data-res]");if(rs)resume();if(e.target.closest("[data-so]")&&confirm("Start over? This clears your answers and photo.")){resetAll();render();return}if(e.target.closest("[data-redet]")){for(var dk in detCache)if(detCache[dk]==="err")delete detCache[dk];det={};render()}});
-function resume(){if(!sd)return;a=sd.a;dims=sd.dims||{};tier=sd.tier||"save";if(sd.c>=0)colorSel=sd.c;far=sd.far||sd.i||0;i=sd.i;var cI=ix("colors");if(sd.ik&&ix(sd.ik)!=null)i=ix(sd.ik);else{if(i>=cI)i++;if(far>=cI)far++}i=Math.min(i,ix("sum"));if(a.colors&&a.colors[0]){colorSel=-1;CATALOG.colors.forEach(function(c,n){if(c.n==a.colors[0])colorSel=n})}else if(colorSel>=0&&CATALOG.colors[colorSel])a.colors=[CATALOG.colors[colorSel].n];try{var pp0=localStorage.getItem("rpp");if(pp0&&!pics.length)pics=[pp0];var lg=JSON.parse(localStorage.getItem("rpg")||"null");if(lg&&lg.src&&lg.pk==pkey()){lastGen=lg;gen[lg.gk]={src:lg.src}}}catch(x){}render()}
+function resume(){if(!sd)return;a=sd.a;dims=sd.dims||{};tier=sd.tier||"save";if(sd.c>=0)colorSel=sd.c;far=sd.far||sd.i||0;i=sd.i;var cI=ix("colors");if(sd.ik&&ix(sd.ik)!=null)i=ix(sd.ik);else{var OK=S.map(function(q){return q.k}).filter(function(k){return k!="colors"&&k!="issues"});i=ix(OK[i]||"sum");far=ix(OK[far]||"sum")}i=Math.min(i,ix("sum"));if(a.colors&&a.colors[0]){colorSel=-1;CATALOG.colors.forEach(function(c,n){if(c.n==a.colors[0])colorSel=n})}else if(colorSel>=0&&CATALOG.colors[colorSel])a.colors=[CATALOG.colors[colorSel].n];try{var pp0=localStorage.getItem("rpp");if(pp0&&!pics.length)pics=[pp0];var lg=JSON.parse(localStorage.getItem("rpg")||"null");if(lg&&lg.src&&lg.pk==pkey()){lastGen=lg;gen[lg.gk]={src:lg.src}}}catch(x){}render()}
 app.addEventListener("change",function(e){
- if(e.target.id=="pf"||e.target.id=="pf2")addP(e.target.files)});
+ if(e.target.id=="pf"||e.target.id=="pf2")addP(e.target.files);if(e.target.dataset&&e.target.dataset.ip)addIP(e.target.dataset.ip,e.target.files)});
 app.addEventListener("input",function(e){if(e.target.id=="ft")fb.text=e.target.value;if(e.target.id=="fn")fb.name=e.target.value;var m={dl:"l",dw:"w",dc:"c"}[e.target.id];if(m)dims[m]=e.target.value});
 /* Start over: forget every answer, the photo and the saved plan */
-function resetAll(){adv={};fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};det={};showSample=false;helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;far=0;sd=null;ret=null;lastGen=null;autoDone={};try{localStorage.removeItem("rp");localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
+function resetAll(){adv={};ipics={};try{localStorage.removeItem("rpi")}catch(x){}fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};det={};showSample=false;helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;far=0;sd=null;ret=null;lastGen=null;autoDone={};try{localStorage.removeItem("rp");localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
 /* Switching rooms: drop what belonged to the old room, keep general answers (style, colors, light, budget, who) */
-function roomChanged(){delete a.bwork;delete a.klay;delete a.kwork;delete a.buse;delete a.fix;delete a.keep;delete a.bed;extras=[];styleSel={};helpOpen="";pics=[];pic="";det={};gen={};lastGen=null;autoDone={};showSample=false;dims={};swap={};try{localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
+function roomChanged(){delete a.issues;ipics={};try{localStorage.removeItem("rpi")}catch(x){}delete a.bwork;delete a.klay;delete a.kwork;delete a.buse;delete a.fix;delete a.keep;delete a.bed;extras=[];styleSel={};helpOpen="";pics=[];pic="";det={};gen={};lastGen=null;autoDone={};showSample=false;dims={};swap={};try{localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
 /* Full-screen picture: Before / After, tap to zoom, close */
 function fsOpen(ba){var A=ba.querySelector(".af").src,B=ba.querySelector(".bf img").src,d=document.createElement("div");d.id="fs";d.setAttribute("role","dialog");d.setAttribute("aria-label","Picture, full screen");
  d.innerHTML='<p class="fsh">Tap the picture to zoom in. Drag to look around.</p><div class="fsimg"><img alt="After"></div><div class="fst"><button data-fsw="b" aria-pressed="false">Before</button><button data-fsw="a" aria-pressed="true">After</button><button class="fsclose" data-fsx="1" aria-label="Close">✕ Close</button></div>';
@@ -381,7 +383,7 @@ function fsOpen(ba){var A=ba.querySelector(".af").src,B=ba.querySelector(".bf im
 function fsClose(){var d=document.getElementById("fs");if(d)d.remove();document.body.style.overflow=""}
 document.addEventListener("keydown",function(e){if(e.key=="Escape"){fsClose();jmClose()}});
 /* Jump to any question (and come back with "Done") */
-var JL={room:"Room",photo:"Photo",keep:"What to keep",goal:"What to change",bwork:"Bathroom work",klay:"Kitchen island",kwork:"Kitchen work",buse:"Basement use",style:"Style",colors:"Colors",light:"Lighting",fix:"Kinds of lights",budget:"Budget",stay:"What happens to what’s there",diy:"Who’s doing the work",who:"Who uses the room",bed:"Bed setup",age:"Age",gen:"Room is for",avoid:"Anything to avoid",sum:"Summary of your answers",res:"Your plan"};
+var JL={room:"Room",photo:"Photo",keep:"What to keep",goal:"What to change",issues:"What bothers you",bwork:"Bathroom work",klay:"Kitchen island",kwork:"Kitchen work",buse:"Basement use",style:"Style",colors:"Colors",light:"Lighting",fix:"Kinds of lights",budget:"Budget",stay:"What happens to what’s there",diy:"Who’s doing the work",who:"Who uses the room",bed:"Bed setup",age:"Age",gen:"Room is for",avoid:"Anything to avoid",sum:"Summary of your answers",res:"Your plan"};
 function jmOpen(){var h='<div class="sheet" role="dialog" aria-label="Jump to a question"><div class="jh"><b>Jump to</b><button class="lk" data-jmx="1">✕ Close</button></div>';
  for(var j=1;j<S.length;j++){var s=S[j];if(sk(j)||!JL[s.k])continue;var v=s.t=="photo"?(pics.length?pics.length+(pics.length>1?" photos":" photo"):"No photo"):s.t=="sum"||s.t=="res"?"":(a[s.k]||[]).map(lab).join(", ")||(j<far?"Skipped":"Not answered yet");
   h+='<button class="jr" data-jto="'+j+'" aria-current="'+(j==i)+'"'+(j>far?" disabled":"")+'>'+JL[s.k]+(j==i?" (you are here)":"")+(v?'<small>'+v+'</small>':"")+'</button>'}
@@ -433,6 +435,7 @@ var STYLEPHOTOS=["Modern","Cozy and warm","Minimal","Farmhouse","Bright and airy
 /* Light photos: img/lights/ (sources in img/lights/SOURCES.md). */
 var LIGHTPHOTOS={"Floor lamp":"floor-lamp","Table lamps":"table-lamps","Plug-in wall sconces":"wall-sconces","Chandelier":"chandelier","Chandelier over the table":"chandelier","Ceiling light":"ceiling-light","Ceiling fan with light":"ceiling-fan","Pendant lights":"pendants","Recessed lights":"recessed","LED strip lights":"led-strip","String lights":"string-lights","Under-cabinet lights":"under-cabinet","Track lighting":"track","Vanity light bar":"vanity-bar","Lighted mirror":"lighted-mirror","Wall sconces by the mirror":"bath-sconces","Night light":"night-light"};
 Object.keys(LIGHTPHOTOS).forEach(function(n){ICO[n]='<img src="img/lights/'+LIGHTPHOTOS[n]+'.jpg" alt="'+n+'" loading="lazy">'});
+Object.assign(ICO,{"Worn or scratched wood floors":"🪵","Cracked tile or grout":"🧱","Stained or worn carpet":"🧶","Scuffed or dated walls":"🖌️","Old or ugly light fixture":"💡","Drafty windows or old blinds":"🪟","Water stains or damp":"💧","Nothing in particular":"👍"});
 /* Real photos for choices you can picture, per question (so "Other" on the room question doesn't change "Other" elsewhere). Paths under img/. */
 var OPTPHOTOS={
  room:{"Living room":"styles/farmhouse","Bedroom":"styles/bedroom/bright-and-airy","Kitchen":"styles/kitchen/modern","Dining room":"lights/chandelier","Bathroom":"styles/bathroom/bright-and-airy","Kids’ room":"options/kids-room","Basement":"options/basement","Office":"options/office","Other":"options/other-room"},
@@ -818,11 +821,34 @@ function rkey(){var r=(a.room||[])[0]||"";return /Bathroom/.test(r)?"bath":/Offi
 [ROOMS.living,ROOMS.office,ROOMS.bedroom,ROOMS.kids,ROOMS.basement,ROOMS.dining].forEach(function(R){R.splice.apply(R,[1,0].concat(LIGHTS));R.splice.apply(R,[1,0].concat(sigRules("")))});
 ROOMS.bath.splice.apply(ROOMS.bath,[1,0].concat(sigRules("bath")));
 ROOMS.kitchen.splice.apply(ROOMS.kitchen,[1,0].concat(sigRules("kitchen")));
+/* ===== ISSUES: "What bothers you about the room?" turns into fixes; the person's close-up photo shows next to each fix ===== */
+var ipics={};try{ipics=JSON.parse(localStorage.getItem("rpi")||"{}")||{}}catch(x){ipics={}}
+function iss(rx){return (a.issues||[]).some(function(v){return rx.test(v)})}
+function sqft(){var l=parseFloat(dims.l),w=parseFloat(dims.w);if(l>0&&w>0)return Math.round(l*w);return {living:250,bedroom:180,kitchen:150,bath:50,dining:150,office:120,kids:130,basement:400}[rkey()]||200}
+function r10(n){return Math.max(10,Math.round(n/10)*10)}
+var ISSUES=[
+ {iss:"Worn or scratched wood floors",e:"🪵",n:function(ti){return ["Wood floor touch-up kit and cleaner","Screen and recoat wood floors, about "+sqft()+" sq ft","Sand and refinish wood floors, about "+sqft()+" sq ft"][ti]},get p(){return [40,r10(sqft()*2),r10(sqft()*4)]},reno:function(ti){return ti>0},
+  f:function(ti){if(!iss(/wood floors/)||rkey()=="basement"||has("kwork",/Floors/)||has("bwork",/tile|floor/i))return null;return ["Your floors are worn. This hides light scratches","Your floors are worn. A recoat brings back the shine without sanding","Your floors are worn. Sanding and refinishing makes them look new"][ti]}},
+ {iss:"Stained or worn carpet",e:"🧶",n:function(ti){return ti?"New carpet, installed, about "+sqft()+" sq ft":"Rent a carpet cleaner for a day"},get p(){return [40,r10(sqft()*4),r10(sqft()*6)]},reno:function(ti){return ti>0},
+  f:function(ti){if(!iss(/carpet/)||/bath|kitchen|basement/.test(rkey()))return null;return ti?"Your carpet is stained or worn. New carpet fixes it for good":"Your carpet is stained. A deep clean may be enough"}},
+ {iss:"Cracked tile or grout",e:"🧱",n:function(ti){return ti?"Regrout and reseal tile":"Grout repair kit and grout pen"},p:[30,450,450],reno:function(ti){return ti>0},
+  f:function(ti){if(!iss(/tile or grout/)||has("bwork",/tile|floor/i)||has("kwork",/Backsplash|Floors/))return null;return ti?"Your tile or grout is cracked. A pro regrouts and seals it":"Your grout is cracked. Fills small cracks and freshens the lines"}},
+ {iss:"Scuffed or dated walls",e:"🖌️",n:"Wall patch and prep kit",p:[30,30,40],f:function(){return iss(/walls/)?"Your walls are scuffed. Fill dents and holes before painting":null}},
+ {iss:"Old or ugly light fixture",e:"💡",n:"New ceiling light fixture",p:[60,150,350],f:function(){return iss(/light fixture/)&&!has("fix",/Ceiling|Chandelier|Vanity/)?"You don’t like the old fixture. Hardwired, so plan on an electrician":null}},
+ {iss:"Drafty windows or old blinds",e:"🪟",n:function(ti){return ["Cordless blinds, 2 windows","Cellular shades, 2 windows (they insulate)","Window replacement, 2 windows"][ti]},p:[60,180,1400],reno:function(ti){return ti==2},
+  f:function(ti){return iss(/windows/)?["Your blinds are old. New ones are an easy fix","Your windows are drafty. Cellular shades help keep heat in","Your windows are drafty. New windows fix it for good"][ti]:null}},
+ {iss:"Water stains or damp",e:"🙋",n:"Find and fix the leak first (plumber or roofer)",p:[250,250,250],reno:1,f:function(){return iss(/Water/)?"Water stains mean a leak. Fix it before anything new goes in":null}}];
+[ROOMS.living,ROOMS.office,ROOMS.bedroom,ROOMS.kids,ROOMS.basement,ROOMS.dining,ROOMS.bath,ROOMS.kitchen].forEach(function(R){R.splice.apply(R,[1,0].concat(ISSUES))});
+function addIP(l,fl){[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,3).forEach(function(f){var r=new FileReader();r.onload=function(){small(r.result,640,function(u){if(!u)return;var L=ipics[l]=ipics[l]||[];if(L.length>=3)L.shift();L.push(u);try{localStorage.setItem("rpi",JSON.stringify(ipics))}catch(x){}var y=scrollY;render();scrollTo(0,y)})};r.readAsDataURL(f)})}
+function issueUI(){var L=(a.issues||[]).filter(function(v){return !/^Nothing/.test(v)});if(!L.length)return "";
+ var h='<h2 class="sh2" style="margin-top:22px">📷 Show us the problem</h2><p class="note" style="margin:0 0 10px">Optional. Add a close-up of each one. Your photo shows up next to the fix in your plan.</p>';
+ L.forEach(function(l,n){var P=ipics[l]||[];h+='<div class="item"><div class="sq emo">'+(P.length?'<img src="'+P[P.length-1]+'" alt="Your photo: '+l+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">':(ICO[l]||"📷"))+'</div><div class="m"><b>'+l+'</b><small style="display:block;color:var(--mute)">'+(P.length?P.length+(P.length>1?" photos":" photo")+' added':'No photo yet')+'</small>'+(P.length?'<button class="lk" data-ipr="'+esc(l)+'" style="font-size:13px">Remove photos</button>':'')+'</div><div class="r"><label class="buyb" for="ip'+n+'" style="cursor:pointer;display:inline-block">📷 '+(P.length?'Add another':'Add photo')+'</label><input id="ip'+n+'" data-ip="'+esc(l)+'" type="file" accept="image/*" hidden></div></div>'});
+ return h}
 function planOf(t){var ti={low:0,mid:1,high:2}[t],R=ROOMS[rkey()],items=[],skipped=[];
  R.forEach(function(r){var nm=typeof r.n=="function"?r.n(ti):r.n,pr=r.p[ti];if(!pr)return;var why=r.f(ti);if(!why){var s=r.sk&&r.sk();if(s)skipped.push({n:nm,why:s});return}
   if(r.asm&&has("avoid",/assembly/)){skipped.push({n:nm,why:"you asked to avoid things that need assembly"});return}
   var kept=(a.keep||[]).map(lab).join("|"),kk=null;KEEPMAP.forEach(function(m){if(!kk&&m[0].test(nm)&&m[1].test(kept))kk=1});if(kk){skipped.push({n:nm,why:"you are keeping your own"});return}
-  items.push({e:r.e,n:nm,p:pr,why:why,reno:typeof r.reno=="function"?r.reno(ti):!!r.reno})});
+  items.push({e:r.e,n:nm,p:pr,why:why,iss:r.iss,reno:typeof r.reno=="function"?r.reno(ti):!!r.reno})});
  return {items:items,skipped:skipped}}
 var det={};
 var detCache={},detPend={};
@@ -883,9 +909,9 @@ function aff(u){return u}
 /* ===== STORES: three per item, chosen by what the item is ===== */
 var STORES={amazon:["Amazon","https://www.amazon.com/s?k="],wayfair:["Wayfair","https://www.wayfair.com/keyword.php?keyword="],target:["Target","https://www.target.com/s?searchTerm="],
  homedepot:["Home Depot","https://www.homedepot.com/s/"],lowes:["Lowe’s","https://www.lowes.com/search?searchTerm="],etsy:["Etsy","https://www.etsy.com/search?q="]};
-var HOMEIMP=/paint|bulb|dimmer|sconce|chandelier|ceiling|pendant|recessed|track lighting|vanity|under-cabinet|lighted mirror|night light|faucet|sink|toilet|tub|shower|tile|backsplash|countertop|cabinet paint|refacing|new cabinets|pulls|flooring|vinyl|carpet tiles|towel bar|dehumidifier|shelving|anchors|closet organizer|appliance|blind|shade/i;
+var HOMEIMP=/refinish|recoat|carpet|grout|window|leak|drywall|patch|light fixture|paint|bulb|dimmer|sconce|chandelier|ceiling|pendant|recessed|track lighting|vanity|under-cabinet|lighted mirror|night light|faucet|sink|toilet|tub|shower|tile|backsplash|countertop|cabinet paint|refacing|new cabinets|pulls|flooring|vinyl|carpet tiles|towel bar|dehumidifier|shelving|anchors|closet organizer|appliance|blind|shade/i;
 var HANDMADE=/framed art|art above|art or mirror|art and photo|gallery wall|wall decals|talavera bowls|crocks|centerpiece|candles|mix-and-match/i;
-var HIRE=/^(Painter and setup help|Help with|Setup and painting help|Plumber or installer|Contractor or)/;
+var HIRE=/^(Painter and setup help|Help with|Setup and painting help|Plumber or installer|Contractor or|Screen and recoat|Sand and refinish|New carpet, installed|Regrout and reseal|Window replacement|Find and fix)/;
 function storesFor(nm){return HANDMADE.test(nm)?["etsy","amazon","wayfair"]:HOMEIMP.test(nm)?["homedepot","lowes","amazon"]:["amazon","wayfair","target"]}
 function helpUI(nm){var base=nm.replace(/,.*$/,""),sf=styleFor(nm),st=styleSel[nm]||"",ck=(colorSel>=0&&!/paint/i.test(nm))?CATALOG.colors[colorSel].kw:"",sk=st?"":styKw(),sq=(st&&!/^(Real plants)$/.test(st)?st+" ":"")+(sk?sk+" ":"")+(ck?ck+" ":"")+base,q=encodeURIComponent(sq),yq=encodeURIComponent("how to install or set up "+base),L=function(t,u){return '<a href="'+aff(u)+'" target="_blank" rel="noopener sponsored">'+t+'</a>'};
  var sty=sf?'<div class="hr"><b>✨ Pick a style</b><div class="stl">'+sf.opts.map(function(o){return '<button data-st="'+nm+'|'+o+'" aria-pressed="'+(st==o)+'">'+o+'</button>'}).join("")+'</div></div>':"";
@@ -898,7 +924,7 @@ function cropSq(im,b){var W=im.naturalWidth,H=im.naturalHeight,y0=b[0]*H/1000,x0
 function getAdvice(){var k=advKey();if(!API_URL||!pics.length||(adv[k]&&adv[k].loading))return;adv[k]={loading:1};var y=scrollY;render();scrollTo(0,y);
  var done=function(v){adv[k]=v;if(S[i]&&S[i].t=="res"){var y2=scrollY;render();scrollTo(0,y2)}};
  shrink(pics[0],function(blob){if(!blob){done({err:"That photo could not be read."});return}
-  var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");f.append("style",stys().join(" mixed with ")||sty1());f.append("color",colorSel>=0?CATALOG.colors[colorSel].n:"");f.append("keep",(a.keep||[]).map(lab).join(", "));
+  var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");f.append("style",stys().join(" mixed with ")||sty1());f.append("color",colorSel>=0?CATALOG.colors[colorSel].n:"");f.append("keep",(a.keep||[]).map(lab).join(", "));f.append("issues",(a.issues||[]).filter(function(v){return !/^Nothing/.test(v)}).join(", "));
   fetch(API_URL+"/advise",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){
    if(!o.ok||!o.j||!o.j.tips){done({err:(o.j&&o.j.detail)||"Something went wrong. Please try again."});return}
    var tips=o.j.tips,im=new Image();im.onload=function(){tips.forEach(function(t){if(t.box)t.crop=cropSq(im,t.box)});done({tips:tips,ok:{}})};im.onerror=function(){done({tips:tips,ok:{}})};im.src=pics[0]
@@ -943,7 +969,7 @@ function resDemo(){col();var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living
 
  var CR=(G&&G.crops)||{};if(G&&G.src&&!G.loc)setTimeout(function(){locate(gkey(tier),tier)},0);
  h+='<p class="note" style="margin:0 0 10px">Tap <b>🛒 Buy</b> on any item to find it at stores like Amazon, Wayfair and Home Depot, in your style and colors. You’ll also find how-to videos and people to hire.'+(Object.keys(CR).length?' Close-ups are taken from your new picture.':'')+'</p>';
- function ith(x){return '<div class="item">'+(CR[x.n]?'<img class="sq crop" src="'+CR[x.n]+'" alt="'+x.n+', close-up from your new picture">':'<div class="sq emo">'+x.e+'</div>')+'<div class="m"><b>'+x.n+'</b><small style="display:block;color:var(--mute)">Because: '+x.why+'</small></div><div class="r"><b>'+$f(x.p)+'</b><br><button class="buyb" data-help="'+x.n+'" aria-expanded="'+(helpOpen==x.n)+'">'+(helpOpen==x.n?"Close":HIRE.test(x.n)?"🙋 Find help":"🛒 Buy")+'</button></div></div>'+(helpOpen==x.n?helpUI(x.n):"")}
+ function ith(x){var IP=x.iss&&ipics[x.iss]&&ipics[x.iss][0];return '<div class="item">'+(IP?'<img class="sq crop" src="'+IP+'" alt="Your photo: '+x.iss+'">':CR[x.n]?'<img class="sq crop" src="'+CR[x.n]+'" alt="'+x.n+', close-up from your new picture">':'<div class="sq emo">'+x.e+'</div>')+'<div class="m"><b>'+x.n+'</b><small style="display:block;color:var(--mute)">Because: '+x.why+'</small></div><div class="r"><b>'+$f(x.p)+'</b><br><button class="buyb" data-help="'+x.n+'" aria-expanded="'+(helpOpen==x.n)+'">'+(helpOpen==x.n?"Close":HIRE.test(x.n)?"🙋 Find help":"🛒 Buy")+'</button></div></div>'+(helpOpen==x.n?helpUI(x.n):"")}
  PL_.items.filter(function(x){return !x.reno}).forEach(function(x){h+=ith(x)});
  if(PL_.skipped.length)h+='<p class="note" style="margin:6px 0 14px"><b>Left out:</b> '+PL_.skipped.map(function(s){return s.n+" ("+s.why+")"}).join("; ")+'.</p>';
  h+=addUI();var T=dsum(tier),o=T-bud(),B0=(a.budget||[])[0]||"";

@@ -228,7 +228,7 @@ def grid_photo(im):
 
 @app.post("/advise")
 async def advise(request: Request, image: UploadFile = File(...), room: str = Form("room"), style: str = Form(""),
-                 color: str = Form(""), keep: str = Form("")):
+                 color: str = Form(""), keep: str = Form(""), issues: str = Form("")):
     """Looks at the person's real room photo and suggests what to replace, remove or add, each with a short reason."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
         raise HTTPException(403, "Access code needed.")
@@ -250,6 +250,7 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
               + (f"They want this style: {clean(style, 80)}. " if style else "")
               + (f"Their color scheme: {clean(color, 60)}. " if color else "")
               + (f"They plan to keep: {clean(keep, 300)}. Do not suggest replacing or removing those. " if keep else "")
+              + (f"They said these bother them: {clean(issues, 300)}. Where you can see them, give practical advice on those first. " if issues else "")
               + "Give at most 6 suggestions, most helpful first. Each is one of: "
               "\"replace\" (a visible item that doesn't fit, with what to get instead), \"remove\" (a visible item that crowds, clutters or clashes), "
               "or \"add\" (something missing that would help). Base every replace and remove ONLY on what you can clearly see; never guess. "
