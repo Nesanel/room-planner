@@ -80,3 +80,4 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 4. More colors, styles, and item categories in `CATALOG` (owner and daughter will keep adding).
 5. Daughter's design pass on the look.
 6. Later: room scanning, style subcategories, freemium limits.
+- Room size boxes now use a decimal keypad on phones (8.5 ft works); was numeric-only.
