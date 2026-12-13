@@ -193,7 +193,9 @@ input[type=text]{width:100%;font:inherit;padding:11px;border:2px solid var(--lin
 .pick3 .pk img{aspect-ratio:auto;height:48px}
 .gen{text-align:center;margin:0 0 12px}
 .lbl{font:600 14px Figtree,system-ui,sans-serif;color:var(--mute);margin:0 0 6px}
-.crow{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 8px;margin:0 -3px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.crow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:3px 3px 8px;margin:0 -3px 8px}
+.crow .cs{flex-direction:column;align-items:stretch;gap:0;padding:0;margin:0;border-radius:12px;overflow:hidden}.crow .cs .cw{display:flex;height:24px;margin:0;width:100%}.crow .cs .cw i{flex:1;width:auto;height:auto;border:0;border-radius:0;margin:0}.crow .cs .cn{margin:0;padding:5px 4px 6px;font-size:12.5px;line-height:1.2;text-align:center}
+.opt .ic:has(.swc){height:auto;display:block;padding:0;line-height:0}.swc{display:flex;height:68px}.swc b{flex:1}.chip .swc{display:inline-flex;width:30px;height:20px;border-radius:5px;overflow:hidden;vertical-align:middle;border:1px solid rgba(0,0,0,.2);margin:-3px 2px -3px -4px}
 .crow::-webkit-scrollbar{display:none}
 .crow .cs{flex:none;margin:0}
 .pick3{margin-bottom:12px}
@@ -215,6 +217,7 @@ var S=[
 {k:"kwork",c:isKitchen,q:"What do you want to change in the kitchen?",h:"Pick as many as you like. Cabinets, counters, floors and appliances cost more and usually need a pro.",o:["Just decor and lighting","Cabinet look (paint or new doors)","Countertops","Backsplash","Island","Stools, table and chairs","Sink and faucet","Appliances","Floors","Not sure, recommend what fits|x"]},
 {k:"buse",c:isBasement,q:"What will you use the basement for?",h:"Pick as many as you like.",o:["TV and hanging out","Kids’ play space","Guest room","Home gym","Storage and laundry","Not sure, recommend what fits|x"]},
 {k:"style",q:"Pick your style",h:"Pick as many as you like.",sw:1,o:["Modern","Cozy and warm","Minimal","Farmhouse","Bright and airy","Eclectic","Coastal","Spanish","Not sure, surprise me|x"]},
+{k:"colors",q:"Pick your colors",h:"Pick one color scheme. It sets the paint and the colors in your new picture. You can change it later on your plan.",one:1,get o(){return CATALOG.colors.map(function(c){return c.n}).concat("Not sure, match my style|x")}},
 {k:"light",q:"How do you want the room lit?",h:"Pick one. Lighting changes a room more than almost anything.",one:1,o:["Soft and cozy, dimmable","Regular, everyday","Bright, for reading or working","Not sure, recommend what fits"]},
 {k:"fix",q:"Which kinds of lights do you like?",h:"Pick as many as you like.",o:["Floor lamp","Not sure, recommend what fits|x"]},
 {k:"budget",q:"What’s your budget?",h:"Pick one.",one:1,o:["Under $250","$250 to $750","$750 to $1,500","$1,500 to $3,000","$3,000+","Not sure"]},
@@ -258,7 +261,7 @@ function opts(list,key,one,sw){
   var wide=(n==list.length-1&&list.length%2)?" wide":"";
   h+='<button class="opt'+wide+'" aria-pressed="'+on+'" data-l="'+l.replace(/"/g,"&quot;")+'" data-x="'+(ex(o)?1:0)+'">'+(optIco(key,l)?'<span class="ic">'+optIco(key,l)+'</span>':'<span class="sw"'+(sw?' style="--c:'+SW[n%6]+'"':"")+'></span>')+'<span class="t">'+l+'</span></button>'});
  return h+"</div>"}
-function sumRows(){var rows=[["Room","room"],["Goal","goal"],["Bathroom work","bwork"],["Kitchen island","klay"],["Kitchen work","kwork"],["Basement use","buse"],["Style","style"],["Light","light"],["Lights","fix"],["Budget","budget"],["Furniture","stay"],["Work","diy"],["Used by","who"],["Beds","bed"],["Age","age"],["For","gen"],["Keep","keep"],["Avoid","avoid"]],h="";
+function sumRows(){var rows=[["Room","room"],["Goal","goal"],["Bathroom work","bwork"],["Kitchen island","klay"],["Kitchen work","kwork"],["Basement use","buse"],["Style","style"],["Colors","colors"],["Light","light"],["Lights","fix"],["Budget","budget"],["Furniture","stay"],["Work","diy"],["Used by","who"],["Beds","bed"],["Age","age"],["For","gen"],["Keep","keep"],["Avoid","avoid"]],h="";
  rows.filter(function(r){return !sk(ix(r[1]))}).forEach(function(r){var v=a[r[1]]||[];h+='<div class="sr"><div class="sh"><b>'+r[0]+'</b><button class="mini" data-ed="'+r[1]+'">Edit</button></div><div class="chips">'+(v.length?v.map(function(l){return '<span class="chip">'+(optIco(r[1],l)||"")+" "+l+"</span>"}).join(""):'<span class="chip n">Skipped</span>')+"</div></div>"});
  var pc=[];if(pics.length)pc.push("📷 "+pics.length+(pics.length>1?" photos":" photo"));if(dims.l||dims.w)pc.push("📏 "+(dims.l||"?")+" × "+(dims.w||"?")+" ft");
  h+='<div class="sr"><div class="sh"><b>Photos and size</b><button class="mini" data-ed="photo">Edit</button></div><div class="chips">'+(pc.length?pc.map(function(t){return '<span class="chip">'+t+"</span>"}).join(""):'<span class="chip n">Skipped</span>')+"</div></div>";
@@ -339,10 +342,11 @@ function render(){
  if(ret!=null)nx.textContent=S[ret].t=="sum"?"Done, back to summary":S[ret].t=="res"?"Done, back to my plan":"Done, go back";upd()}
 function upd(){var s=S[i];nx.disabled=!!((s.o&&!s.t&&s.k!="avoid"&&!(a[s.k]||[]).length)||(s.t=="fb"&&!fbDone&&!fb.rating))}
 app.addEventListener("click",function(e){
- var sm=e.target.closest("[data-sample]");if(sm){showSample=sm.getAttribute("data-sample")=="1";var py3=scrollY;render();scrollTo(0,py3);return}if(e.target.closest("[data-gen]")){makeRoom();scrollTo({top:0,behavior:"smooth"});return}var cb=e.target.closest("[data-cs]"),sb=e.target.closest("[data-st]");if(cb){var cn=+cb.getAttribute("data-cs");colorSel=cn;var p3=scrollY;render();scrollTo(0,p3);return}if(sb){var pr=sb.getAttribute("data-st").split("|");styleSel[pr[0]]=styleSel[pr[0]]==pr[1]?"":pr[1];var p4=scrollY;render();scrollTo(0,p4);return}var hp=e.target.closest("[data-help]");if(hp){var nm=hp.getAttribute("data-help");helpOpen=helpOpen==nm?"":nm;var py=scrollY;render();scrollTo(0,py);return}var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;helpOpen="";render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
+ var sm=e.target.closest("[data-sample]");if(sm){showSample=sm.getAttribute("data-sample")=="1";var py3=scrollY;render();scrollTo(0,py3);return}if(e.target.closest("[data-gen]")){makeRoom();scrollTo({top:0,behavior:"smooth"});return}var cb=e.target.closest("[data-cs]"),sb=e.target.closest("[data-st]");if(cb){var cn=+cb.getAttribute("data-cs");colorSel=cn;a.colors=[CATALOG.colors[cn].n];var p3=scrollY;render();scrollTo(0,p3);return}if(sb){var pr=sb.getAttribute("data-st").split("|");styleSel[pr[0]]=styleSel[pr[0]]==pr[1]?"":pr[1];var p4=scrollY;render();scrollTo(0,p4);return}var hp=e.target.closest("[data-help]");if(hp){var nm=hp.getAttribute("data-help");helpOpen=helpOpen==nm?"":nm;var py=scrollY;render();scrollTo(0,py);return}var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;helpOpen="";render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
  if(o){var k=S[i].k,l=o.dataset.l,cur=a[k]||[],x=o.dataset.x=="1";
   if(k=="room"&&(a.room||[])[0]&&a.room[0]!=l)roomChanged();
   if(k=="budget"&&(a.budget||[])[0]!=l){tierTouched=false;budChanged=true}
+  if(k=="colors"){colorSel=-1;CATALOG.colors.forEach(function(c,n){if(c.n==l)colorSel=n})}
   if(S[i].one)cur=[l];else if(x)cur=cur.indexOf(l)>=0?[]:[l];else{cur=cur.filter(function(v){return !/surprise|Nothing|Everyone/.test(v)});cur=cur.indexOf(l)>=0?cur.filter(function(v){return v!=l}):cur.concat(l)}
   a[k]=cur;var p=scrollY;render();scrollTo(0,p)}
  if(t){tier=t.dataset.t;tierTouched=true;var p2=scrollY;render();scrollTo(0,p2)}
@@ -359,7 +363,7 @@ app.addEventListener("click",function(e){
  var xa=e.target.closest("[data-xa]"),xr=e.target.closest("[data-xr]"),xt=e.target.closest("[data-xt]");
  if(xa||xr||xt){var px=scrollY;if(xa){extras.push(catL()[+xa.dataset.xa].slice());showPick=false}if(xr)extras.splice(+xr.dataset.xr,1);if(xt)showPick=!showPick;render();scrollTo(0,px)}
  if(e.target.closest("[data-jm]")){jmOpen();return}var fsb=e.target.closest("[data-fs]");if(fsb){fsOpen(fsb.closest(".ba"));return}var rs=e.target.closest("[data-res]");if(rs)resume();if(e.target.closest("[data-so]")&&confirm("Start over? This clears your answers and photo.")){resetAll();render();return}if(e.target.closest("[data-redet]")){for(var dk in detCache)if(detCache[dk]==="err")delete detCache[dk];det={};render()}});
-function resume(){if(!sd)return;a=sd.a;dims=sd.dims||{};tier=sd.tier||"save";if(sd.c>=0)colorSel=sd.c;far=sd.far||sd.i||0;i=sd.i;try{var pp0=localStorage.getItem("rpp");if(pp0&&!pics.length)pics=[pp0];var lg=JSON.parse(localStorage.getItem("rpg")||"null");if(lg&&lg.src&&lg.pk==pkey()){lastGen=lg;gen[lg.gk]={src:lg.src}}}catch(x){}render()}
+function resume(){if(!sd)return;a=sd.a;dims=sd.dims||{};tier=sd.tier||"save";if(sd.c>=0)colorSel=sd.c;far=sd.far||sd.i||0;i=sd.i;var cI=ix("colors");if(sd.ik&&ix(sd.ik)!=null)i=ix(sd.ik);else{if(i>=cI)i++;if(far>=cI)far++}i=Math.min(i,ix("sum"));if(a.colors&&a.colors[0]){colorSel=-1;CATALOG.colors.forEach(function(c,n){if(c.n==a.colors[0])colorSel=n})}else if(colorSel>=0&&CATALOG.colors[colorSel])a.colors=[CATALOG.colors[colorSel].n];try{var pp0=localStorage.getItem("rpp");if(pp0&&!pics.length)pics=[pp0];var lg=JSON.parse(localStorage.getItem("rpg")||"null");if(lg&&lg.src&&lg.pk==pkey()){lastGen=lg;gen[lg.gk]={src:lg.src}}}catch(x){}render()}
 app.addEventListener("change",function(e){
  if(e.target.id=="pf"||e.target.id=="pf2")addP(e.target.files)});
 app.addEventListener("input",function(e){if(e.target.id=="ft")fb.text=e.target.value;if(e.target.id=="fn")fb.name=e.target.value;var m={dl:"l",dw:"w",dc:"c"}[e.target.id];if(m)dims[m]=e.target.value});
@@ -377,7 +381,7 @@ function fsOpen(ba){var A=ba.querySelector(".af").src,B=ba.querySelector(".bf im
 function fsClose(){var d=document.getElementById("fs");if(d)d.remove();document.body.style.overflow=""}
 document.addEventListener("keydown",function(e){if(e.key=="Escape"){fsClose();jmClose()}});
 /* Jump to any question (and come back with "Done") */
-var JL={room:"Room",photo:"Photo",keep:"What to keep",goal:"What to change",bwork:"Bathroom work",klay:"Kitchen island",kwork:"Kitchen work",buse:"Basement use",style:"Style",light:"Lighting",fix:"Kinds of lights",budget:"Budget",stay:"What happens to what’s there",diy:"Who’s doing the work",who:"Who uses the room",bed:"Bed setup",age:"Age",gen:"Room is for",avoid:"Anything to avoid",sum:"Summary of your answers",res:"Your plan"};
+var JL={room:"Room",photo:"Photo",keep:"What to keep",goal:"What to change",bwork:"Bathroom work",klay:"Kitchen island",kwork:"Kitchen work",buse:"Basement use",style:"Style",colors:"Colors",light:"Lighting",fix:"Kinds of lights",budget:"Budget",stay:"What happens to what’s there",diy:"Who’s doing the work",who:"Who uses the room",bed:"Bed setup",age:"Age",gen:"Room is for",avoid:"Anything to avoid",sum:"Summary of your answers",res:"Your plan"};
 function jmOpen(){var h='<div class="sheet" role="dialog" aria-label="Jump to a question"><div class="jh"><b>Jump to</b><button class="lk" data-jmx="1">✕ Close</button></div>';
  for(var j=1;j<S.length;j++){var s=S[j];if(sk(j)||!JL[s.k])continue;var v=s.t=="photo"?(pics.length?pics.length+(pics.length>1?" photos":" photo"):"No photo"):s.t=="sum"||s.t=="res"?"":(a[s.k]||[]).map(lab).join(", ")||(j<far?"Skipped":"Not answered yet");
   h+='<button class="jr" data-jto="'+j+'" aria-current="'+(j==i)+'"'+(j>far?" disabled":"")+'>'+JL[s.k]+(j==i?" (you are here)":"")+(v?'<small>'+v+'</small>':"")+'</button>'}
@@ -394,7 +398,7 @@ function mainChanged(){lastGen=null;autoDone={};det={};try{localStorage.removeIt
 function keepPic(){try{if(pics[0])localStorage.setItem("rpp",pics[0]);else localStorage.removeItem("rpp")}catch(x){}}
 function keepGen(){try{if(lastGen&&lastGen.src)small(lastGen.src,1024,function(u){try{localStorage.setItem("rpg",JSON.stringify({src:u,look:lastGen.look,pk:lastGen.pk,gk:lastGen.gk}))}catch(x){}});else localStorage.removeItem("rpg")}catch(x){}}
 function addP(fl){[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,6-pics.length).forEach(function(f){var r=new FileReader();r.onload=function(){small(r.result,1280,function(u){if(u&&pics.length<6){pics.push(u);showSample=false;keepPic();render();setTimeout(detect,0)}})};r.readAsDataURL(f)})}
-function sv(){if(i<1||!a.room)return;try{localStorage.setItem("rp",JSON.stringify({a:a,i:Math.min(i,ix("sum")),dims:dims,tier:tier,c:colorSel,far:far}))}catch(x){}}
+function sv(){if(i<1||!a.room)return;try{localStorage.setItem("rp",JSON.stringify({a:a,ik:S[Math.min(i,ix("sum"))].k,i:Math.min(i,ix("sum")),dims:dims,tier:tier,c:colorSel,far:far}))}catch(x){}}
 document.addEventListener("paste",function(e){if(S[i].t!="photo")return;addP((e.clipboardData&&e.clipboardData.files)||[])});
 /* ---------- richer room scenes ---------- */
 function wnd(x,y,w,h,sky,fr2,cur){var s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+sky+'"/><path d="M'+(x+w/2)+' '+y+'v'+h+'M'+x+' '+(y+h/2)+'h'+w+'" stroke="'+fr2+'" stroke-width="3"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+fr2+'" stroke-width="5"/>';
@@ -439,7 +443,7 @@ var OPTPHOTOS={
  bed:{"One bed":"styles/bedroom/minimal","Two beds":"options/two-beds","Bunk bed":"options/bunk-bed"}};
 var KEEPICO=[[/chandelier|pendant|ceiling light|light fixture|sconce|fan/i,"💡"],[/lamp/i,"🪔"],[/sofa|couch|sectional|loveseat|futon/i,"🛋️"],[/stool/i,"🪑"],[/chair|bench|ottoman|pouf/i,"🪑"],[/crib|bunk|bed|headboard|mattress/i,"🛏️"],[/desk/i,"🖥️"],[/tv|television|media|entertainment/i,"📺"],[/book|shel/i,"📚"],[/dresser|nightstand|cabinet|sideboard|buffet|console|chest|drawer|wardrobe|armoire|hutch|storage|bin|basket|cube/i,"🗄️"],[/table|island|cart/i,"🍽️"],[/rug|mat|runner|carpet/i,"🧶"],[/curtain|blind|shade|drape|valance/i,"🪟"],[/mirror/i,"🪞"],[/clock/i,"🕰️"],[/art|print|painting|picture|frame|poster|wall decor/i,"🖼️"],[/plant|tree|planter|vase|flower/i,"🪴"],[/toilet/i,"🚽"],[/tub/i,"🛁"],[/shower/i,"🚿"],[/vanity|sink|faucet/i,"🚰"],[/towel/i,"🧺"],[/fridge|refrigerator|stove|range|oven|microwave|dishwasher|appliance|washer|dryer/i,"🧊"],[/counter/i,"🪨"],[/pillow|cushion|throw|blanket/i,"🛋️"],[/toy/i,"🧸"],[/gym|treadmill|bike|weights/i,"🏋️"],[/piano|guitar/i,"🎹"],[/fireplace|mantel/i,"🔥"]];
 function keepIco(l){for(var k=0;k<KEEPICO.length;k++)if(KEEPICO[k][0].test(l))return KEEPICO[k][1];return "🏠"}
-function optIco(key,l){if(key=="keep")return keepIco(l);var m=OPTPHOTOS[key],f=m&&m[l];return f?'<img src="img/'+f+'.jpg" alt="'+l+'" loading="lazy">':ICO[l]}
+function optIco(key,l){if(key=="keep")return keepIco(l);if(key=="colors"){if(/^Not sure/.test(l))return "💡";var cc=CATALOG.colors.filter(function(c){return c.n==l})[0];return cc?'<i class="swc"><b style="background:'+cc.sw[0]+'"></b><b style="background:'+cc.sw[1]+'"></b></i>':""}var m=OPTPHOTOS[key],f=m&&m[l];return f?'<img src="img/'+f+'.jpg" alt="'+l+'" loading="lazy">':ICO[l]}
 var STYLEDIRS={kitchen:"kitchen/",bath:"bathroom/",bedroom:"bedroom/",kids:"bedroom/"};
 function setStylePhotos(){var dir=STYLEDIRS[rkey()]||"",rn=((a.room||[])[0]||"room").toLowerCase();STYLEPHOTOS.forEach(function(n){ICO[n]='<img src="img/styles/'+dir+n.toLowerCase().replace(/ /g,"-")+'.jpg" alt="'+n+' '+rn+' example" loading="lazy">'})}
 setStylePhotos();
@@ -549,7 +553,10 @@ var CATALOG={
   {n:"Warm neutrals",sw:["#C8B08A","#F3EFE7"],kw:"warm neutral",paint:"Warm greige"},
   {n:"Black and white",sw:["#222222","#FFFFFF"],kw:"black and white",paint:"Soft white"},
   {n:"Blush and gold",sw:["#E8C4C0","#C9A24B"],kw:"blush gold",paint:"Blush pink"},
-  {n:"Ocean blue and sand",sw:["#5B8DB8","#E6D3A3"],kw:"coastal blue",paint:"Sea glass blue"}],
+  {n:"Ocean blue and sand",sw:["#5B8DB8","#E6D3A3"],kw:"coastal blue",paint:"Sea glass blue"},
+  {n:"Terracotta and cream",sw:["#C46A4A","#F3E9DC"],kw:"terracotta",paint:"Warm terracotta accent wall"},
+  {n:"Forest green and wood",sw:["#2F4F3E","#B58B62"],kw:"forest green",paint:"Deep green accent wall"},
+  {n:"Soft gray and white",sw:["#B8BCBF","#FFFFFF"],kw:"light gray",paint:"Light gray"}],
  styles:[
   {cat:"Countertop",match:/new countertops/i,opts:["Quartz","Granite","Butcher block","Marble","Laminate"]},
   {cat:"Cabinets",match:/refacing|new cabinets/i,opts:["Shaker","Flat slab","Glass front","Two-tone"]},
@@ -581,7 +588,7 @@ var CATALOG={
   {cat:"Storage",match:/shelf|shelv|cabinet|bookshelf/i,opts:["Open shelves","Closed cabinet","Cube storage"]}]
 };
 var colorSel=-1,styleSel={};
-var STYLECOLOR={"Modern":"Warm neutrals","Cozy and warm":"Warm neutrals","Minimal":"Warm neutrals","Farmhouse":"Sage and cream","Bright and airy":"Sage and cream","Eclectic":"Blush and gold","Coastal":"Ocean blue and sand","Spanish":"Warm neutrals"};
+var STYLECOLOR={"Modern":"Warm neutrals","Cozy and warm":"Warm neutrals","Minimal":"Warm neutrals","Farmhouse":"Sage and cream","Bright and airy":"Sage and cream","Eclectic":"Blush and gold","Coastal":"Ocean blue and sand","Spanish":"Terracotta and cream"};
 function defColor(){var w=STYLECOLOR[sty1()]||"Warm neutrals";for(var j=0;j<CATALOG.colors.length;j++)if(CATALOG.colors[j].n==w)return j;return 0}
 function col(){if(colorSel<0||!CATALOG.colors[colorSel])colorSel=defColor();return CATALOG.colors[colorSel]}
 function styleFor(nm){for(var j=0;j<CATALOG.styles.length;j++)if(CATALOG.styles[j].match.test(nm))return CATALOG.styles[j];return null}
@@ -911,7 +918,7 @@ function advUI(){var A=adv[advKey()],h='<div class="adv">';
  return h+'</div>'}
 function resDemo(){col();var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living/.test(rm0)?"living":/Office/.test(rm0)?"office":demo;var D=DMS[demo],M=D.set;if(!tierTouched)tier=autoTier();if(!M[tier])tier="mid";var PL_=planOf(tier),G=gen[gkey(tier)];var d=M[tier],nm=D.name.toLowerCase(),h="",mode=(showSample||!API_URL)?"sample":pics.length?"own":"empty",cn=colorSel>=0?CATALOG.colors[colorSel].n:"";
  function SL(af,bf,aa,ba,tag){return '<div class="ba"><img class="sz" src="'+bf+'" alt=""><img class="af" src="'+af+'" alt="'+aa+'"><div class="bf"><img src="'+bf+'" alt="'+ba+'"></div><span class="ln"></span><span class="kn">&#8596;</span><span class="tg" style="right:12px">'+tag+'</span><input type="range" min="0" max="100" value="12" aria-label="Drag to compare before and after" oninput="baSlide(this)"><button class="fsb" data-fs="1" aria-label="See the picture full screen">⤢</button></div>'}
-  col();var C='<p class="lbl">Colors</p><div class="crow" role="group" aria-label="Colors">'+CATALOG.colors.map(function(c,n){return '<button class="cs" data-cs="'+n+'" aria-pressed="'+(colorSel==n)+'"><i style="background:'+c.sw[0]+'"></i><i style="background:'+c.sw[1]+'"></i><span>'+c.n+'</span></button>'}).join("")+'</div>';
+  col();var C='<p class="lbl">🎨 Your colors · tap to change</p><div class="crow" role="group" aria-label="Colors">'+CATALOG.colors.map(function(c,n){return '<button class="cs" data-cs="'+n+'" aria-pressed="'+(colorSel==n)+'"><span class="cw"><i style="background:'+c.sw[0]+'"></i><i style="background:'+c.sw[1]+'"></i></span><span class="cn">'+c.n+'</span></button>'}).join("")+'</div>';
  var P='<div class="pick3" role="group" aria-label="Pick a look">'+["low","mid","high"].map(function(t){var x=dsum(t)-bud();return '<button class="pk" data-t="'+t+'" aria-pressed="'+(tier==t)+'">'+(mode=="sample"?'<img src="'+M[t].img+'" alt="">':(gen[gkey(t)]&&gen[gkey(t)].src)?'<img src="'+gen[gkey(t)].src+'" alt="">':'<div style="height:10px"></div>')+'<b>'+M[t].n+'</b><span class="p">'+$f(dsum(t))+'</span><small>'+(noCap()?"":x>0?$f(x)+" over budget":'<b style="color:var(--deep)">✓ Fits your budget</b>')+(rsum(t)?'<br>+ $'+rsum(t)+' renovation':'')+'</small></button>'}).join("")+'</div>'+(dsum("low")>bud()?'<p class="note" style="margin:-4px 0 12px">None of the looks fit your '+$f(bud())+' budget. '+LOOKS.low+' is the closest. Keep more of what you have, or remove items you can live without.</p>':'');
   if(mode=="empty"){h+=P+C+'<div class="ph"><div class="ic"><span>Before</span><b>→</b><span>After</span></div><h3>See your room before and after</h3><p>Add a photo of your room and we will show it redesigned in this look.</p><label class="btn" for="pf2">📷 Add my photo</label><input id="pf2" type="file" accept="image/*" hidden><div><button class="lk" data-sample="1">See a sample instead</button></div></div>'}
   else if(mode=="own"){var LG=(lastGen&&lastGen.pk==pkey())?lastGen:null,lk=lookLabel(tier);
