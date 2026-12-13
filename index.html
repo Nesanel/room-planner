@@ -337,7 +337,7 @@ function render(){
   +'<h1 style="font-size:20px;margin-top:26px">Room size (optional)</h1><div class="field"><label>Length (ft)<input type="number" id="dl" value="'+(dims.l||"")+'" inputmode="decimal" step="any" min="0"></label><label>Width (ft)<input type="number" id="dw" value="'+(dims.w||"")+'" inputmode="decimal" step="any" min="0"></label><label>Ceiling (ft)<input type="number" id="dc" value="'+(dims.c||"")+'" inputmode="decimal" step="any" min="0"></label></div><div class="tip"><span>📏</span><div><b>No tape measure?</b> About 4 steps per 10 feet. Or skip and we’ll estimate from your photo.</div></div>'}
  else if(s.t=="keep"){h+=keepUI();setTimeout(detect,0)}
  else if(s.t=="advice"){h+=advPage();setTimeout(function(){getAdvice(false)},0)}
- else if(s.t=="sum")h+=sumRows();
+ else if(s.t=="sum"){h+=sumRows();if(pics.length&&API_URL&&!sk(ix("advice")))setTimeout(function(){getAdvice(false)},0)}
  else if(s.t=="res")h+=res();
  else if(s.t=="fb")h+=fbView();
  else{h+=opts(s.o,s.k,s.one,s.sw);if(s.k=="issues")h+=issueUI()}
@@ -893,6 +893,7 @@ function autoTier(){var b=bud(),best="low";if(!(a.budget||[])[0]||/Not sure/.tes
 function inputsLine(){var out=[];["room","goal","bwork","klay","kwork","buse","style","light","fix","who","stay","diy","budget"].forEach(function(k){var v=(a[k]||[]).map(lab).filter(function(x){return !/^Not sure/.test(x)});if(v.length)out.push(v.join(", "))});return out.join(" · ")}
 /* Set this to your server address once it is running (see backend/README.md). Leave empty to hide the feature. */
 var API_URL="https://room-planner-mhrb.onrender.com";
+try{if(API_URL)fetch(API_URL+"/").catch(function(){})}catch(x){}  /* wakes the free server early so later steps are quicker */
 var gen={},showSample=false,lastGen=null,autoDone={};
 function pkey(){var p=pics[0]||"";return p.length+":"+p.slice(-24)}
 function xnames(){return extras.map(function(x){return x[1]})}
@@ -935,17 +936,18 @@ function getAdvice(force){var k=advKey();if(!API_URL||!pics.length||(adv[k]&&(ad
  var done=function(v){adv[k]=v;if(S[i]&&S[i].t=="advice"){var y2=scrollY;render();scrollTo(0,y2)}};
  shrink(pics[0],function(blob){if(!blob){done({err:"That photo could not be read."});return}
   var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");f.append("style",stys().join(" mixed with ")||sty1());f.append("color",colorSel>=0?CATALOG.colors[colorSel].n:"");f.append("keep",(a.keep||[]).map(lab).join(", "));f.append("issues",(a.issues||[]).filter(function(v){return !/^Nothing/.test(v)}).join(", "));
-  fetch(API_URL+"/advise",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){
+  var ac=window.AbortController?new AbortController():null,tm=ac&&setTimeout(function(){ac.abort()},75000);
+  fetch(API_URL+"/advise",{method:"POST",body:f,signal:ac&&ac.signal}).then(function(r){clearTimeout(tm);return r}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){
    if(!o.ok||!o.j||!o.j.tips){done({err:(o.j&&o.j.detail)||"Something went wrong. Please try again."});return}
    var tips=o.j.tips,im=new Image();im.onload=function(){tips.forEach(function(t){if(t.box)t.crop=cropSq(im,t.box)});done({tips:tips,dec:{}})};im.onerror=function(){done({tips:tips,dec:{}})};im.src=pics[0]
-  }).catch(function(){done({err:"Could not reach the server. Please try again."})})})}
+  }).catch(function(e){clearTimeout(tm);done({err:e&&e.name=="AbortError"?"This is taking longer than usual.":"Could not reach the server. Please try again."})})})}
 function decide(n,v){var A=adv[advKey()];if(!A||!A.tips)return;var t=A.tips[n];if(!t)return;
  extras=extras.filter(function(x){return !(x.adv&&x[1]==t.instead)});drops=drops.filter(function(d){return d!=t.thing});
  if(A.dec[n]==v){delete A.dec[n];return}A.dec[n]=v;if(v!="yes")return;
  if(t.kind!="remove"&&t.instead){var x=[t.kind=="replace"?"🔄":"➕",t.instead,t.price||0];x.adv=1;extras.push(x)}
  if(t.kind!="add")drops.push(t.thing)}
 function advPage(){var A=adv[advKey()];
- if(!A||A.loading)return '<div class="tip"><span>⏳</span><div><b>Looking at your room…</b> About 10 to 20 seconds. Or tap <b>Show my room</b> to skip.</div></div>';
+ if(!A||A.loading)return '<div class="tip"><span>⏳</span><div><b>Looking at your room…</b> Usually under 30 seconds, up to a minute if our server was asleep. Or tap <b>Show my room</b> to skip.</div></div>';
  if(A.err)return '<div class="tip"><span>💡</span><div><b>'+esc(A.err)+'</b><div style="margin-top:8px"><button class="btn ghost" data-adv="1" style="padding:8px 14px;font-size:15px">Try again</button></div></div></div><p class="note">Or tap <b>Show my room</b> to go on without advice.</p>';
  if(!A.tips.length)return '<div class="tip"><span>👍</span><div><b>Your room already suits this style.</b> Nothing big to change. Tap <b>Show my room</b>.</div></div>';
  var h='<p class="note" style="margin:0 0 10px">Suggestions, not rules. Skip any you disagree with.</p>';

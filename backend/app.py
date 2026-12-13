@@ -5,6 +5,7 @@ import os, re, time, base64, io, json, collections
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from openai import OpenAI
+from starlette.concurrency import run_in_threadpool  # AI calls run in the background so requests don't wait in one line
 from PIL import Image
 
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "https://nesanel.github.io")
@@ -74,7 +75,7 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
               "true-to-life colors, natural shadows, real textures and correct scale. Use furniture and decor a person could actually buy.")
     state["total"] += 1; state["ip"][ip] += 1
     try:
-        r = client.images.edit(model=MODEL, image=("room.jpg", photo, "image/jpeg"), prompt=prompt, size=size, quality=QUALITY)
+        r = await run_in_threadpool(client.images.edit, model=MODEL, image=("room.jpg", photo, "image/jpeg"), prompt=prompt, size=size, quality=QUALITY)
         return {"image": r.data[0].b64_json}
     except Exception as e:
         print(f"redesign failed (model={MODEL}): {type(e).__name__}: {e}", flush=True)  # shows in Render's Logs; never contains the key
@@ -103,7 +104,7 @@ async def identify(request: Request, image: UploadFile = File(...), room: str = 
         raise HTTPException(400, "That file is not a usable photo.")
     state["id_total"] += 1; state["id_ip"][ip] += 1
     try:
-        r = client.chat.completions.create(model=VISION_MODEL, messages=[{"role": "user", "content": [
+        r = await run_in_threadpool(client.chat.completions.create, model=VISION_MODEL, messages=[{"role": "user", "content": [
             {"type": "text", "text": f"This is a photo of a {clean(room, 40) or 'room'}. List only the furniture, lights, rugs, curtains, mirrors, wall art and larger decor "
              "you can clearly see in this photo that a person might want to keep or replace when redecorating. Never guess and never list anything that is not visible. "
              "Leave out walls, floors, windows, doors and built-in plumbing. Also leave out small loose things: papers, books, boxes, tools, toys, clothes, bags, cables, "
@@ -184,7 +185,7 @@ async def locate(request: Request, image: UploadFile = File(...), items: str = F
         return (r, c) if 0 <= r < ROWS and 0 <= c < COLS else None
     for model in dict.fromkeys([LOCATE_MODEL, VISION_MODEL]):
         try:
-            r = client.chat.completions.create(model=model, messages=[{"role": "user", "content": [
+            r = await run_in_threadpool(client.chat.completions.create, model=model, messages=[{"role": "user", "content": [
                 {"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": gurl, "detail": "high"}}]}])
             txt = r.choices[0].message.content or ""
             m = re.search(r"\[.*\]", txt, re.S)
@@ -268,7 +269,7 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
     state["id_total"] += 1; state["id_ip"][ip] += 1
     for model in dict.fromkeys([LOCATE_MODEL, VISION_MODEL]):
         try:
-            r = client.chat.completions.create(model=model, messages=[{"role": "user", "content": [
+            r = await run_in_threadpool(client.chat.completions.create, model=model, messages=[{"role": "user", "content": [
                 {"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": gurl, "detail": "high"}}]}])
             txt = r.choices[0].message.content or ""
             m = re.search(r"\[.*\]", txt, re.S)
