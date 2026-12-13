@@ -13,7 +13,7 @@ QUALITY = os.environ.get("IMAGE_QUALITY", "medium")                      # low |
 MAX_PER_IP = int(os.environ.get("MAX_PER_IP_PER_DAY", "6"))
 MAX_PER_DAY = int(os.environ.get("MAX_PER_DAY", "100"))                  # hard cap for the whole app
 VISION_MODEL = os.environ.get("OPENAI_VISION_MODEL", "gpt-4o-mini")        # looks at the photo and lists furniture; confirm the current name in OpenAI docs
-MAX_ID_PER_IP = int(os.environ.get("MAX_ID_PER_IP_PER_DAY", "20"))
+MAX_ID_PER_IP = int(os.environ.get("MAX_ID_PER_IP_PER_DAY", "40"))
 MAX_ID_PER_DAY = int(os.environ.get("MAX_ID_PER_DAY", "300"))
 ACCESS_CODE = os.environ.get("ACCESS_CODE", "")                          # optional: only people who know it can use it
 

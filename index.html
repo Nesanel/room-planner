@@ -139,7 +139,8 @@ input[type=number],textarea{width:100%;font:inherit;padding:11px;border:2px soli
 .pk[aria-pressed=true]{border-color:var(--deep);box-shadow:0 0 0 3px var(--sel)}
 .pk img{width:100%;aspect-ratio:1;object-fit:cover;display:block;margin-bottom:6px}
 .pk b{display:block;font-size:14px}.pk .p{display:block;font:700 20px "Bricolage Grotesque",Georgia,serif}.pk small{display:block;color:var(--mute);font-size:12px;line-height:1.2;padding:0 4px}
-.item .sq.emo{display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--sel);border-radius:10px}
+.item .sq.crop{object-fit:cover;display:block;border-radius:10px;background:var(--sel)}
+.sq.emo{display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--sel);border-radius:10px}
 input[type=text]{width:100%;font:inherit;padding:11px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .fbq{font-weight:600;margin:20px 0 8px}.fbq .mut{font-weight:400;color:var(--mute);font-size:14px}
 .rates{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -839,6 +840,15 @@ function gkey(t){return t+"|"+colorSel+"|"+JSON.stringify(styleSel)+"|"+xnames()
 function lookLabel(t){var m=DMS[demo].set[t],cn=colorSel>=0?CATALOG.colors[colorSel].n:"";return (m?m.n:t)+(cn?", "+cn:"")}
 var LOOKN={low:"light refresh",mid:"mid-range makeover",high:"high-end makeover"};
 function shrink(src,cb){var im=new Image();im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(cb,"image/jpeg",0.85)};im.onerror=function(){cb(null)};im.src=src}
+function locNames(t){return planOf(t).items.filter(function(x){return !x.reno&&x.e!="🙋"}).map(function(x){return x.n}).concat(xnames()).slice(0,20)}
+function locate(gk,t){var G=gen[gk];if(!API_URL||!G||!G.src||G.loc)return;G.loc=1;var names=locNames(t);
+ fetch(G.src).then(function(r){return r.blob()}).then(function(bl){var f=new FormData();f.append("image",bl,"after.png");f.append("items",JSON.stringify(names));return fetch(API_URL+"/locate",{method:"POST",body:f})}).then(function(r){return r.json()}).then(function(j){
+  if(!j||!j.boxes||!j.boxes.length){G.loc=2;return}
+  var im=new Image();im.onload=function(){var W=im.naturalWidth,H=im.naturalHeight,cr={};
+   j.boxes.forEach(function(b){var nm=names[b.i];if(!nm)return;var y0=b.box[0]*H/1000,x0=b.box[1]*W/1000,y1=b.box[2]*H/1000,x1=b.box[3]*W/1000,w=x1-x0,h=y1-y0;
+    var side=Math.min(Math.max(w,h)*1.12,W,H),cx=(x0+x1)/2,cy=(y0+y1)/2,sx=Math.max(0,Math.min(W-side,cx-side/2)),sy=Math.max(0,Math.min(H-side,cy-side/2));
+    var c=document.createElement("canvas");c.width=c.height=128;c.getContext("2d").drawImage(im,sx,sy,side,side,0,0,128,128);try{cr[nm]=c.toDataURL("image/jpeg",0.82)}catch(x){}});
+   G.crops=cr;G.loc=2;if(S[i]&&S[i].t=="res"){var y=scrollY;render();scrollTo(0,y)}};im.src=G.src}).catch(function(){G.loc=2})}
 function makeRoom(){var t=tier,gk=gkey(t),lk=lookLabel(t),pk=pkey();if(!API_URL||!pics.length||(gen[gk]&&(gen[gk].src||gen[gk].loading)))return;gen[gk]={loading:1};render();
  shrink(pics[0],function(blob){if(!blob){gen[gk]={err:"That photo could not be read."};render();return}
   var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");f.append("look",LOOKN[t]);f.append("style",stys().join(" mixed with ")||sty1());f.append("color",colorSel>=0?CATALOG.colors[colorSel].n:"");f.append("items",planOf(t).items.filter(function(x){return x.e!="🙋"}).map(function(x){var s=styleSel[x.n];return (s&&!/plants/i.test(s)?s+" ":"")+x.n}).concat(xnames()).join(", "));
@@ -878,8 +888,10 @@ function resDemo(){col();var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living
    if(API_URL&&!pics.length)h+='<div style="text-align:center;margin:0 0 12px"><button class="lk" data-sample="0">Use my own photo instead</button></div>'}
   if(extras.length&&!(mode=="own"&&G&&G.src))h+='<div class="tip" style="max-width:440px;margin:0 auto 14px"><span>🖼️</span><div><b>Added: '+xnames().join(", ")+'.</b> '+(mode=="own"?'Tap the ✨ button at the top to put them in your picture.':'Samples can’t show your additions. Your own photo can.')+'</div></div>';
  h+='<h2 class="sh2">What’s in the '+d.n+' look</h2>';var TIP={bath:['🛁','Bathrooms cost more than other rooms.','Shower, tub, toilet, vanity and tile work usually needs a plumber, tiler or handyman. Prices vary a lot by area, so get 2 or 3 quotes before you start.'],kitchen:['🍳','Kitchens cost more than other rooms.','Cabinets, counters, floors and appliances usually need a pro. Prices vary a lot by area, so get 2 or 3 quotes before you start.'],basement:['💧','Check for damp first.','Fix any leaks or musty smells before new floors or furniture go in.']}[rkey()];if(TIP)h+='<div class="tip" style="margin:0 0 12px"><span>'+TIP[0]+'</span><div><b>'+TIP[1]+'</b> '+TIP[2]+'</div></div>';
- h+='<p class="note" style="margin:0 0 10px">Tap <b>🛒 Buy</b> on any item to find it at stores like Amazon, Wayfair and Home Depot, in your style and colors. You’ll also find how-to videos and people to hire.</p>';
- function ith(x){return '<div class="item"><div class="sq emo">'+x.e+'</div><div class="m"><b>'+x.n+'</b><small style="display:block;color:var(--mute)">Because: '+x.why+'</small></div><div class="r"><b>'+$f(x.p)+'</b><br><button class="buyb" data-help="'+x.n+'" aria-expanded="'+(helpOpen==x.n)+'">'+(helpOpen==x.n?"Close":HIRE.test(x.n)?"🙋 Find help":"🛒 Buy")+'</button></div></div>'+(helpOpen==x.n?helpUI(x.n):"")}
+
+ var CR=(G&&G.crops)||{};if(G&&G.src&&!G.loc)setTimeout(function(){locate(gkey(tier),tier)},0);
+ h+='<p class="note" style="margin:0 0 10px">Tap <b>🛒 Buy</b> on any item to find it at stores like Amazon, Wayfair and Home Depot, in your style and colors. You’ll also find how-to videos and people to hire.'+(Object.keys(CR).length?' Close-ups are taken from your new picture.':'')+'</p>';
+ function ith(x){return '<div class="item">'+(CR[x.n]?'<img class="sq crop" src="'+CR[x.n]+'" alt="'+x.n+', close-up from your new picture">':'<div class="sq emo">'+x.e+'</div>')+'<div class="m"><b>'+x.n+'</b><small style="display:block;color:var(--mute)">Because: '+x.why+'</small></div><div class="r"><b>'+$f(x.p)+'</b><br><button class="buyb" data-help="'+x.n+'" aria-expanded="'+(helpOpen==x.n)+'">'+(helpOpen==x.n?"Close":HIRE.test(x.n)?"🙋 Find help":"🛒 Buy")+'</button></div></div>'+(helpOpen==x.n?helpUI(x.n):"")}
  PL_.items.filter(function(x){return !x.reno}).forEach(function(x){h+=ith(x)});
  if(PL_.skipped.length)h+='<p class="note" style="margin:6px 0 14px"><b>Left out:</b> '+PL_.skipped.map(function(s){return s.n+" ("+s.why+")"}).join("; ")+'.</p>';
  h+=addUI();var T=dsum(tier),o=T-bud(),B0=(a.budget||[])[0]||"";
