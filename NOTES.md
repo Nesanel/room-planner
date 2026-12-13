@@ -81,3 +81,5 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 5. Daughter's design pass on the look.
 6. Later: room scanning, style subcategories, freemium limits.
 - Room size boxes now use a decimal keypad on phones (8.5 ft works); was numeric-only.
+- Main photo: with 2+ photos, the first is marked ⭐ Main (gold outline). Tap another to make it main; it moves to the front, the old picture and photo reading reset, and it is re-read. The plan page says "Using your ⭐ main photo · Pick a different one". Only the main photo is redesigned and read; other angles are kept but not used yet.
+- "Who uses the room" + "How many people" merged into one question: Just me / Two of us / Family with kids / Pets / Guests often. Shown only for living, office, bathroom, kitchen, dining (skipped for bedroom, kids, basement, where it changed nothing). The hint says exactly what it changes in that room. ppl(): kids=3, Two=2, else 1. Dining: Guests often = 6 chairs.
