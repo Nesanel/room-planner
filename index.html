@@ -365,7 +365,7 @@ function resetAll(){fbDone=null;extras=[];showPick=false;demoPicked=false;tierTo
 function roomChanged(){delete a.bwork;delete a.klay;delete a.kwork;delete a.buse;delete a.fix;delete a.keep;delete a.bed;extras=[];styleSel={};helpOpen="";pics=[];pic="";det={};gen={};lastGen=null;autoDone={};showSample=false;dims={};swap={};try{localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
 /* Full-screen picture: Before / After, tap to zoom, close */
 function fsOpen(ba){var A=ba.querySelector(".af").src,B=ba.querySelector(".bf img").src,d=document.createElement("div");d.id="fs";d.setAttribute("role","dialog");d.setAttribute("aria-label","Picture, full screen");
- d.innerHTML='<p class="fsh">Tap the picture to zoom in. Drag to look around.</p><div class="fsimg"><img alt="After"></div><div class="fst"><button data-fsw="a" aria-pressed="true">After</button><button data-fsw="b" aria-pressed="false">Before</button><button class="fsclose" data-fsx="1" aria-label="Close">✕ Close</button></div>';
+ d.innerHTML='<p class="fsh">Tap the picture to zoom in. Drag to look around.</p><div class="fsimg"><img alt="After"></div><div class="fst"><button data-fsw="b" aria-pressed="false">Before</button><button data-fsw="a" aria-pressed="true">After</button><button class="fsclose" data-fsx="1" aria-label="Close">✕ Close</button></div>';
  var im=d.querySelector("img");im.src=A;document.body.appendChild(d);document.body.style.overflow="hidden";
  d.addEventListener("click",function(e){var w=e.target.closest("[data-fsw]");if(w){var isA=w.dataset.fsw=="a";im.src=isA?A:B;im.alt=isA?"After":"Before";d.querySelectorAll("[data-fsw]").forEach(function(b){b.setAttribute("aria-pressed",b==w)});return}
   if(e.target.closest("[data-fsx]")){fsClose();return}

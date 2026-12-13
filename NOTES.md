@@ -88,3 +88,4 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 - Plan page: removed the "Your next steps" box at the bottom; a one-line "Tap 🛒 Buy…" hint now sits right under "What’s in the … look", above the items. Item prices use commas.
 - Copyright line "© 2026 Nesanel & Co. All rights reserved." at the bottom of the start page; LICENSE file (all rights reserved; stock photos under Unsplash License). Name can be swapped for full legal name or a company later.
 - Server limits: photo reading (/identify) no longer blocked when someone hits the 6-picture limit (has its own 20/day). Friendlier limit messages. Limits are Render env vars: MAX_PER_IP_PER_DAY (6), MAX_PER_DAY (100 total), MAX_ID_PER_IP_PER_DAY (20), MAX_ID_PER_DAY (300). Counts are in memory and reset on every redeploy.
+- Full screen: buttons now read Before | After (opens on After).
