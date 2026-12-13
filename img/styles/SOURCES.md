@@ -5,6 +5,8 @@ Real photos from free stock sites. Both licenses allow free commercial use witho
 Unsplash+ (paid) photos were NOT used. Cropped to 480x300; the eclectic photo is cropped to leave out
 a print with a magazine name, and the TV screen in the cozy photo is blurred.
 
+## Living room (also used for dining room, basement, office, other)
+
 | Style | Source |
 |---|---|
 | Modern | https://images.unsplash.com/photo-1598928506311-c55ded91a20c |
@@ -15,5 +17,36 @@ a print with a magazine name, and the TV screen in the cozy photo is blurred.
 | Coastal | https://www.pexels.com/photo/8583599/ |
 | Eclectic | https://images.unsplash.com/photo-1659640219304-b5656eee3465 |
 | Spanish | https://www.pexels.com/photo/5192377/ |
+
+## Kitchen, bathroom, bedroom (kids' room uses bedroom)
+
+Files in img/styles/kitchen/, bathroom/, bedroom/. All from Unsplash (free photos only). The eclectic bathroom is cropped to the sink and wallpaper.
+
+| Room | Style | Source |
+|---|---|---|
+| kitchen | modern | https://images.unsplash.com/photo-1484154218962-a197022b5858 |
+| kitchen | minimal | https://images.unsplash.com/photo-1610276173132-c47d148ab626 |
+| kitchen | farmhouse | https://images.unsplash.com/photo-1628797285815-453c1d0d21e3 |
+| kitchen | cozy-and-warm | https://images.unsplash.com/photo-1657040899610-9fb97b135d4d |
+| kitchen | bright-and-airy | https://images.unsplash.com/photo-1556912167-f556f1f39fdf |
+| kitchen | eclectic | https://images.unsplash.com/photo-1652918320926-3ea79953c717 |
+| kitchen | coastal | https://images.unsplash.com/photo-1766590119649-ccc1026f20aa |
+| kitchen | spanish | https://images.unsplash.com/photo-1765421619212-372b859dadf5 |
+| bathroom | modern | https://images.unsplash.com/photo-1584622650111-993a426fbf0a |
+| bathroom | minimal | https://images.unsplash.com/photo-1507652313519-d4e9174996dd |
+| bathroom | cozy-and-warm | https://images.unsplash.com/photo-1635097946666-591f2cbafc3a |
+| bathroom | farmhouse | https://images.unsplash.com/photo-1604769319166-010643ace337 |
+| bathroom | bright-and-airy | https://images.unsplash.com/photo-1620626011761-996317b8d101 |
+| bathroom | eclectic | https://images.unsplash.com/photo-1759262151424-7b8ed20a31a6 |
+| bathroom | coastal | https://images.unsplash.com/photo-1722606509802-54f0bf5335bf |
+| bathroom | spanish | https://images.unsplash.com/photo-1709753173665-1c45072f277b |
+| bedroom | modern | https://images.unsplash.com/photo-1560185893-a55cbc8c57e8 |
+| bedroom | cozy-and-warm | https://images.unsplash.com/photo-1541004995602-b3e898709909 |
+| bedroom | minimal | https://images.unsplash.com/photo-1617325247661-675ab4b64ae2 |
+| bedroom | farmhouse | https://images.unsplash.com/photo-1727270921836-3d51d25d9e33 |
+| bedroom | bright-and-airy | https://images.unsplash.com/photo-1631048501786-4e97f20eac71 |
+| bedroom | eclectic | https://images.unsplash.com/photo-1583845112203-29329902332e |
+| bedroom | coastal | https://images.unsplash.com/photo-1770414173168-f6c666501225 |
+| bedroom | spanish | https://images.unsplash.com/photo-1767741737493-9a82868c198d |
 
 Avoid: very polished staged rooms that are really 3D renders (common on stock sites), and photos showing brand names or logos.
