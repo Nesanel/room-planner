@@ -150,25 +150,46 @@ async def locate(request: Request, image: UploadFile = File(...), items: str = F
     except Exception:
         raise HTTPException(400, "That file is not a usable photo.")
     listing = "\n".join(f"{i}: {n}" for i, n in enumerate(names))
-    prompt = ("Here is a photo of a room and a numbered shopping list:\n" + listing + "\n\n"
-              "For each list item you can clearly see in the photo, give a tight bounding box around it. "
-              "Skip items you cannot see (like paint you can only see as wall color, bulbs, or services). Never guess. "
-              "Boxes use [ymin, xmin, ymax, xmax], each from 0 to 1000 relative to the image height and width. "
-              'Reply ONLY with JSON like [{"i": 0, "box": [ymin, xmin, ymax, xmax]}].')
+    # Draw a labeled grid on the picture: models are much better at naming a cell than at giving pixel boxes.
+    from PIL import ImageDraw, ImageFont
+    W, H = im.size
+    COLS, ROWS = (8, 6) if W > H * 1.15 else (6, 8) if H > W * 1.15 else (7, 7)
+    g = im.copy(); d = ImageDraw.Draw(g)
+    try: font = ImageFont.truetype("DejaVuSans-Bold.ttf", max(14, W // 40))
+    except Exception:
+        try: font = ImageFont.load_default(size=max(14, W // 40))
+        except Exception: font = ImageFont.load_default()
+    for c in range(1, COLS): d.line([(c * W / COLS, 0), (c * W / COLS, H)], fill=(255, 255, 0), width=2)
+    for r in range(1, ROWS): d.line([(0, r * H / ROWS), (W, r * H / ROWS)], fill=(255, 255, 0), width=2)
+    for r in range(ROWS):
+        for c in range(COLS):
+            lab = f"{chr(65 + r)}{c + 1}"; x, y = c * W / COLS + 4, r * H / ROWS + 3
+            d.text((x, y), lab, fill=(255, 255, 0), font=font, stroke_width=2, stroke_fill=(0, 0, 0))
+    gb = io.BytesIO(); g.save(gb, "JPEG", quality=85)
+    gurl = "data:image/jpeg;base64," + base64.b64encode(gb.getvalue()).decode()
+    prompt = ("This photo of a room has a yellow grid drawn on it. Rows are letters A, B, C... from the top; columns are numbers 1, 2, 3... from the left. "
+              "Here is a numbered shopping list:\n" + listing + "\n\n"
+              "For each list item you can clearly see in the photo, name the grid cells it covers: the top-left cell and the bottom-right cell of the item. "
+              "Skip items you cannot see as an object (like paint, bulbs, or services). Never guess. If there are several, pick the clearest one. "
+              'Reply ONLY with JSON like [{"i": 0, "from": "B2", "to": "C4"}].')
     state["id_total"] += 1; state["id_ip"][ip] += 1
+    def cell(s):
+        m = re.match(r"\s*([A-Za-z])\s*(\d+)", str(s or ""))
+        if not m: return None
+        r, c = ord(m.group(1).upper()) - 65, int(m.group(2)) - 1
+        return (r, c) if 0 <= r < ROWS and 0 <= c < COLS else None
     for model in dict.fromkeys([LOCATE_MODEL, VISION_MODEL]):
         try:
             r = client.chat.completions.create(model=model, messages=[{"role": "user", "content": [
-                {"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": url, "detail": "high"}}]}])
+                {"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": gurl, "detail": "high"}}]}])
             txt = r.choices[0].message.content or ""
             m = re.search(r"\[.*\]", txt, re.S)
             out = []
             for o in (json.loads(m.group(0)) if m else []):
-                i, b = int(o.get("i", -1)), [float(v) for v in o.get("box", [])]
-                if 0 <= i < len(names) and len(b) == 4:
-                    y0, x0, y1, x1 = [max(0.0, min(1000.0, v)) for v in b]
-                    if y1 - y0 > 15 and x1 - x0 > 15:
-                        out.append({"i": i, "box": [y0, x0, y1, x1]})
+                i, a, b = int(o.get("i", -1)), cell(o.get("from")), cell(o.get("to"))
+                if 0 <= i < len(names) and a and b:
+                    r0, r1 = sorted((a[0], b[0])); c0, c1 = sorted((a[1], b[1]))
+                    out.append({"i": i, "box": [r0 * 1000 / ROWS, c0 * 1000 / COLS, (r1 + 1) * 1000 / ROWS, (c1 + 1) * 1000 / COLS]})
             return {"boxes": out, "model": model}
         except Exception as e:
             print(f"locate failed (model={model}): {type(e).__name__}: {e}", flush=True)
