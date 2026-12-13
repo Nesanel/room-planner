@@ -76,7 +76,7 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 
 ## Ideas and next steps
 2. Real products and prices with affiliate links (sign up: Amazon Associates first; programs listed under "Stores (Dec 12)"). Not started.
-3. Redesign the other photo angles too (raised Dec 12, not built). Today only the ⭐ main photo is redesigned; the other angles are only read for the keep list. Each extra picture costs 2 to 4 cents and counts toward the 6-per-day limit, and only the main photo survives a page reload.
+3. Redesign the other photo angles too: built Dec 13 as "Your other corners" (see below).
 3b. Own style photo sets for the dining room, basement and office (raised Dec 12, not built). They use the living-room set today (`STYLEDIRS`). Add 8 photos each under `img/styles/<room>/` with sources in `img/styles/SOURCES.md`.
 4. More colors, styles, and item categories in `CATALOG` (owner and daughter will keep adding).
 5. Daughter's design pass on the look.
@@ -104,10 +104,12 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 - Speed (Dec 13): the server used to run one AI request at a time (OpenAI calls blocked the server), so advice waited behind photo reading, close-ups and pictures. All OpenAI calls now run in the background (`run_in_threadpool`); tested: 3 slow requests took 2 s instead of 6. A real /advise call took about 5 s when the server was awake. The page also starts the advice while the summary page is open, pings the server when the site opens (wakes free Render early), says "Usually under 30 seconds, up to a minute if our server was asleep", and gives up after 75 s with "This is taking longer than usual" and Try again.
 - Shop the whole look (Dec 13, idea from the owner's sister): a big "🛒 Shop the whole look · $X" button under the picture and under the total opens a checklist of every piece in the total (plan items plus additions; renovation projects stay on the plan page). Each row: close-up or icon, price, one store button (first store from `storesFor`, same search as Buy; hire items go to Thumbtack) and a "Got it?" tick. Header shows "N of M pieces · $done of $total". Ticks are saved in localStorage `rpgot` (cleared by Start over). Not a real cart: there are no real products yet. Code: `shopUI()`, `shopOpen`, `got`. Store searches no longer repeat words ("coastal coastal blue"), via `shopQ()`, also used by the Buy panel.
 - Icons and wording (Dec 13): Desk has its own small drawn desk icon (SVG with class `ico` in `KEEPICO`; there is no desk emoji), Monitors 🖥️, laptops 💻. "Just needs sprucing up" is now "Needs sprucing up" (owner: it shouldn't sound like the only thing); saved answers are renamed on resume.
+- Your other corners (Dec 13): under the main picture, when there is more than one photo and the main picture is made, "📸 Your other corners" lists each other photo with a ✨ Redesign button (only when tapped; each is one picture against the daily limit). `makeCorner()` sends that photo plus the finished main picture as `ref` to `/redesign`, which then sends both images to the image AI and tells it to match the same furniture, colors and decor from this corner's angle. Result: a before/after slider per corner and "In this corner:" chips from `/locate`. Corner close-ups also fill shopping-list close-ups the main picture missed. Corners are kept per look and colors (`cornerKey`), and are not saved across a reload (only the main photo is). How well corners match is up to the AI; not yet tried with the real one.
 
 ## Still to check on a phone (as of Dec 13)
 - Close-ups appear in the shopping list after a picture is made.
 - Room size boxes show a decimal point on the keypad.
 - Store links (Home Depot, Lowe's, Target, Etsy) open properly.
+- Your other corners: add 2+ photos, make the main picture, tap ✨ Redesign on a corner; check it matches the main picture.
 - What bothers you: pick issues, add a close-up with the phone camera, check the photo shows next to the fix in the plan.
 - Room advice: tap 💡 Get advice under a real picture; check the suggestions make sense and the close-ups show the right things.

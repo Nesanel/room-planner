@@ -4,6 +4,7 @@ The secret key lives ONLY in the OPENAI_API_KEY environment variable on the host
 import os, re, time, base64, io, json, collections
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from typing import Optional
 from openai import OpenAI
 from starlette.concurrency import run_in_threadpool  # AI calls run in the background so requests don't wait in one line
 from PIL import Image
@@ -45,7 +46,9 @@ def health():
 
 @app.post("/redesign")
 async def redesign(request: Request, image: UploadFile = File(...), room: str = Form("room"), look: str = Form("makeover"),
-                   style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form("")):
+                   style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form(""),
+                   ref: Optional[UploadFile] = File(None)):
+    """Makes the new picture. With `ref` (the finished main picture), redesigns another corner so it matches the same room."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
         raise HTTPException(403, "Access code needed.")
     ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host)
@@ -61,7 +64,20 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
         buf = io.BytesIO(); im.save(buf, "JPEG", quality=88); photo = buf.getvalue()
     except Exception:
         raise HTTPException(400, "That file is not a usable photo.")
-    prompt = (f"Redesign this {clean(room, 40)} as a {clean(look, 60)}. "
+    refjpg = None
+    if ref is not None:
+        try:
+            rraw = await ref.read()
+            if rraw and len(rraw) <= 12_000_000:
+                rim = Image.open(io.BytesIO(rraw)).convert("RGB"); rim.thumbnail((1536, 1536))
+                rb = io.BytesIO(); rim.save(rb, "JPEG", quality=88); refjpg = rb.getvalue()
+        except Exception:
+            refjpg = None  # a bad reference just means an unmatched picture, not an error
+    match = ("You get two images. The FIRST image is a real photo of one corner or angle of a room: redesign THAT image and keep its camera angle. "
+             "The SECOND image is the same room, already redesigned, seen from a different angle. Match it exactly: the same furniture pieces, "
+             "fabrics, wood tones, wall color, rug, curtains and decor, so both pictures clearly show the same room. Show only the items that "
+             "would really be visible from this angle, and do not copy the second image's layout or viewpoint. ") if refjpg else ""
+    prompt = (match + f"Redesign this {clean(room, 40)} as a {clean(look, 60)}. "
               + (f"Style: {clean(style, 80)}. " if style else "")
               + (f"Color scheme: {clean(color, 60)}. " if color else "")
               + (f"Include: {clean(items, 600)}. " if items else "")
@@ -75,7 +91,8 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
               "true-to-life colors, natural shadows, real textures and correct scale. Use furniture and decor a person could actually buy.")
     state["total"] += 1; state["ip"][ip] += 1
     try:
-        r = await run_in_threadpool(client.images.edit, model=MODEL, image=("room.jpg", photo, "image/jpeg"), prompt=prompt, size=size, quality=QUALITY)
+        imgs = [("room.jpg", photo, "image/jpeg"), ("same-room-redesigned.jpg", refjpg, "image/jpeg")] if refjpg else ("room.jpg", photo, "image/jpeg")
+        r = await run_in_threadpool(client.images.edit, model=MODEL, image=imgs, prompt=prompt, size=size, quality=QUALITY)
         return {"image": r.data[0].b64_json}
     except Exception as e:
         print(f"redesign failed (model={MODEL}): {type(e).__name__}: {e}", flush=True)  # shows in Render's Logs; never contains the key
