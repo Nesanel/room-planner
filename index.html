@@ -195,7 +195,7 @@ var S=[
 {k:"buse",c:isBasement,q:"What will you use the basement for?",h:"Pick as many as you like.",o:["TV and hanging out","Kids’ play space","Guest room","Home gym","Storage and laundry","Not sure, recommend what fits|x"]},
 {k:"style",q:"Pick your style",h:"Pick as many as you like.",sw:1,o:["Modern","Cozy and warm","Minimal","Farmhouse","Bright and airy","Eclectic","Coastal","Spanish","Not sure, surprise me|x"]},
 {k:"light",q:"How do you want the room lit?",h:"Pick one. Lighting changes a room more than almost anything.",one:1,o:["Soft and cozy, dimmable","Regular, everyday","Bright, for reading or working","Not sure, recommend what fits"]},
-{k:"fix",q:"Which kinds of lights do you like?",h:"Pick as many as you like.",o:["Floor lamp","Table lamps","Plug-in wall sconces","Ceiling light or chandelier","Pendant lights","LED strip lights","Not sure, recommend what fits|x"]},
+{k:"fix",q:"Which kinds of lights do you like?",h:"Pick as many as you like.",o:["Floor lamp","Not sure, recommend what fits|x"]},
 {k:"budget",q:"What’s your budget?",h:"Pick one.",one:1,o:["Under $250","$250 to $750","$750 to $1,500","$1,500+","Not sure"]},
 {k:"stay",q:"What should happen to what’s already in the room?",h:"Pick one.",one:1,o:["Keep everything, just freshen it up","Keep everything, add a few new pieces","Keep the big pieces, replace the rest","Replace most things","Start fresh","Not sure, recommend what makes sense"]},
 {k:"diy",q:"Who’s doing the work?",h:"Pick one.",one:1,o:["I’ll do it myself","I’ll hire help for some of it","I’ll hire help for everything","Not sure"]},
@@ -379,6 +379,9 @@ function sc(n){var p=ST[n];
 /* Real example photos for styles: files in img/styles/, made by our own server from the sample room. List a style here once its photo exists. */
 var STYLEPHOTOS=["Modern","Cozy and warm","Minimal","Farmhouse","Bright and airy","Eclectic","Coastal","Spanish"];
 /* Per-room photo sets live in img/styles/<folder>/; rooms without their own set use the living-room photos */
+/* Light photos: img/lights/ (sources in img/lights/SOURCES.md). Night light keeps its icon. */
+var LIGHTPHOTOS={"Floor lamp":"floor-lamp","Table lamps":"table-lamps","Plug-in wall sconces":"wall-sconces","Chandelier":"chandelier","Chandelier over the table":"chandelier","Ceiling light":"ceiling-light","Ceiling fan with light":"ceiling-fan","Pendant lights":"pendants","Recessed lights":"recessed","LED strip lights":"led-strip","String lights":"string-lights","Under-cabinet lights":"under-cabinet","Track lighting":"track","Vanity light bar":"vanity-bar","Lighted mirror":"lighted-mirror","Wall sconces by the mirror":"bath-sconces"};
+Object.keys(LIGHTPHOTOS).forEach(function(n){ICO[n]='<img src="img/lights/'+LIGHTPHOTOS[n]+'.jpg" alt="'+n+'" loading="lazy">'});
 var STYLEDIRS={kitchen:"kitchen/",bath:"bathroom/",bedroom:"bedroom/",kids:"bedroom/"};
 function setStylePhotos(){var dir=STYLEDIRS[rkey()]||"",rn=((a.room||[])[0]||"room").toLowerCase();STYLEPHOTOS.forEach(function(n){ICO[n]='<img src="img/styles/'+dir+n.toLowerCase().replace(/ /g,"-")+'.jpg" alt="'+n+' '+rn+' example" loading="lazy">'})}
 setStylePhotos();
@@ -548,16 +551,20 @@ function hireF(){return has("diy",/everything/)?1:has("diy",/some/)?0.5:0}
 /* ===== LIGHTING: from "How do you want the room lit?" and "Which kinds of lights?" ===== */
 function lt(){var v=A_("light");return /Soft/.test(v)?"dim":/Bright/.test(v)?"bright":/Regular/.test(v)?"reg":""}
 function fx(rx){return has("fix",rx)}
-function anyFix(){return /lamp|sconce|Ceiling|Pendant|LED/.test(A_("fix"))}
+function anyFix(){return /lamp|sconce|Chandelier|Ceiling|Pendant|Recessed|LED|String/.test(A_("fix"))}
 var PLUG="You picked it. Plugs in, no electrician",WIRED="You picked it. Hardwired, so plan on an electrician";
 var LIGHTS=[
  {e:"💡",n:function(){return {dim:"Dimmable warm LED bulbs (2700K) and plug-in dimmers",bright:"Bright white LED bulbs (4000K)"}[lt()]||"Warm white LED bulbs (3000K)"},p:[25,40,60],f:function(){return {dim:"You want soft light you can dim at night",reg:"You want regular, everyday light",bright:"You want it bright for reading and working"}[lt()]||"The right bulbs change how the whole room feels"}},
  {e:"🪔",n:"Floor lamp",p:[60,120,250],f:function(){return fx(/Floor/)?PLUG:null}},
  {e:"🛋️",n:"Table lamps, pair",p:[50,110,220],f:function(){return fx(/Table/)?PLUG:null}},
  {e:"🕯️",n:"Plug-in wall sconces, pair",p:[60,120,240],f:function(){return fx(/sconce/)?PLUG:null}},
- {e:"🔆",n:"Ceiling light or chandelier",p:[90,200,450],f:function(){return fx(/Ceiling/)?WIRED:null}},
+ {e:"🔆",n:"Chandelier",p:[90,200,450],f:function(){return fx(/Chandelier/)?WIRED:null}},
+ {e:"💡",n:"Ceiling light",p:[50,110,250],f:function(){return fx(/(^|\|)Ceiling light/)?WIRED:null}},
+ {e:"🌀",n:"Ceiling fan with light",p:[120,220,400],f:function(){return fx(/fan/)?"You picked it. Cool air and light in one. Hardwired, so plan on an electrician":null}},
  {e:"🏮",n:"Pendant lights",p:[80,180,400],f:function(){return fx(/Pendant/)?WIRED:null}},
- {e:"🌟",n:"LED strip lights",p:[25,45,80],f:function(){return fx(/LED/)?"You picked it. Sticks on, plugs in":null}}];
+ {reno:1,e:"⚪",n:"Recessed lights",p:[0,500,1000],f:function(){return fx(/Recessed/)?"You picked it. An electrician cuts them into the ceiling":null}},
+ {e:"🌟",n:"LED strip lights",p:[25,45,80],f:function(){return fx(/LED/)?"You picked it. Sticks on, plugs in":null}},
+ {e:"✨",n:"String lights",p:[15,30,50],f:function(){return fx(/String/)?"You picked it. A soft glow that plugs in":null}}];
 var ROOMS={
 living:[
  {e:"🎨",n:function(){return col().paint+" paint"},p:[90,90,120],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors"}},
@@ -595,7 +602,7 @@ office:[
 };
 /* ===== BATHROOM ===== bw(x): the person wants to change x (or said "Not sure" and is replacing most things) */
 function bw(rx){return has("bwork",rx)||(has("bwork",/Not sure/)&&has("stay",/Replace most|Start fresh/))}
-function anyBFix(){return /Vanity light|sconces by|Ceiling light|Lighted mirror|Night light/.test(A_("fix"))}
+function anyBFix(){return /Vanity light|sconces by|Ceiling light|Lighted mirror|Recessed|Night light/.test(A_("fix"))}
 var PRO=". A pro installs it";
 ROOMS.bath=[
  {e:"🎨",n:function(){return col().paint+" bathroom paint (mildew-resistant)"},p:[45,60,80],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors and stands up to steam"}},
@@ -603,6 +610,7 @@ ROOMS.bath=[
  {e:"💡",n:"Vanity light bar",p:[60,120,250],f:function(){return fx(/Vanity light/)?WIRED:anyBFix()?null:"Even light at the mirror, no shadows on your face. Hardwired, so plan on an electrician"}},
  {e:"🕯️",n:"Wall sconces by the mirror, pair",p:[70,150,300],f:function(){return fx(/sconces by/)?WIRED:null}},
  {e:"🔆",n:"Ceiling light",p:[50,110,250],f:function(){return fx(/^Ceiling light|\|Ceiling light/)?WIRED:null}},
+ {reno:1,e:"⚪",n:"Recessed lights",p:[0,400,800],f:function(){return fx(/Recessed/)&&isBath()?"You picked it. Damp-rated lights, put in by an electrician":null}},
  {e:"🪞",n:"Lighted mirror",p:[120,250,450],f:function(){return fx(/Lighted mirror/)?"You picked it. Some plug in, some are hardwired":null}},
  {e:"🌙",n:"Plug-in night light",p:[10,20,30],f:function(){return fx(/Night light/)?"You picked it. Soft light for late-night trips":(has("who",/Kids/)?"Kids use this bathroom at night":null)}},
  {e:"🚿",n:"Rainfall shower head",p:[40,90,200],f:function(){return bw(/Shower|Not sure/)?"A better shower for little money. Screws on, no plumber":null}},
@@ -628,7 +636,7 @@ ROOMS.bath=[
 function kw(rx){return has("kwork",rx)||(has("kwork",/Not sure/)&&has("stay",/Replace most|Start fresh/))}
 function galley(){return has("klay",/too narrow/)}
 function isl(ti){return has("klay",/has an island/)||(kw(/Island/)&&!galley()&&ti>0)}
-function anyKFix(){return /Pendant|Under-cabinet|Ceiling light|Recessed/.test(A_("fix"))}
+function anyKFix(){return /Pendant|Under-cabinet|Ceiling light|Recessed|Chandelier|Track/.test(A_("fix"))}
 function freshOnly(){return has("stay",/just freshen|add a few new/)}
 ROOMS.kitchen=[
  {e:"🎨",n:function(){return col().paint+" kitchen paint (scrubbable)"},p:[60,80,100],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors and wipes clean"}},
@@ -637,6 +645,8 @@ ROOMS.kitchen=[
  {e:"🔦",n:"Under-cabinet LED lights",p:[40,90,180],f:function(){return fx(/Under-cabinet/)?"You picked it. Plug-in kits need no electrician":anyKFix()?null:"Lights the counters where you chop and cook. Plug-in kits need no electrician"}},
  {e:"🔆",n:"Ceiling light",p:[50,120,280],f:function(){return fx(/^Ceiling light|\|Ceiling light/)?WIRED:null}},
  {reno:1,e:"⚪",n:"Recessed lights",p:[0,500,1000],f:function(){return fx(/Recessed/)?"You picked it. An electrician installs them":null}},
+ {e:"🔆",n:"Chandelier over the table",p:[90,200,450],f:function(){return fx(/Chandelier/)?WIRED:null}},
+ {e:"🔦",n:"Track lighting",p:[80,180,350],f:function(){return fx(/Track/)?"You picked it. Aim light where you need it. Hardwired, so plan on an electrician":null}},
  {e:"🗄️",n:"Cabinet paint kit",p:[120,0,0],f:function(){return kw(/Cabinet look/)?"Paint makes old cabinets look new for little money":null}},
  {reno:1,e:"🗄️",n:"Cabinet refacing (new doors and drawer fronts)",p:[0,3000,0],f:function(){return kw(/Cabinet look/)?"New doors on your existing cabinets, for much less than new ones"+PRO:null}},
  {reno:1,e:"🗄️",n:"New cabinets",p:[0,0,9000],f:function(){return kw(/Cabinet look/)?"A full cabinet upgrade"+PRO:null}},
@@ -758,9 +768,9 @@ function keepUI(){if(API_URL&&pics.length){
   if(det.none)return '<div class="tip"><span>👀</span><div><b>We didn’t spot furniture to keep in your photo.</b> Tap Next to go on.</div></div>';
   return '<div class="tip"><span>🙏</span><div><b>We couldn’t look at your photo just now.</b> <button class="mini" data-redet="1">Try again</button> or tap Next to skip.</div></div>'}
  return opts(roomKeep(),"keep")}
-var FIXL=["Floor lamp","Table lamps","Plug-in wall sconces","Ceiling light or chandelier","Pendant lights","LED strip lights","Not sure, recommend what fits|x"];
-var FIXK=["Pendant lights","Under-cabinet lights","Ceiling light","Recessed lights","Not sure, recommend what fits|x"];
-var FIXB=["Vanity light bar","Wall sconces by the mirror","Ceiling light","Lighted mirror","Night light","Not sure, recommend what fits|x"];
+var FIXL=["Floor lamp","Table lamps","Plug-in wall sconces","Chandelier","Ceiling light","Ceiling fan with light","Pendant lights","Recessed lights","LED strip lights","String lights","Not sure, recommend what fits|x"];
+var FIXK=["Pendant lights","Under-cabinet lights","Recessed lights","Ceiling light","Chandelier over the table","Track lighting","Not sure, recommend what fits|x"];
+var FIXB=["Vanity light bar","Wall sconces by the mirror","Lighted mirror","Ceiling light","Recessed lights","Night light","Not sure, recommend what fits|x"];
 var KEEPMAP=[[/refacing|New cabinets/i,/cabinet/i],[/countertop/i,/counter/i],[/stools/i,/stool/i],[/Table and .* chairs|Dining table/i,/table/i],[/Dining chairs/i,/chair/i],[/island|kitchen cart/i,/island|cart/i],[/Bed frame|Bunk bed|twin bed|Toddler bed|^Crib/i,/bed|crib/i],[/headboard/i,/headboard/i],[/Dresser/i,/dresser/i],[/Nightstands/i,/nightstand/i],[/Sideboard/i,/sideboard|buffet/i],[/Sectional|Sleeper sofa/i,/sofa|couch|sectional/i],[/TV stand/i,/tv/i],[/New appliance/i,/fridge|refrigerator|stove|range|oven|dishwasher/i],[/Shower curtain/i,/shower curtain/i],[/shower head|shower door/i,/shower(?! curtain)/i],[/bathtub|tub refinish/i,/tub/i],[/New toilet|toilet seat/i,/toilet/i],[/vanity with|faucet/i,/vanity|sink|faucet/i],[/tile/i,/tile/i],[/^Mirror/i,/mirror/i],[/Towel bar/i,/towel bar|hardware/i],[/Bath mat/i,/bath mat/i],[/Vanity light|^Ceiling light|Lighted mirror/i,/light fixture|vanity light|ceiling light|lighted mirror/i],[/rug/i,/rug|carpet/i],[/^New sofa/i,/sofa|couch/i],[/curtain/i,/curtain|drape|blind/i],[/tables/i,/table/i],[/art/i,/art|picture|painting|frame/i],[/lamp|lighting|sconce/i,/lamp|light|chandelier/i],[/^Plants/i,/plant/i],[/Ergonomic desk chair|^Second chair|^Guest chair/i,/chair/i],[/^Second desk/i,/desk/i],[/storage|shelv/i,/shelf|shelves|bookcase|bookshelf|cabinet/i]];
 var tierTouched=false;
 function autoTier(){var b=bud(),best="low";["low","mid","high"].forEach(function(t){if(dsum(t)<=b)best=t});return best}
