@@ -207,7 +207,7 @@ var SW=["#9DB5A0","#E9D9B8","#B58B62","#6B7378","#C9D6E3","#D8B4A0"];
 var S=[
 {k:"intro",t:"intro",q:"",h:""},
 {k:"room",q:"Which room are we working on?",h:"Pick one.",one:1,o:["Living room","Bedroom","Kitchen","Dining room","Bathroom","Kids’ room","Basement","Office","Other"]},
-{k:"photo",t:"photo",q:"Add a photo of your room",h:"Stand in a corner so the whole room is in the shot. Add up to 6 photos from different angles."},
+{k:"photo",t:"photo",q:"Add a photo of your room",h:"Stand in a corner so the whole room is in the shot."},
 {k:"keep",t:"keep",q:"What do you want to keep?",h:"Tap anything you want to keep. If you added a photo, we look at it and list what we find."},
 {k:"goal",q:"What do you want to change?",h:"Pick as many as you like.",o:["Look nicer","Feel more spacious","More storage","Cozier and more comfortable","Work better for how we use it","Other"]},
 {k:"bwork",c:isBath,q:"What do you want to change in the bathroom?",h:"Pick as many as you like. Shower, tub, toilet, vanity and tile work usually needs a pro, so it costs more than other rooms.",o:["Just decor and accessories","Shower","Bathtub","Toilet","Sink and vanity","Tile and floors","Not sure, recommend what fits|x"]},
@@ -326,7 +326,7 @@ function render(){
  if(s.k=="style")setStylePhotos();
  var fromPhoto=(s.k=="klay"&&det.isl&&has("klay",/has an island/))?'<div class="tip" style="margin:0 0 12px"><span>📷</span><div><b>We spotted an island in your photo,</b> so we picked “Yes.” Change it if that’s wrong.</div></div>':"";h+=fromPhoto;
  if(s.t=="intro"){var sr=sd&&sd.a&&sd.a.room&&sd.a.room[0];h=(sr?'<div class="resume"><div><b>Welcome back</b><small>Your '+sr.toLowerCase()+' plan is saved.</small></div><button class="btn" data-res="1">Continue</button></div>':"")+HERO+'<p class="note" style="text-align:center;margin:18px 0 0;font-size:12px">© 2026 Nesanel &amp; Co. All rights reserved.</p>'}
- else if(s.t=="photo"){h+=(pics.length?"":'<div class="tip" style="margin:0 0 14px"><span>✨</span><div><b>This is the photo we redesign.</b> With it, you see your own room in the new look. Without it, you only see examples.</div></div>')+(pics.length>1?'<p class="hint" style="margin:0 0 8px"><b>⭐ Main photo</b> is the one we redesign. Tap another photo to make it the main one.</p>':"")+'<div class="thumbs">'+pics.map(function(p,n){return '<div class="th'+(n==0&&pics.length>1?' main':'')+'"><img src="'+p+'" alt="Room photo '+(n+1)+(n==0?', main photo':'')+'"'+(n>0?' data-main="'+n+'" role="button" aria-label="Make photo '+(n+1)+' the main photo"':'')+'>'+(n==0&&pics.length>1?'<span class="mb">⭐ Main</span>':'')+'<button class="x" data-rm="'+n+'" aria-label="Remove photo">×</button></div>'}).join("")+'</div><label class="drop" for="pf">'+(pics.length?"+ Add another angle":"Tap to add photos, or paste them")+'</label><input id="pf" type="file" accept="image/*" multiple hidden>'
+ else if(s.t=="photo"){h+=(pics.length?"":'<div class="tip" style="margin:0 0 14px"><span>✨</span><div><b>This is the photo we redesign.</b> With it, you see your own room in the new look. Without it, you only see examples.</div></div>')+(pics.length==1?'<p class="hint" style="margin:0 0 8px">We redesign this photo. <b>Got more angles?</b> Add them so we spot everything in the room. Optional.</p>':pics.length>1?'<p class="hint" style="margin:0 0 8px"><b>⭐ Main photo</b> is the one we redesign. The others help us spot everything in the room. Tap another photo to make it the main one.</p>':"")+'<div class="thumbs">'+pics.map(function(p,n){return '<div class="th'+(n==0&&pics.length>1?' main':'')+'"><img src="'+p+'" alt="Room photo '+(n+1)+(n==0?', main photo':'')+'"'+(n>0?' data-main="'+n+'" role="button" aria-label="Make photo '+(n+1)+' the main photo"':'')+'>'+(n==0&&pics.length>1?'<span class="mb">⭐ Main</span>':'')+'<button class="x" data-rm="'+n+'" aria-label="Remove photo">×</button></div>'}).join("")+'</div><label class="drop" for="pf">'+(pics.length?"+ Add another angle":"Tap to add photos, or paste them")+'</label><input id="pf" type="file" accept="image/*" multiple hidden>'
   +'<h1 style="font-size:20px;margin-top:26px">Room size (optional)</h1><div class="field"><label>Length (ft)<input type="number" id="dl" value="'+(dims.l||"")+'" inputmode="decimal" step="any" min="0"></label><label>Width (ft)<input type="number" id="dw" value="'+(dims.w||"")+'" inputmode="decimal" step="any" min="0"></label><label>Ceiling (ft)<input type="number" id="dc" value="'+(dims.c||"")+'" inputmode="decimal" step="any" min="0"></label></div><div class="tip"><span>📏</span><div><b>No tape measure?</b> About 4 steps per 10 feet. Or skip and we’ll estimate from your photo.</div></div>'}
  else if(s.t=="keep"){h+=keepUI();setTimeout(detect,0)}
  else if(s.t=="sum")h+=sumRows();
@@ -355,7 +355,7 @@ app.addEventListener("click",function(e){
  if(rt||lk||uu){var pp=scrollY;if(rt)fb.rating=+rt.dataset.rate;if(lk){var L=lk.dataset.liked,x=fb.liked.indexOf(L);if(x>=0)fb.liked.splice(x,1);else fb.liked.push(L)}if(uu)fb.use=fb.use==uu.dataset.use?"":uu.dataset.use;render();scrollTo(0,pp)}
  var xa=e.target.closest("[data-xa]"),xr=e.target.closest("[data-xr]"),xt=e.target.closest("[data-xt]");
  if(xa||xr||xt){var px=scrollY;if(xa){extras.push(catL()[+xa.dataset.xa].slice());showPick=false}if(xr)extras.splice(+xr.dataset.xr,1);if(xt)showPick=!showPick;render();scrollTo(0,px)}
- if(e.target.closest("[data-jm]")){jmOpen();return}var fsb=e.target.closest("[data-fs]");if(fsb){fsOpen(fsb.closest(".ba"));return}var rs=e.target.closest("[data-res]");if(rs)resume();if(e.target.closest("[data-so]")&&confirm("Start over? This clears your answers and photo.")){resetAll();render();return}if(e.target.closest("[data-redet]")){det={};render()}});
+ if(e.target.closest("[data-jm]")){jmOpen();return}var fsb=e.target.closest("[data-fs]");if(fsb){fsOpen(fsb.closest(".ba"));return}var rs=e.target.closest("[data-res]");if(rs)resume();if(e.target.closest("[data-so]")&&confirm("Start over? This clears your answers and photo.")){resetAll();render();return}if(e.target.closest("[data-redet]")){for(var dk in detCache)if(detCache[dk]==="err")delete detCache[dk];det={};render()}});
 function resume(){if(!sd)return;a=sd.a;dims=sd.dims||{};tier=sd.tier||"save";if(sd.c>=0)colorSel=sd.c;far=sd.far||sd.i||0;i=sd.i;try{var pp0=localStorage.getItem("rpp");if(pp0&&!pics.length)pics=[pp0];var lg=JSON.parse(localStorage.getItem("rpg")||"null");if(lg&&lg.src&&lg.pk==pkey()){lastGen=lg;gen[lg.gk]={src:lg.src}}}catch(x){}render()}
 app.addEventListener("change",function(e){
  if(e.target.id=="pf"||e.target.id=="pf2")addP(e.target.files)});
@@ -815,12 +815,26 @@ function planOf(t){var ti={low:0,mid:1,high:2}[t],R=ROOMS[rkey()],items=[],skipp
   items.push({e:r.e,n:nm,p:pr,why:why,reno:typeof r.reno=="function"?r.reno(ti):!!r.reno})});
  return {items:items,skipped:skipped}}
 var det={};
-function detect(){var src=pics[0];if(!API_URL||!src||(det.src==src&&(det.loading||det.items||det.none||det.err)))return;det={src:src,loading:1};render();
- shrink(src,function(blob){if(!blob){det={src:src,err:1};render();return}var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");
-  fetch(API_URL+"/identify",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.items){det=o.j.items.length?{src:src,items:o.j.items}:{src:src,none:1};a.keep=[];if(isKitchen()&&!(a.klay||[]).length&&o.j.items.some(function(x){return /island/i.test(x)})){a.klay=["Yes, it has an island"];det.isl=1}}else det={src:src,err:1};render()}).catch(function(){det={src:src,err:1};render()})})}
+var detCache={},detPend={};
+function pk1(p){return p.length+":"+p.slice(-16)}
+function detKey(){return pics.map(pk1).join("|")}
+function detMerge(){var k=detKey(),all=[],seen={},ok=0,bad=0,wait=0;
+ pics.forEach(function(p){var c=detCache[pk1(p)];if(c===undefined){wait++;return}if(c==="err"){bad++;return}ok++;c.forEach(function(x){var lk=x.toLowerCase();if(!seen[lk]){seen[lk]=1;all.push(x)}})});
+ if(wait)return;var prev=det.src;
+ det=ok?(all.length?{src:k,items:all.slice(0,16)}:{src:k,none:1}):{src:k,err:1};
+ if(prev!==k)a.keep=(a.keep||[]).filter(function(x){return seen[x.toLowerCase()]});
+ if(det.items&&isKitchen()&&!(a.klay||[]).length&&det.items.some(function(x){return /island/i.test(x)})){a.klay=["Yes, it has an island"];det.isl=1}
+ render()}
+function detect(){if(!API_URL||!pics.length)return;var k=detKey();if(det.src==k&&(det.items||det.none||det.err))return;
+ var todo=pics.filter(function(p){var q=pk1(p);return detCache[q]===undefined&&!detPend[q]});
+ if(!todo.length){detMerge();return}
+ det={src:k,loading:1};render();
+ todo.forEach(function(p){var q=pk1(p);detPend[q]=1;
+  shrink(p,function(blob){if(!blob){detCache[q]="err";delete detPend[q];detMerge();return}var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");
+   fetch(API_URL+"/identify",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){detCache[q]=o.ok&&o.j.items?o.j.items:"err";delete detPend[q];detMerge()}).catch(function(){detCache[q]="err";delete detPend[q];detMerge()})})})}
 function keepUI(){if(API_URL&&pics.length){
-  if(det.src!=pics[0]||det.loading)return '<div class="tip"><span>🔍</span><div><b>Looking at your photo…</b> This takes a few seconds.</div></div>';
-  if(det.items)return '<p class="note" style="margin:0 0 10px"><b>We spotted these in your photo.</b> Tap what you want to keep. We will leave those out of your shopping list.</p>'+opts(det.items,"keep");
+  if(det.src!=detKey()||det.loading)return '<div class="tip"><span>🔍</span><div><b>Looking at your photo'+(pics.length>1?'s':'')+'…</b> This takes a few seconds.</div></div>';
+  if(det.items)return '<p class="note" style="margin:0 0 10px"><b>We spotted these in your photo'+(pics.length>1?'s':'')+'.</b> Tap what you want to keep. We will leave those out of your shopping list.</p>'+opts(det.items,"keep");
   if(det.none)return '<div class="tip"><span>👀</span><div><b>We didn’t spot furniture to keep in your photo.</b> Tap Next to go on.</div></div>';
   return '<div class="tip"><span>🙏</span><div><b>We couldn’t look at your photo just now.</b> <button class="mini" data-redet="1">Try again</button> or tap Next to skip.</div></div>'}
  return opts(roomKeep(),"keep")}
