@@ -236,7 +236,7 @@ function opts(list,key,one,sw){
  var h='<div class="opts">';
  list.forEach(function(o,n){var l=lab(o),on=(a[key]||[]).indexOf(l)>=0;
   var wide=(n==list.length-1&&list.length%2)?" wide":"";
-  h+='<button class="opt'+wide+'" aria-pressed="'+on+'" data-l="'+l.replace(/"/g,"&quot;")+'" data-x="'+(ex(o)?1:0)+'">'+(ICO[l]?'<span class="ic">'+ICO[l]+'</span>':'<span class="sw"'+(sw?' style="--c:'+SW[n%6]+'"':"")+'></span>')+'<span class="t">'+l+'</span></button>'});
+  h+='<button class="opt'+wide+'" aria-pressed="'+on+'" data-l="'+l.replace(/"/g,"&quot;")+'" data-x="'+(ex(o)?1:0)+'">'+(optIco(key,l)?'<span class="ic">'+optIco(key,l)+'</span>':'<span class="sw"'+(sw?' style="--c:'+SW[n%6]+'"':"")+'></span>')+'<span class="t">'+l+'</span></button>'});
  return h+"</div>"}
 function sumRows(){var rows=[["Room","room"],["Goal","goal"],["Bathroom work","bwork"],["Kitchen island","klay"],["Kitchen work","kwork"],["Basement use","buse"],["Style","style"],["Light","light"],["Lights","fix"],["Budget","budget"],["Furniture","stay"],["Work","diy"],["Used by","who"],["People","num"],["Beds","bed"],["Age","age"],["For","gen"],["Keep","keep"],["Avoid","avoid"]],h="";
  rows.filter(function(r){return !sk(ix(r[1]))}).forEach(function(r){var v=a[r[1]]||[];h+='<div class="sr"><div class="sh"><b>'+r[0]+'</b><button class="mini" data-ed="'+r[1]+'">Edit</button></div><div class="chips">'+(v.length?v.map(function(l){return '<span class="chip">'+(ICO[l]||"")+" "+l+"</span>"}).join(""):'<span class="chip n">Skipped</span>')+"</div></div>"});
@@ -382,6 +382,15 @@ var STYLEPHOTOS=["Modern","Cozy and warm","Minimal","Farmhouse","Bright and airy
 /* Light photos: img/lights/ (sources in img/lights/SOURCES.md). */
 var LIGHTPHOTOS={"Floor lamp":"floor-lamp","Table lamps":"table-lamps","Plug-in wall sconces":"wall-sconces","Chandelier":"chandelier","Chandelier over the table":"chandelier","Ceiling light":"ceiling-light","Ceiling fan with light":"ceiling-fan","Pendant lights":"pendants","Recessed lights":"recessed","LED strip lights":"led-strip","String lights":"string-lights","Under-cabinet lights":"under-cabinet","Track lighting":"track","Vanity light bar":"vanity-bar","Lighted mirror":"lighted-mirror","Wall sconces by the mirror":"bath-sconces","Night light":"night-light"};
 Object.keys(LIGHTPHOTOS).forEach(function(n){ICO[n]='<img src="img/lights/'+LIGHTPHOTOS[n]+'.jpg" alt="'+n+'" loading="lazy">'});
+/* Real photos for choices you can picture, per question (so "Other" on the room question doesn't change "Other" elsewhere). Paths under img/. */
+var OPTPHOTOS={
+ room:{"Living room":"styles/farmhouse","Bedroom":"styles/bedroom/bright-and-airy","Kitchen":"styles/kitchen/modern","Dining room":"lights/chandelier","Bathroom":"styles/bathroom/bright-and-airy","Kids’ room":"options/kids-room","Basement":"options/basement","Office":"options/office","Other":"options/other-room"},
+ kwork:{"Just decor and lighting":"styles/kitchen/cozy-and-warm","Cabinet look (paint or new doors)":"styles/kitchen/eclectic","Countertops":"options/countertops","Backsplash":"styles/kitchen/bright-and-airy","Island":"styles/kitchen/farmhouse","Stools, table and chairs":"options/stools","Sink and faucet":"options/sink-faucet","Appliances":"options/appliances","Floors":"options/floors"},
+ klay:{"Yes, it has an island":"styles/kitchen/bright-and-airy","No, but there’s room for one":"options/island-room-for-one","No, it’s too narrow for one":"options/island-too-narrow"},
+ bwork:{"Just decor and accessories":"options/bath-decor","Shower":"styles/bathroom/modern","Bathtub":"styles/bathroom/minimal","Toilet":"options/toilet","Sink and vanity":"styles/bathroom/farmhouse","Tile and floors":"styles/bathroom/coastal"},
+ buse:{"TV and hanging out":"options/tv-hangout","Kids’ play space":"options/play-space","Guest room":"options/guest-room","Home gym":"options/home-gym","Storage and laundry":"options/storage-laundry"},
+ bed:{"One bed":"styles/bedroom/minimal","Two beds":"options/two-beds","Bunk bed":"options/bunk-bed"}};
+function optIco(key,l){var m=OPTPHOTOS[key],f=m&&m[l];return f?'<img src="img/'+f+'.jpg" alt="'+l+'" loading="lazy">':ICO[l]}
 var STYLEDIRS={kitchen:"kitchen/",bath:"bathroom/",bedroom:"bedroom/",kids:"bedroom/"};
 function setStylePhotos(){var dir=STYLEDIRS[rkey()]||"",rn=((a.room||[])[0]||"room").toLowerCase();STYLEPHOTOS.forEach(function(n){ICO[n]='<img src="img/styles/'+dir+n.toLowerCase().replace(/ /g,"-")+'.jpg" alt="'+n+' '+rn+' example" loading="lazy">'})}
 setStylePhotos();
