@@ -195,3 +195,92 @@ async def locate(request: Request, image: UploadFile = File(...), items: str = F
             print(f"locate failed (model={model}): {type(e).__name__}: {e}", flush=True)
     state["id_total"] -= 1; state["id_ip"][ip] -= 1
     raise HTTPException(502, "Could not look at the picture. Please try again.")
+
+
+def grid_photo(im):
+    """Draws a labeled yellow grid (rows A, B, C... columns 1, 2, 3...) so the model can name where things are."""
+    from PIL import ImageDraw, ImageFont
+    W, H = im.size
+    COLS, ROWS = (8, 6) if W > H * 1.15 else (6, 8) if H > W * 1.15 else (7, 7)
+    g = im.copy(); d = ImageDraw.Draw(g)
+    try: font = ImageFont.truetype("DejaVuSans-Bold.ttf", max(14, W // 40))
+    except Exception:
+        try: font = ImageFont.load_default(size=max(14, W // 40))
+        except Exception: font = ImageFont.load_default()
+    for c in range(1, COLS): d.line([(c * W / COLS, 0), (c * W / COLS, H)], fill=(255, 255, 0), width=2)
+    for r in range(1, ROWS): d.line([(0, r * H / ROWS), (W, r * H / ROWS)], fill=(255, 255, 0), width=2)
+    for r in range(ROWS):
+        for c in range(COLS):
+            d.text((c * W / COLS + 4, r * H / ROWS + 3), f"{chr(65 + r)}{c + 1}", fill=(255, 255, 0), font=font, stroke_width=2, stroke_fill=(0, 0, 0))
+    gb = io.BytesIO(); g.save(gb, "JPEG", quality=85)
+    def box(a, b):
+        def cell(s):
+            m = re.match(r"\s*([A-Za-z])\s*(\d+)", str(s or ""))
+            if not m: return None
+            r, c = ord(m.group(1).upper()) - 65, int(m.group(2)) - 1
+            return (r, c) if 0 <= r < ROWS and 0 <= c < COLS else None
+        a, b = cell(a), cell(b)
+        if not (a and b): return None
+        r0, r1 = sorted((a[0], b[0])); c0, c1 = sorted((a[1], b[1]))
+        return [r0 * 1000 / ROWS, c0 * 1000 / COLS, (r1 + 1) * 1000 / ROWS, (c1 + 1) * 1000 / COLS]
+    return "data:image/jpeg;base64," + base64.b64encode(gb.getvalue()).decode(), box
+
+
+@app.post("/advise")
+async def advise(request: Request, image: UploadFile = File(...), room: str = Form("room"), style: str = Form(""),
+                 color: str = Form(""), keep: str = Form("")):
+    """Looks at the person's real room photo and suggests what to replace, remove or add, each with a short reason."""
+    if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
+        raise HTTPException(403, "Access code needed.")
+    ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host)
+    new_day()
+    if state["id_total"] >= MAX_ID_PER_DAY or state["id_ip"][ip] >= MAX_ID_PER_IP:
+        raise HTTPException(429, "That’s all the room advice we can give today. Your plan and shopping list still work. Please try again tomorrow.")
+    raw = await image.read()
+    if len(raw) > 8_000_000:
+        raise HTTPException(413, "Photo is too large.")
+    try:
+        im = Image.open(io.BytesIO(raw)).convert("RGB")
+        im.thumbnail((1024, 1024))
+    except Exception:
+        raise HTTPException(400, "That file is not a usable photo.")
+    gurl, box = grid_photo(im)
+    prompt = (f"You are a kind, practical interior designer. This is a real phone photo of someone's {clean(room, 40) or 'room'}, with a yellow grid drawn on it "
+              "(rows A, B, C... from the top; columns 1, 2, 3... from the left). "
+              + (f"They want this style: {clean(style, 80)}. " if style else "")
+              + (f"Their color scheme: {clean(color, 60)}. " if color else "")
+              + (f"They plan to keep: {clean(keep, 300)}. Do not suggest replacing or removing those. " if keep else "")
+              + "Give at most 6 suggestions, most helpful first. Each is one of: "
+              "\"replace\" (a visible item that doesn't fit, with what to get instead), \"remove\" (a visible item that crowds, clutters or clashes), "
+              "or \"add\" (something missing that would help). Base every replace and remove ONLY on what you can clearly see; never guess. "
+              "Give a concrete design reason: size or scale, fit with the style or colors, crowding, walkways, balance, light. "
+              "Be kind and plain: no jargon, no insults about the person's taste. Never comment on people, pets, photos of people, or religious or personal items. "
+              "Fields: kind; thing (what you see, 1 to 3 words); why (one short sentence, at most 14 words); "
+              "instead (for replace and add: what to buy, 2 to 5 plain words; else empty); price (rough US dollars for instead, a whole number; else 0); "
+              "from and to (for replace and remove: top-left and bottom-right grid cells of the item; else empty). "
+              'Reply ONLY with a JSON array like [{"kind":"replace","thing":"Small framed art","why":"Too small for this wall; one big piece fills it better.","instead":"Large framed print","price":120,"from":"B3","to":"C4"}]. '
+              "If the room already looks good, reply with fewer suggestions or [].")
+    state["id_total"] += 1; state["id_ip"][ip] += 1
+    for model in dict.fromkeys([LOCATE_MODEL, VISION_MODEL]):
+        try:
+            r = client.chat.completions.create(model=model, messages=[{"role": "user", "content": [
+                {"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": gurl, "detail": "high"}}]}])
+            txt = r.choices[0].message.content or ""
+            m = re.search(r"\[.*\]", txt, re.S)
+            out = []
+            for o in (json.loads(m.group(0)) if m else []):
+                if not isinstance(o, dict): continue
+                kind = str(o.get("kind", "")).lower().strip()
+                thing, why, inst = clean(str(o.get("thing", "")), 40).strip(), clean(str(o.get("why", "")), 140).strip(), clean(str(o.get("instead", "")), 50).strip()
+                if kind not in ("replace", "remove", "add") or not thing or not why: continue
+                if kind in ("replace", "add") and not inst: continue
+                try: price = max(0, min(5000, int(float(o.get("price") or 0))))
+                except Exception: price = 0
+                b = box(o.get("from"), o.get("to")) if kind != "add" else None
+                out.append({"kind": kind, "thing": thing[:1].upper() + thing[1:], "why": why, "instead": inst[:1].upper() + inst[1:] if inst else "",
+                            "price": price if kind != "remove" else 0, "box": b})
+            return {"tips": out[:6], "model": model}
+        except Exception as e:
+            print(f"advise failed (model={model}): {type(e).__name__}: {e}", flush=True)
+    state["id_total"] -= 1; state["id_ip"][ip] -= 1
+    raise HTTPException(502, "Could not look at your room. Please try again.")

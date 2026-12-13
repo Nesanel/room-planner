@@ -27,7 +27,7 @@ p.hint{color:var(--mute);margin:0 0 20px}
 .opt span.t{padding:10px 12px 12px;font-weight:500}
 .opt[aria-pressed=true]{border-color:var(--deep);background:var(--sel)}
 .opt[aria-pressed=true] span.t::after{content:" ✓";color:var(--deep)}
-.opt.wide{grid-column:1/-1}
+.opt.wide{grid-column:1/-1} .adv{margin:0 0 16px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}
 .bar div{max-width:640px;margin:0 auto;display:flex;gap:10px}
@@ -353,6 +353,8 @@ app.addEventListener("click",function(e){
   var mn=e.target.closest("[data-main]");if(mn){var mp=pics.splice(+mn.dataset.main,1)[0];pics.unshift(mp);mainChanged();keepPic();render();setTimeout(detect,0);return}
  var rt=e.target.closest("[data-rate]"),lk=e.target.closest("[data-liked]"),uu=e.target.closest("[data-use]");
  if(rt||lk||uu){var pp=scrollY;if(rt)fb.rating=+rt.dataset.rate;if(lk){var L=lk.dataset.liked,x=fb.liked.indexOf(L);if(x>=0)fb.liked.splice(x,1);else fb.liked.push(L)}if(uu)fb.use=fb.use==uu.dataset.use?"":uu.dataset.use;render();scrollTo(0,pp)}
+ if(e.target.closest("[data-adv]")){getAdvice();return}var aa=e.target.closest("[data-advadd]"),ao=e.target.closest("[data-advok]");
+ if(aa||ao){var A0=adv[advKey()],py=scrollY;if(A0&&A0.tips){if(aa){var t0=A0.tips[+aa.dataset.advadd];if(t0&&xnames().indexOf(t0.instead)<0)extras.push([t0.kind=="replace"?"🔄":"➕",t0.instead,t0.price])}if(ao)A0.ok[+ao.dataset.advok]=1}render();scrollTo(0,py);return}
  var xa=e.target.closest("[data-xa]"),xr=e.target.closest("[data-xr]"),xt=e.target.closest("[data-xt]");
  if(xa||xr||xt){var px=scrollY;if(xa){extras.push(catL()[+xa.dataset.xa].slice());showPick=false}if(xr)extras.splice(+xr.dataset.xr,1);if(xt)showPick=!showPick;render();scrollTo(0,px)}
  if(e.target.closest("[data-jm]")){jmOpen();return}var fsb=e.target.closest("[data-fs]");if(fsb){fsOpen(fsb.closest(".ba"));return}var rs=e.target.closest("[data-res]");if(rs)resume();if(e.target.closest("[data-so]")&&confirm("Start over? This clears your answers and photo.")){resetAll();render();return}if(e.target.closest("[data-redet]")){for(var dk in detCache)if(detCache[dk]==="err")delete detCache[dk];det={};render()}});
@@ -361,7 +363,7 @@ app.addEventListener("change",function(e){
  if(e.target.id=="pf"||e.target.id=="pf2")addP(e.target.files)});
 app.addEventListener("input",function(e){if(e.target.id=="ft")fb.text=e.target.value;if(e.target.id=="fn")fb.name=e.target.value;var m={dl:"l",dw:"w",dc:"c"}[e.target.id];if(m)dims[m]=e.target.value});
 /* Start over: forget every answer, the photo and the saved plan */
-function resetAll(){fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};det={};showSample=false;helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;far=0;sd=null;ret=null;lastGen=null;autoDone={};try{localStorage.removeItem("rp");localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
+function resetAll(){adv={};fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};det={};showSample=false;helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;far=0;sd=null;ret=null;lastGen=null;autoDone={};try{localStorage.removeItem("rp");localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
 /* Switching rooms: drop what belonged to the old room, keep general answers (style, colors, light, budget, who) */
 function roomChanged(){delete a.bwork;delete a.klay;delete a.kwork;delete a.buse;delete a.fix;delete a.keep;delete a.bed;extras=[];styleSel={};helpOpen="";pics=[];pic="";det={};gen={};lastGen=null;autoDone={};showSample=false;dims={};swap={};try{localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
 /* Full-screen picture: Before / After, tap to zoom, close */
@@ -881,6 +883,31 @@ function helpUI(nm){var base=nm.replace(/,.*$/,""),sf=styleFor(nm),st=styleSel[n
  var sty=sf?'<div class="hr"><b>✨ Pick a style</b><div class="stl">'+sf.opts.map(function(o){return '<button data-st="'+nm+'|'+o+'" aria-pressed="'+(st==o)+'">'+o+'</button>'}).join("")+'</div></div>':"";
  var hire=HIRE.test(nm);
  return '<div class="help">'+(hire?"":sty+'<div class="hr"><b>🛒 Buy it'+((st||ck||sk)?' <small style="display:inline;font-weight:400">(searching: '+sq+')</small>':"")+'</b>'+storesFor(nm).map(function(k){return L(STORES[k][0],STORES[k][1]+q)}).join("")+'</div><div class="hr"><b>🔧 Do it yourself</b>'+L("Watch how-to videos","https://www.youtube.com/results?search_query="+yq)+'</div>')+'<div class="hr"><b>🙋 Have someone do it</b>'+(hire||HOMEIMP.test(nm)?L("Home Depot (installation)","https://www.homedepot.com/services/"):"")+L("TaskRabbit (assembly and setup)","https://www.taskrabbit.com/")+L("Thumbtack (local pros)","https://www.thumbtack.com/")+'<small>Store links search for this item in your style and colors, so store prices will differ from ours. For pros, enter your area on their site.</small></div></div>'}
+/* ===== ADVICE: what to replace, remove or add in the person's real room, with reasons (server /advise) ===== */
+var adv={};
+function advKey(){return pkey()+"|"+(a.style||[]).join(",")+"|"+colorSel}
+function cropSq(im,b){var W=im.naturalWidth,H=im.naturalHeight,y0=b[0]*H/1000,x0=b[1]*W/1000,y1=b[2]*H/1000,x1=b[3]*W/1000,side=Math.min(Math.max(x1-x0,y1-y0)*1.12,W,H),sx=Math.max(0,Math.min(W-side,(x0+x1)/2-side/2)),sy=Math.max(0,Math.min(H-side,(y0+y1)/2-side/2)),c=document.createElement("canvas");c.width=c.height=128;c.getContext("2d").drawImage(im,sx,sy,side,side,0,0,128,128);try{return c.toDataURL("image/jpeg",0.82)}catch(x){return ""}}
+function getAdvice(){var k=advKey();if(!API_URL||!pics.length||(adv[k]&&adv[k].loading))return;adv[k]={loading:1};var y=scrollY;render();scrollTo(0,y);
+ var done=function(v){adv[k]=v;if(S[i]&&S[i].t=="res"){var y2=scrollY;render();scrollTo(0,y2)}};
+ shrink(pics[0],function(blob){if(!blob){done({err:"That photo could not be read."});return}
+  var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");f.append("style",stys().join(" mixed with ")||sty1());f.append("color",colorSel>=0?CATALOG.colors[colorSel].n:"");f.append("keep",(a.keep||[]).map(lab).join(", "));
+  fetch(API_URL+"/advise",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){
+   if(!o.ok||!o.j||!o.j.tips){done({err:(o.j&&o.j.detail)||"Something went wrong. Please try again."});return}
+   var tips=o.j.tips,im=new Image();im.onload=function(){tips.forEach(function(t){if(t.box)t.crop=cropSq(im,t.box)});done({tips:tips,ok:{}})};im.onerror=function(){done({tips:tips,ok:{}})};im.src=pics[0]
+  }).catch(function(){done({err:"Could not reach the server. Please try again."})})})}
+function advUI(){var A=adv[advKey()],h='<div class="adv">';
+ if(!A)return h+'<div class="tip" style="margin:0"><span>💡</span><div><b>Want advice on your room?</b> We look at your photo and suggest what to replace, remove or add, and why.<div style="margin-top:8px"><button class="btn" data-adv="1" style="padding:10px 16px;font-size:15px">💡 Get advice</button></div></div></div></div>';
+ if(A.loading)return h+'<div class="tip" style="margin:0"><span>⏳</span><div><b>Looking at your room…</b> About 10 to 20 seconds.</div></div></div>';
+ if(A.err)return h+'<div class="tip" style="margin:0"><span>💡</span><div><b>'+esc(A.err)+'</b><div style="margin-top:8px"><button class="btn ghost" data-adv="1" style="padding:8px 14px;font-size:15px">Try again</button></div></div></div></div>';
+ h+='<h2 class="sh2">💡 Advice on your room</h2><p class="note" style="margin:0 0 10px">Suggestions from a quick look at your photo, not rules. Skip any you disagree with.</p>';
+ var shown=A.tips.filter(function(t,n){return !A.ok[n]});
+ if(!A.tips.length)h+='<p class="note">Your room already suits this style. Nothing big to change.</p>';
+ A.tips.forEach(function(t,n){if(A.ok[n])return;var L={replace:["🔄","Replace"],remove:["🗑️","Maybe remove"],add:["➕","Add"]}[t.kind],inP=t.instead&&xnames().indexOf(t.instead)>=0,
+   ttl=t.kind=="replace"?esc(t.thing)+' → '+esc(t.instead):t.kind=="add"?esc(t.instead):esc(t.thing),
+   btn=(t.kind!="remove"&&t.price>0)?(inP?'<small style="color:var(--deep)"><b>✓ In your plan</b></small>':'<button class="buyb" data-advadd="'+n+'">+ Add · '+$f(t.price)+'</button>'):'<button class="mini" data-advok="'+n+'">Got it</button>';
+   h+='<div class="item">'+(t.crop?'<img class="sq crop" src="'+t.crop+'" alt="'+esc(t.thing)+', from your photo">':'<div class="sq emo">'+L[0]+'</div>')+'<div class="m"><small style="display:block;color:var(--mute)">'+L[0]+' '+L[1]+'</small><b>'+ttl+'</b><small style="display:block;color:var(--mute)">Why: '+esc(t.why)+'</small></div><div class="r">'+btn+'</div></div>'});
+ if(A.tips.length&&!shown.length)h+='<p class="note">That’s all our advice for now.</p>';
+ return h+'</div>'}
 function resDemo(){col();var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living/.test(rm0)?"living":/Office/.test(rm0)?"office":demo;var D=DMS[demo],M=D.set;if(!tierTouched)tier=autoTier();if(!M[tier])tier="mid";var PL_=planOf(tier),G=gen[gkey(tier)];var d=M[tier],nm=D.name.toLowerCase(),h="",mode=(showSample||!API_URL)?"sample":pics.length?"own":"empty",cn=colorSel>=0?CATALOG.colors[colorSel].n:"";
  function SL(af,bf,aa,ba,tag){return '<div class="ba"><img class="sz" src="'+bf+'" alt=""><img class="af" src="'+af+'" alt="'+aa+'"><div class="bf"><img src="'+bf+'" alt="'+ba+'"></div><span class="ln"></span><span class="kn">&#8596;</span><span class="tg" style="right:12px">'+tag+'</span><input type="range" min="0" max="100" value="12" aria-label="Drag to compare before and after" oninput="baSlide(this)"><button class="fsb" data-fs="1" aria-label="See the picture full screen">⤢</button></div>'}
   col();var C='<p class="lbl">Colors</p><div class="crow" role="group" aria-label="Colors">'+CATALOG.colors.map(function(c,n){return '<button class="cs" data-cs="'+n+'" aria-pressed="'+(colorSel==n)+'"><i style="background:'+c.sw[0]+'"></i><i style="background:'+c.sw[1]+'"></i><span>'+c.n+'</span></button>'}).join("")+'</div>';
@@ -900,6 +927,7 @@ function resDemo(){col();var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living
    if(!/Living|Office/.test(rm0)&&rm0)h+='<p class="note" style="text-align:center;margin:0 0 12px">You chose <b>'+rm0+'</b>. Here are examples of the kind of result you will get. Yours will be made for your own room.</p>';
    h+=P+C+SL(d.img,D.before,"Example "+nm+" in the "+d.n+" look","Example "+nm+" before","Example: "+d.n)+'<p class="note" style="text-align:center;margin:-4px 0 14px">Drag the arrow to see the room before.'+(!noCap()&&dsum(tier)<=bud()?" This look fits your budget.":"")+'</p>';
    if(API_URL&&!pics.length)h+='<div style="text-align:center;margin:0 0 12px"><button class="lk" data-sample="0">Use my own photo instead</button></div>'}
+  if(mode=="own"&&API_URL&&((G&&G.src)||(lastGen&&lastGen.pk==pkey())))h+=advUI();
   if(extras.length&&!(mode=="own"&&G&&G.src))h+='<div class="tip" style="max-width:440px;margin:0 auto 14px"><span>🖼️</span><div><b>Added: '+xnames().join(", ")+'.</b> '+(mode=="own"?'Tap the ✨ button at the top to put them in your picture.':'Samples can’t show your additions. Your own photo can.')+'</div></div>';
  h+='<h2 class="sh2">What’s in the '+d.n+' look</h2>';var TIP={bath:['🛁','Bathrooms cost more than other rooms.','Shower, tub, toilet, vanity and tile work usually needs a plumber, tiler or handyman. Prices vary a lot by area, so get 2 or 3 quotes before you start.'],kitchen:['🍳','Kitchens cost more than other rooms.','Cabinets, counters, floors and appliances usually need a pro. Prices vary a lot by area, so get 2 or 3 quotes before you start.'],basement:['💧','Check for damp first.','Fix any leaks or musty smells before new floors or furniture go in.']}[rkey()];if(TIP)h+='<div class="tip" style="margin:0 0 12px"><span>'+TIP[0]+'</span><div><b>'+TIP[1]+'</b> '+TIP[2]+'</div></div>';
 
