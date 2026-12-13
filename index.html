@@ -208,6 +208,7 @@ input[type=text]{width:100%;font:inherit;padding:11px;border:2px solid var(--lin
 .gen{text-align:center;margin:0 0 12px}
 .lbl{font:600 14px Figtree,system-ui,sans-serif;color:var(--mute);margin:0 0 6px}
 .incor{margin:-6px 0 18px;line-height:2.1}.incor .chip{margin:0 4px 0 0;font-size:14px}.item.corner .sq{object-fit:cover}
+.reveal{font:700 22px Figtree,sans-serif;text-align:center;margin:0 0 10px}.sharerow{display:flex;gap:10px;margin:0 0 20px}.sharerow .btn{flex:1;margin:0;padding:13px 8px;font-size:16px}.steps{margin:0 0 18px;padding-left:22px}.steps li{margin:0 0 12px;line-height:1.45}
 .picked{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:4px 14px;margin:0 0 10px}.picked .pr{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.picked .pr:last-child{border-bottom:0}.picked .pr span{color:var(--mute);white-space:nowrap}.picked .pr b{text-align:right}.picked .pr small{display:block;font-weight:400;color:var(--mute)}.pw{display:inline-block;width:26px;height:16px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.2)}.pchips{margin:0 0 14px}.pchips .chip{display:inline-block;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;margin:0 4px 6px 0;font-size:14px}
 .shopall{display:block;width:100%;margin:4px 0 18px;font-size:17px}.shopi .shopb{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:112px}.shopi .shopb .buyb{text-align:center;text-decoration:none}.shopi .shopb .pillb{margin:0;text-align:center;font-size:14px;padding:6px 8px}.shopi.got{opacity:.6}.shopi.got .m b{text-decoration:line-through}
 .advi{flex-direction:column;align-items:stretch;gap:10px}.yn{display:flex;gap:8px}.yn .pillb{flex:1;margin:0;text-align:center}
@@ -251,7 +252,7 @@ var S=[
 {k:"sum",t:"sum",q:"Here’s what we heard",h:"Tap Edit on anything to change it."},
 {k:"advice",t:"advice",c:function(){return !!(pics.length&&API_URL)},q:"Our advice for your room",h:"From a quick look at your photo. Tap Yes on what you want, and we’ll put it in your new picture."},
 {k:"res",t:"res",q:"Here’s what your room could look like",h:"Pick a look and colors below."},
-{k:"final",t:"final",q:"Your finished room",h:"Here’s what you picked, all in one place."},
+{k:"final",t:"final",q:"Your finished room",h:"Ready to share and shop."},
 {k:"fb",t:"fb",q:"Thanks for planning your room with us!",h:"This is an early version of the app. Your honest feedback helps us make it better. It takes 30 seconds."}
 ];
 var far=0,a={},i=0,tier="save",pic="",pics=[],ret=null,dims={},swap={};
@@ -365,7 +366,7 @@ function render(){if(S[i]&&S[i].t!="res"&&S[i].t!="final")shopOpen=false;
  else if(s.t=="final")h+=finalUI();
  else{h+=opts(s.o,s.k,s.one,s.sw);if(s.k=="issues")h+=issueUI()}
  app.innerHTML=h;document.body.classList.toggle("flowbar",s.t=="res"||s.t=="final");scrollTo(0,0);var pc=app.querySelector(".crow [aria-pressed=true]");if(pc)pc.parentNode.scrollLeft=Math.max(0,pc.offsetLeft-pc.parentNode.offsetLeft-40);
- bk.style.visibility=i?"visible":"hidden";bk.textContent="Back";
+ bk.style.visibility=i?"visible":"hidden";bk.textContent=s.t=="final"?"✏️ Change something":"Back";
  nx.textContent=s.t=="intro"?(sd&&sd.a&&sd.a.room?"Start a new room":"Let’s start"):s.t=="sum"?"Make my plan":s.t=="advice"?"Show my room ✨":s.t=="res"?"See my finished room →":s.t=="final"?"Finish 🎉":s.t=="fb"?(fbDone?"Start over":"Send feedback"):(s.k=="avoid"||s.t=="photo"||s.t=="keep")?"Next":"Next";
  if(ret!=null)nx.textContent=S[ret].t=="sum"?"Done, back to summary":S[ret].t=="res"?"Done, back to my plan":"Done, go back";upd()}
 function upd(){var s=S[i];nx.disabled=!!((s.o&&!s.t&&s.k!="avoid"&&s.k!="issues"&&!(a[s.k]||[]).length)||(s.t=="fb"&&!fbDone&&!fb.rating))}
@@ -387,7 +388,7 @@ app.addEventListener("click",function(e){
  var rt=e.target.closest("[data-rate]"),lk=e.target.closest("[data-liked]"),uu=e.target.closest("[data-use]");
  if(rt||lk||uu){var pp=scrollY;if(rt)fb.rating=+rt.dataset.rate;if(lk){var L=lk.dataset.liked,x=fb.liked.indexOf(L);if(x>=0)fb.liked.splice(x,1);else fb.liked.push(L)}if(uu)fb.use=fb.use==uu.dataset.use?"":uu.dataset.use;render();scrollTo(0,pp)}
  var cb2=e.target.closest("[data-corner]");if(cb2){makeCorner(+cb2.dataset.corner);return}
- if(e.target.closest("[data-back1]")){bk.click();return}
+ if(e.target.closest("[data-back1]")){bk.click();return}if(e.target.closest("[data-share]")){sharePic(false);return}if(e.target.closest("[data-save]")){sharePic(true);return}
  if(e.target.closest("[data-shop]")){shopOpen=true;render();scrollTo(0,0);return}if(e.target.closest("[data-shopx]")){shopOpen=false;render();scrollTo(0,0);return}
  var gb=e.target.closest("[data-got]");if(gb){var gn=gb.dataset.got,gy=scrollY;if(got[gn])delete got[gn];else got[gn]=1;try{localStorage.setItem("rpgot",JSON.stringify(got))}catch(x){}render();scrollTo(0,gy);return}
  var ipr=e.target.closest("[data-ipr]");if(ipr){delete ipics[ipr.dataset.ipr];try{localStorage.setItem("rpi",JSON.stringify(ipics))}catch(x){}var yy=scrollY;render();scrollTo(0,yy);return}
@@ -978,10 +979,17 @@ function helpUI(nm){var base=nm.replace(/,.*$/,""),sf=styleFor(nm),st=styleSel[n
  var hire=HIRE.test(nm);
  return '<div class="help">'+(hire?"":sty+'<div class="hr"><b>🛒 Buy it'+((st||ck||sk)?' <small style="display:inline;font-weight:400">(searching: '+sq+')</small>':"")+'</b>'+storesFor(nm).map(function(k){return L(STORES[k][0],STORES[k][1]+q)}).join("")+'</div><div class="hr"><b>🔧 Do it yourself</b>'+L("Watch how-to videos","https://www.youtube.com/results?search_query="+yq)+'</div>')+'<div class="hr"><b>🙋 Have someone do it</b>'+(hire||HOMEIMP.test(nm)?L("Home Depot (installation)","https://www.homedepot.com/services/"):"")+L("TaskRabbit (assembly and setup)","https://www.taskrabbit.com/")+L("Thumbtack (local pros)","https://www.thumbtack.com/")+'<small>Store links search for this item in your style and colors, so store prices will differ from ours. For pros, enter your area on their site.</small></div></div>'}
 /* ===== YOUR FINISHED ROOM: final picture(s) and a short summary of what they picked ===== */
-function SL0(af,bf,aa,ba,tag){return '<div class="ba"><img class="sz" src="'+bf+'" alt=""><img class="af" src="'+af+'" alt="'+aa+'"><div class="bf"><img src="'+bf+'" alt="'+ba+'"></div><span class="ln"></span><span class="kn">&#8596;</span><span class="tg" style="right:12px">'+tag+'</span><input type="range" min="0" max="100" value="12" aria-label="Drag to compare before and after" oninput="baSlide(this)"><button class="fsb" data-fs="1" aria-label="See the picture full screen">⤢</button></div>'}
-function finalUI(){if(shopOpen)return shopUI();col();var D=DMS[demo],M=D.set;if(!M[tier])tier="mid";var lk=lookLabel(tier),G=gen[gkey(tier)],own=pics.length&&API_URL&&!showSample,h="",CC=CATALOG.colors[colorSel],L=shopList(),T=dsum(tier),R=planOf(tier).items.filter(function(x){return x.reno});
- if(own&&G&&G.src){h+=SL0(G.src,pics[0],"Your finished room: "+lk,"Your room today","Your room: "+lk);
-  for(var n=1;n<pics.length;n++){var C=gen[cornerKey(n)];if(C&&C.src)h+=SL0(C.src,pics[n],"Corner "+(n+1)+": "+lk,"Corner "+(n+1)+" today","Corner "+(n+1))}}
+function SL0(af,bf,aa,ba,tag,v){v=v==null?12:v;return '<div class="ba"><img class="sz" src="'+bf+'" alt=""><img class="af" src="'+af+'" alt="'+aa+'"><div class="bf" style="clip-path:inset(0 '+(100-v)+'% 0 0)"><img src="'+bf+'" alt="'+ba+'"></div><span class="ln" style="left:'+v+'%"></span><span class="kn" style="left:'+v+'%">&#8596;</span><span class="tg" style="right:12px">'+tag+'</span><input type="range" min="0" max="100" value="'+v+'" aria-label="Drag to compare before and after" oninput="baSlide(this)"><button class="fsb" data-fs="1" aria-label="See the picture full screen">⤢</button></div>'}
+function sharePic(save){var G=gen[gkey(tier)];if(!G||!G.src)return;var nm="my-new-room.png",txt="Here’s how our room could look ("+lookLabel(tier)+")";
+ fetch(G.src).then(function(r){return r.blob()}).then(function(b){var f=new File([b],nm,{type:b.type||"image/png"});
+  if(!save&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:"My new room",text:txt}).catch(function(){});
+  if(!save&&navigator.share)return navigator.share({title:"My new room",text:txt+": "+location.href.split("?")[0]}).catch(function(){});
+  var u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download=nm;document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove()},4000)})}
+function finalUI(){if(shopOpen)return shopUI();col();var D=DMS[demo],M=D.set;if(!M[tier])tier="mid";var lk=lookLabel(tier),G=gen[gkey(tier)],own=pics.length&&API_URL&&!showSample,h="",CC=CATALOG.colors[colorSel],L=shopList(),T=dsum(tier),R=planOf(tier).items.filter(function(x){return x.reno}),hire=L.filter(function(x){return HIRE.test(x.n)}).length+R.length,paint=L.some(function(x){return /paint/i.test(x.n)});
+ if(own&&G&&G.src){h+='<p class="reveal">🎉 Here’s your new room</p>'+SL0(G.src,pics[0],"Your finished room: "+lk,"Your room today","After: "+lk,3)
+   +'<p class="note" style="text-align:center;margin:-6px 0 12px">Drag the arrow to see it before. Tap ⤢ for full screen.</p>';
+  for(var n=1;n<pics.length;n++){var C=gen[cornerKey(n)];if(C&&C.src)h+=SL0(C.src,pics[n],"Corner "+(n+1)+": "+lk,"Corner "+(n+1)+" today","Corner "+(n+1),3)}
+  h+='<div class="sharerow"><button class="btn" data-share="1">📲 Share with family</button><button class="btn ghost" data-save="1">⬇️ Save picture</button></div>'}
  else if(own)h+='<div class="tip"><span>🖼️</span><div><b>Your picture isn’t made yet for this look and these colors.</b><div style="margin-top:8px"><button class="btn" data-gen="1" style="padding:10px 16px;font-size:15px">✨ Make it now</button></div>'+(G&&G.loading?'<p class="note" style="margin:8px 0 0">⏳ Making it… 30 to 60 seconds.</p>':'')+'</div></div>';
  else h+='<div class="own"><img src="'+M[tier].img+'" alt="Example room in the '+M[tier].n+' look"><span class="tg">Example: '+M[tier].n+'</span></div>';
  var budTxt=noCap()?"":(T<=bud()?" ✓ fits your budget":" · "+$f(T-bud())+" over budget");
@@ -990,11 +998,14 @@ function finalUI(){if(shopOpen)return shopUI();col();var D=DMS[demo],M=D.set;if(
   +'<div class="pr"><span>🎨 Colors</span><b><i class="pw" style="background:linear-gradient(90deg,'+CC.sw[0]+' 50%,'+CC.sw[1]+' 50%)"></i>'+esc(CC.n)+'</b></div>'
   +((a.style||[]).length?'<div class="pr"><span>✨ Style</span><b>'+esc(stys().join(", ")||lab(a.style[0]))+'</b></div>':'')
   +'<div class="pr"><span>🛋️ Pieces</span><b>'+L.length+' · '+$f(T)+'<small>'+budTxt+'</small></b></div>'
-  +(swaps.length?'<div class="pr"><span>🔄 Swapping</span><b>'+swaps.map(function(w){return esc(w[0])+' → '+esc(w[1])}).join('<br>')+'</b></div>':'')+(drops.length?'<div class="pr"><span>🗑️ Taking out</span><b>'+drops.map(esc).join(", ")+'</b></div>':'')
+  +(swaps.length?'<div class="pr"><span>🔄 Swapping</span><b>'+swaps.map(function(w){return esc(w[0])+' → '+esc(w[1])}).join('<br>')+'</b></div>':'')
+  +(drops.length?'<div class="pr"><span>🗑️ Taking out</span><b>'+drops.map(esc).join(", ")+'</b></div>':'')
   +(R.length?'<div class="pr"><span>🏗️ Renovation</span><b>'+R.length+' project'+(R.length>1?'s':'')+' · about '+$f(R.reduce(function(s,x){return s+x.p},0))+'</b></div>':'')
-  +'</div><div class="pchips">'+L.slice(0,14).map(function(x){return '<span class="chip">'+x.e+' '+esc(x.n)+'</span>'}).join("")+(L.length>14?'<span class="chip">+'+(L.length-14)+' more</span>':'')+'</div>';
- h+='<button class="btn shopall" data-shop="1">🛒 Shop the whole look · '+$f(T)+'</button>';
- return h+'<div style="text-align:center;margin:-6px 0 18px"><button class="lk" data-back1="1">✏️ Change something</button></div>'}
+  +'</div>';
+ var st=[];if(paint)st.push('<b>Paint first.</b> It’s easiest before new things come in.');st.push('<b>Shop the '+L.length+' pieces</b> together, so the look comes out right.<div style="margin-top:8px"><button class="btn shopall" data-shop="1" style="margin:0">🛒 Shop the whole look · '+$f(T)+'</button></div>');
+ if(hire)st.push('<b>Book help</b> for '+hire+' job'+(hire>1?'s':'')+'. You’ll find 🙋 Find help next to each one on the plan page.');
+ st.push('<b>Your plan is saved on this phone.</b> Come back any time to pick up where you left off.');
+ return h+'<h2 class="sh2">Your next steps</h2><ol class="steps">'+st.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ol>'}
 /* ===== SHOP THE WHOLE LOOK: one checklist of every piece, one store button each, ticks saved on the phone ===== */
 var shopOpen=false,got={};try{got=JSON.parse(localStorage.getItem("rpgot")||"{}")||{}}catch(x){got={}}
 function shopQ(nm){var base=nm.replace(/,.*$/,""),st=styleSel[nm]||"",ck=(colorSel>=0&&!/paint/i.test(nm))?CATALOG.colors[colorSel].kw:"",sk=st?"":styKw();var seen={};return ((st&&!/^(Real plants)$/.test(st)?st+" ":"")+(sk?sk+" ":"")+(ck?ck+" ":"")+base).split(/\s+/).filter(function(w){var k=w.toLowerCase();if(seen[k])return false;seen[k]=1;return true}).join(" ")}
