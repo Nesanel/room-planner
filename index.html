@@ -186,6 +186,8 @@ var SW=["#9DB5A0","#E9D9B8","#B58B62","#6B7378","#C9D6E3","#D8B4A0"];
 var S=[
 {k:"intro",t:"intro",q:"",h:""},
 {k:"room",q:"Which room are we working on?",h:"Pick one.",one:1,o:["Living room","Bedroom","Kitchen","Dining room","Bathroom","Kids’ room","Basement","Office","Other"]},
+{k:"photo",t:"photo",q:"Add a photo of your room",h:"Stand in a corner so the whole room is in the shot. Add up to 6 photos from different angles."},
+{k:"keep",t:"keep",q:"What do you want to keep?",h:"Tap anything you want to keep. If you added a photo, we look at it and list what we find."},
 {k:"goal",q:"What do you want to change?",h:"Pick as many as you like.",o:["Look nicer","Feel more spacious","More storage","Cozier and more comfortable","Work better for how we use it","Other"]},
 {k:"bwork",c:isBath,q:"What do you want to change in the bathroom?",h:"Pick as many as you like. Shower, tub, toilet, vanity and tile work usually needs a pro, so it costs more than other rooms.",o:["Just decor and accessories","Shower","Bathtub","Toilet","Sink and vanity","Tile and floors","Not sure, recommend what fits|x"]},
 {k:"klay",c:isKitchen,q:"Does your kitchen have an island?",h:"Pick one. This tells us what fits.",one:1,o:["Yes, it has an island","No, but there’s room for one","No, it’s too narrow for one","Not sure"]},
@@ -202,8 +204,6 @@ var S=[
 {k:"bed",c:kid,q:"What kind of bed setup?",h:"Pick one.",one:1,o:["One bed","Two beds","Bunk bed","Not sure, recommend what fits"]},
 {k:"age",c:kid,q:"How old is the person using it?",h:"Pick one.",one:1,o:["Baby or toddler","Child","Teen","Adult","Shared by a few people"]},
 {k:"gen",c:kid,q:"Is the room for a…",h:"Pick one. This helps with color and decor ideas.",one:1,o:["Boy or man","Girl or woman","Neutral or shared"]},
-{k:"photo",t:"photo",q:"Add a photo of your room",h:"Stand in a corner so the whole room is in the shot. Add up to 6 photos from different angles."},
-{k:"keep",t:"keep",q:"What do you want to keep?",h:"Tap anything you want to keep. If you added a photo, we look at it and list what we find."},
 {k:"avoid",q:"Anything to avoid?",h:"Optional. This helps us skip things you won’t like.",o:["Dark colors","Bold or bright colors","Lots of small decor","Anything that needs assembly","Nothing in particular|x"]},
 {k:"sum",t:"sum",q:"Here’s what we heard",h:"Tap Edit on anything to change it."},
 {k:"res",t:"res",q:"Here’s what your room could look like",h:"Pick a look and colors below."},
@@ -301,6 +301,7 @@ function resOld(){var d=D[tier],tot=0,h='<div class="tog" role="group" aria-labe
 function render(){
  sv();var s=S[i],mu=(s.o&&!s.t&&!s.one)||s.t=="keep",sg=s.o&&!s.t&&s.one,hn=(s.h||"").replace(/^Pick (one|as many as you like)\.\s*/,""),h=prog()+(i>1?'<div class="saved">✓ Progress saved · <button class="lk so" data-so="1">Start over</button></div>':"")+"<h1>"+s.q+"</h1>"+(mu?'<div class="pill m">✓ Pick as many as you like</div>':sg?'<div class="pill">Pick one</div>':"")+(hn?'<p class="hint">'+hn+"</p>":"");
  if(s.k=="fix")s.o=isBath()?FIXB:isKitchen()?FIXK:FIXL;
+ var fromPhoto=(s.k=="klay"&&det.isl&&has("klay",/has an island/))?'<div class="tip" style="margin:0 0 12px"><span>📷</span><div><b>We spotted an island in your photo,</b> so we picked “Yes.” Change it if that’s wrong.</div></div>':"";h+=fromPhoto;
  if(s.t=="intro"){var sr=sd&&sd.a&&sd.a.room&&sd.a.room[0];h=(sr?'<div class="resume"><div><b>Welcome back</b><small>Your '+sr.toLowerCase()+' plan is saved.</small></div><button class="btn" data-res="1">Continue</button></div>':"")+HERO}
  else if(s.t=="photo"){h+=(pics.length?"":'<div class="tip" style="margin:0 0 14px"><span>✨</span><div><b>This is the photo we redesign.</b> With it, you see your own room in the new look. Without it, you only see examples.</div></div>')+'<div class="thumbs">'+pics.map(function(p,n){return '<div class="th"><img src="'+p+'" alt="Room photo '+(n+1)+'"><button class="x" data-rm="'+n+'" aria-label="Remove photo">×</button></div>'}).join("")+'</div><label class="drop" for="pf">'+(pics.length?"+ Add another angle":"Tap to add photos, or paste them")+'</label><input id="pf" type="file" accept="image/*" multiple hidden>'
   +'<h1 style="font-size:20px;margin-top:26px">Room size (optional)</h1><div class="field"><label>Length (ft)<input type="number" id="dl" value="'+(dims.l||"")+'" inputmode="numeric"></label><label>Width (ft)<input type="number" id="dw" value="'+(dims.w||"")+'" inputmode="numeric"></label><label>Ceiling (ft)<input type="number" id="dc" value="'+(dims.c||"")+'" inputmode="numeric"></label></div><div class="tip"><span>📏</span><div><b>No tape measure?</b> About 4 steps per 10 feet. Or skip and we’ll estimate from your photo.</div></div>'}
@@ -344,7 +345,7 @@ var sd=null;try{sd=JSON.parse(localStorage.getItem("rp"));if(sd&&!(sd.i>=1&&sd.a
 function small(src,max,cb){var im=new Image();im.onload=function(){var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);try{cb(c.toDataURL("image/jpeg",0.85))}catch(x){cb(src)}};im.onerror=function(){cb(null)};im.src=src}
 function keepPic(){try{if(pics[0])localStorage.setItem("rpp",pics[0]);else localStorage.removeItem("rpp")}catch(x){}}
 function keepGen(){try{if(lastGen&&lastGen.src)small(lastGen.src,1024,function(u){try{localStorage.setItem("rpg",JSON.stringify({src:u,look:lastGen.look,pk:lastGen.pk,gk:lastGen.gk}))}catch(x){}});else localStorage.removeItem("rpg")}catch(x){}}
-function addP(fl){[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,6-pics.length).forEach(function(f){var r=new FileReader();r.onload=function(){small(r.result,1280,function(u){if(u&&pics.length<6){pics.push(u);showSample=false;keepPic();render()}})};r.readAsDataURL(f)})}
+function addP(fl){[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,6-pics.length).forEach(function(f){var r=new FileReader();r.onload=function(){small(r.result,1280,function(u){if(u&&pics.length<6){pics.push(u);showSample=false;keepPic();render();setTimeout(detect,0)}})};r.readAsDataURL(f)})}
 function sv(){if(i<1||!a.room)return;try{localStorage.setItem("rp",JSON.stringify({a:a,i:Math.min(i,ix("sum")),dims:dims,tier:tier,c:colorSel}))}catch(x){}}
 document.addEventListener("paste",function(e){if(S[i].t!="photo")return;addP((e.clipboardData&&e.clipboardData.files)||[])});
 /* ---------- richer room scenes ---------- */
@@ -746,7 +747,7 @@ function planOf(t){var ti={low:0,mid:1,high:2}[t],R=ROOMS[rkey()],items=[],skipp
 var det={};
 function detect(){var src=pics[0];if(!API_URL||!src||(det.src==src&&(det.loading||det.items||det.none||det.err)))return;det={src:src,loading:1};render();
  shrink(src,function(blob){if(!blob){det={src:src,err:1};render();return}var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");
-  fetch(API_URL+"/identify",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.items){det=o.j.items.length?{src:src,items:o.j.items}:{src:src,none:1};a.keep=[]}else det={src:src,err:1};render()}).catch(function(){det={src:src,err:1};render()})})}
+  fetch(API_URL+"/identify",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.items){det=o.j.items.length?{src:src,items:o.j.items}:{src:src,none:1};a.keep=[];if(isKitchen()&&!(a.klay||[]).length&&o.j.items.some(function(x){return /island/i.test(x)})){a.klay=["Yes, it has an island"];det.isl=1}}else det={src:src,err:1};render()}).catch(function(){det={src:src,err:1};render()})})}
 function keepUI(){if(API_URL&&pics.length){
   if(det.src!=pics[0]||det.loading)return '<div class="tip"><span>🔍</span><div><b>Looking at your photo…</b> This takes a few seconds.</div></div>';
   if(det.items)return '<p class="note" style="margin:0 0 10px"><b>We spotted these in your photo.</b> Tap what you want to keep. We will leave those out of your shopping list.</p>'+opts(det.items,"keep");
