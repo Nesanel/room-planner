@@ -26,12 +26,17 @@ state = {"day": time.strftime("%Y-%m-%d"), "total": 0, "ip": collections.default
 def clean(s, n=200):
     return re.sub(r"[^A-Za-z0-9 ,.$&'’\-+/]", "", s or "")[:n]
 
-def check_limits(ip):
+def new_day():
     today = time.strftime("%Y-%m-%d")
     if state["day"] != today:
         state.update(day=today, total=0, ip=collections.defaultdict(int), id_total=0, id_ip=collections.defaultdict(int))
-    if state["total"] >= MAX_PER_DAY or state["ip"][ip] >= MAX_PER_IP:
-        raise HTTPException(429, "Daily limit reached. Please try again tomorrow.")
+
+def check_limits(ip):
+    new_day()
+    if state["ip"][ip] >= MAX_PER_IP:
+        raise HTTPException(429, f"That’s your {MAX_PER_IP} free room pictures for today. Your plan and shopping list still work. Come back tomorrow for more pictures.")
+    if state["total"] >= MAX_PER_DAY:
+        raise HTTPException(429, "We’ve made all the room pictures we can for today. Your plan and shopping list still work. Please try again tomorrow.")
 
 @app.get("/")
 def health():
@@ -81,7 +86,7 @@ async def identify(request: Request, image: UploadFile = File(...), room: str = 
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
         raise HTTPException(403, "Access code needed.")
     ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host)
-    check_limits(ip)
+    new_day()
     if state["id_total"] >= MAX_ID_PER_DAY or state["id_ip"][ip] >= MAX_ID_PER_IP:
         raise HTTPException(429, "Daily limit reached. Please try again tomorrow.")
     raw = await image.read()
