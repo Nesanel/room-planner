@@ -193,6 +193,7 @@ input[type=text]{width:100%;font:inherit;padding:11px;border:2px solid var(--lin
 .pick3 .pk img{aspect-ratio:auto;height:48px}
 .gen{text-align:center;margin:0 0 12px}
 .lbl{font:600 14px Figtree,system-ui,sans-serif;color:var(--mute);margin:0 0 6px}
+.advi{flex-direction:column;align-items:stretch;gap:10px}.yn{display:flex;gap:8px}.yn .pillb{flex:1;margin:0;text-align:center}
 .cbar{display:flex;align-items:center;gap:10px;width:100%;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:500 15px Figtree,sans-serif;padding:8px 12px;margin:0 0 12px;cursor:pointer;text-align:left}.cbar .cw{display:flex;flex:none;width:44px;height:26px;border-radius:6px;overflow:hidden;border:1px solid rgba(0,0,0,.2)}.cbar .cw i{flex:1}.cbar .chg{margin-left:auto;color:var(--deep);font-weight:700;white-space:nowrap}
 .crow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:3px 3px 8px;margin:0 -3px 8px}
 .crow .cs{flex-direction:column;align-items:stretch;gap:0;padding:0;margin:0;border-radius:12px;overflow:hidden}.crow .cs .cw{display:flex;height:24px;margin:0;width:100%}.crow .cs .cw i{flex:1;width:auto;height:auto;border:0;border-radius:0;margin:0}.crow .cs .cn{margin:0;padding:5px 4px 6px;font-size:12.5px;line-height:1.2;text-align:center}
@@ -231,6 +232,7 @@ var S=[
 {k:"gen",c:kid,q:"Is the room for a…",h:"Pick one. This helps with color and decor ideas.",one:1,o:["Boy or man","Girl or woman","Neutral or shared"]},
 {k:"avoid",q:"Anything to avoid?",h:"Optional. This helps us skip things you won’t like.",o:["Dark colors","Bold or bright colors","Lots of small decor","Anything that needs assembly","Nothing in particular|x"]},
 {k:"sum",t:"sum",q:"Here’s what we heard",h:"Tap Edit on anything to change it."},
+{k:"advice",t:"advice",c:function(){return !!(pics.length&&API_URL)},q:"Our advice for your room",h:"From a quick look at your photo. Tap Yes on what you want, and we’ll put it in your new picture."},
 {k:"res",t:"res",q:"Here’s what your room could look like",h:"Pick a look and colors below."},
 {k:"fb",t:"fb",q:"What did you think?",h:"You just tried an early version of our room planner app. Your honest feedback helps us make it better. It takes 30 seconds."}
 ];
@@ -334,13 +336,14 @@ function render(){
  else if(s.t=="photo"){h+=(pics.length?"":'<div class="tip" style="margin:0 0 14px"><span>✨</span><div><b>This is the photo we redesign.</b> With it, you see your own room in the new look. Without it, you only see examples.</div></div>')+(pics.length==1?'<p class="hint" style="margin:0 0 8px">We redesign this photo. <b>Got more angles?</b> Add them so we spot everything in the room. Optional.</p>':pics.length>1?'<p class="hint" style="margin:0 0 8px"><b>⭐ Main photo</b> is the one we redesign. The others help us spot everything in the room. Tap another photo to make it the main one.</p>':"")+'<div class="thumbs">'+pics.map(function(p,n){return '<div class="th'+(n==0&&pics.length>1?' main':'')+'"><img src="'+p+'" alt="Room photo '+(n+1)+(n==0?', main photo':'')+'"'+(n>0?' data-main="'+n+'" role="button" aria-label="Make photo '+(n+1)+' the main photo"':'')+'>'+(n==0&&pics.length>1?'<span class="mb">⭐ Main</span>':'')+'<button class="x" data-rm="'+n+'" aria-label="Remove photo">×</button></div>'}).join("")+'</div><label class="drop" for="pf">'+(pics.length?"+ Add another angle":"Tap to add photos, or paste them")+'</label><input id="pf" type="file" accept="image/*" multiple hidden>'
   +'<h1 style="font-size:20px;margin-top:26px">Room size (optional)</h1><div class="field"><label>Length (ft)<input type="number" id="dl" value="'+(dims.l||"")+'" inputmode="decimal" step="any" min="0"></label><label>Width (ft)<input type="number" id="dw" value="'+(dims.w||"")+'" inputmode="decimal" step="any" min="0"></label><label>Ceiling (ft)<input type="number" id="dc" value="'+(dims.c||"")+'" inputmode="decimal" step="any" min="0"></label></div><div class="tip"><span>📏</span><div><b>No tape measure?</b> About 4 steps per 10 feet. Or skip and we’ll estimate from your photo.</div></div>'}
  else if(s.t=="keep"){h+=keepUI();setTimeout(detect,0)}
+ else if(s.t=="advice"){h+=advPage();setTimeout(function(){getAdvice(false)},0)}
  else if(s.t=="sum")h+=sumRows();
  else if(s.t=="res")h+=res();
  else if(s.t=="fb")h+=fbView();
  else{h+=opts(s.o,s.k,s.one,s.sw);if(s.k=="issues")h+=issueUI()}
  app.innerHTML=h;scrollTo(0,0);var pc=app.querySelector(".crow [aria-pressed=true]");if(pc)pc.parentNode.scrollLeft=Math.max(0,pc.offsetLeft-pc.parentNode.offsetLeft-40);
  bk.style.visibility=i?"visible":"hidden";bk.textContent="Back";
- nx.textContent=s.t=="intro"?(sd&&sd.a&&sd.a.room?"Start a new room":"Let’s start"):s.t=="sum"?"Make my plan":s.t=="res"?"Give feedback":s.t=="fb"?(fbDone?"Start over":"Send feedback"):(s.k=="avoid"||s.t=="photo"||s.t=="keep")?"Next":"Next";
+ nx.textContent=s.t=="intro"?(sd&&sd.a&&sd.a.room?"Start a new room":"Let’s start"):s.t=="sum"?"Make my plan":s.t=="advice"?"Show my room ✨":s.t=="res"?"Give feedback":s.t=="fb"?(fbDone?"Start over":"Send feedback"):(s.k=="avoid"||s.t=="photo"||s.t=="keep")?"Next":"Next";
  if(ret!=null)nx.textContent=S[ret].t=="sum"?"Done, back to summary":S[ret].t=="res"?"Done, back to my plan":"Done, go back";upd()}
 function upd(){var s=S[i];nx.disabled=!!((s.o&&!s.t&&s.k!="avoid"&&s.k!="issues"&&!(a[s.k]||[]).length)||(s.t=="fb"&&!fbDone&&!fb.rating))}
 app.addEventListener("click",function(e){
@@ -362,19 +365,18 @@ app.addEventListener("click",function(e){
  if(rt||lk||uu){var pp=scrollY;if(rt)fb.rating=+rt.dataset.rate;if(lk){var L=lk.dataset.liked,x=fb.liked.indexOf(L);if(x>=0)fb.liked.splice(x,1);else fb.liked.push(L)}if(uu)fb.use=fb.use==uu.dataset.use?"":uu.dataset.use;render();scrollTo(0,pp)}
  var ipr=e.target.closest("[data-ipr]");if(ipr){delete ipics[ipr.dataset.ipr];try{localStorage.setItem("rpi",JSON.stringify(ipics))}catch(x){}var yy=scrollY;render();scrollTo(0,yy);return}
  if(e.target.closest("[data-cbar]")){colOpen=!colOpen;var yc=scrollY;render();scrollTo(0,yc);return}
- if(e.target.closest("[data-adv]")){getAdvice();return}var aa=e.target.closest("[data-advadd]"),ao=e.target.closest("[data-advok]");
- if(aa||ao){var A0=adv[advKey()],py=scrollY;if(A0&&A0.tips){if(aa){var t0=A0.tips[+aa.dataset.advadd];if(t0&&xnames().indexOf(t0.instead)<0)extras.push([t0.kind=="replace"?"🔄":"➕",t0.instead,t0.price])}if(ao)A0.ok[+ao.dataset.advok]=1}render();scrollTo(0,py);return}
+ if(e.target.closest("[data-adv]")){getAdvice(true);return}var dc=e.target.closest("[data-dec]");if(dc){var dv=dc.dataset.dec.split("|"),py=scrollY;decide(+dv[0],dv[1]);render();scrollTo(0,py);return}
  var xa=e.target.closest("[data-xa]"),xr=e.target.closest("[data-xr]"),xt=e.target.closest("[data-xt]");
  if(xa||xr||xt){var px=scrollY;if(xa){extras.push(catL()[+xa.dataset.xa].slice());showPick=false}if(xr)extras.splice(+xr.dataset.xr,1);if(xt)showPick=!showPick;render();scrollTo(0,px)}
  if(e.target.closest("[data-jm]")){jmOpen();return}var fsb=e.target.closest("[data-fs]");if(fsb){fsOpen(fsb.closest(".ba"));return}var rs=e.target.closest("[data-res]");if(rs)resume();if(e.target.closest("[data-so]")&&confirm("Start over? This clears your answers and photo.")){resetAll();render();return}if(e.target.closest("[data-redet]")){for(var dk in detCache)if(detCache[dk]==="err")delete detCache[dk];det={};render()}});
-function resume(){if(!sd)return;a=sd.a;dims=sd.dims||{};tier=sd.tier||"save";if(sd.c>=0)colorSel=sd.c;far=sd.far||sd.i||0;i=sd.i;var cI=ix("colors");if(sd.ik&&ix(sd.ik)!=null)i=ix(sd.ik);else{var OK=S.map(function(q){return q.k}).filter(function(k){return k!="colors"&&k!="issues"});i=ix(OK[i]||"sum");far=ix(OK[far]||"sum")}i=Math.min(i,ix("sum"));if(a.colors&&a.colors[0]){colorSel=-1;CATALOG.colors.forEach(function(c,n){if(c.n==a.colors[0])colorSel=n})}else if(colorSel>=0&&CATALOG.colors[colorSel])a.colors=[CATALOG.colors[colorSel].n];try{var pp0=localStorage.getItem("rpp");if(pp0&&!pics.length)pics=[pp0];var lg=JSON.parse(localStorage.getItem("rpg")||"null");if(lg&&lg.src&&lg.pk==pkey()){lastGen=lg;gen[lg.gk]={src:lg.src}}}catch(x){}render()}
+function resume(){if(!sd)return;a=sd.a;dims=sd.dims||{};tier=sd.tier||"save";if(sd.c>=0)colorSel=sd.c;far=sd.far||sd.i||0;i=sd.i;var cI=ix("colors");if(sd.ik&&ix(sd.ik)!=null)i=ix(sd.ik);else{var OK=S.map(function(q){return q.k}).filter(function(k){return k!="colors"&&k!="issues"&&k!="advice"});i=ix(OK[i]||"sum");far=ix(OK[far]||"sum")}i=Math.min(i,ix("sum"));if(a.colors&&a.colors[0]){colorSel=-1;CATALOG.colors.forEach(function(c,n){if(c.n==a.colors[0])colorSel=n})}else if(colorSel>=0&&CATALOG.colors[colorSel])a.colors=[CATALOG.colors[colorSel].n];try{var pp0=localStorage.getItem("rpp");if(pp0&&!pics.length)pics=[pp0];var lg=JSON.parse(localStorage.getItem("rpg")||"null");if(lg&&lg.src&&lg.pk==pkey()){lastGen=lg;gen[lg.gk]={src:lg.src}}}catch(x){}render()}
 app.addEventListener("change",function(e){
  if(e.target.id=="pf"||e.target.id=="pf2")addP(e.target.files);if(e.target.dataset&&e.target.dataset.ip)addIP(e.target.dataset.ip,e.target.files)});
 app.addEventListener("input",function(e){if(e.target.id=="ft")fb.text=e.target.value;if(e.target.id=="fn")fb.name=e.target.value;var m={dl:"l",dw:"w",dc:"c"}[e.target.id];if(m)dims[m]=e.target.value});
 /* Start over: forget every answer, the photo and the saved plan */
-function resetAll(){adv={};ipics={};try{localStorage.removeItem("rpi")}catch(x){}fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};det={};showSample=false;helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;far=0;sd=null;ret=null;lastGen=null;autoDone={};try{localStorage.removeItem("rp");localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
+function resetAll(){adv={};drops=[];ipics={};try{localStorage.removeItem("rpi")}catch(x){}fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};det={};showSample=false;helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;far=0;sd=null;ret=null;lastGen=null;autoDone={};try{localStorage.removeItem("rp");localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
 /* Switching rooms: drop what belonged to the old room, keep general answers (style, colors, light, budget, who) */
-function roomChanged(){delete a.issues;ipics={};try{localStorage.removeItem("rpi")}catch(x){}delete a.bwork;delete a.klay;delete a.kwork;delete a.buse;delete a.fix;delete a.keep;delete a.bed;extras=[];styleSel={};helpOpen="";pics=[];pic="";det={};gen={};lastGen=null;autoDone={};showSample=false;dims={};swap={};try{localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
+function roomChanged(){adv={};drops=[];delete a.issues;ipics={};try{localStorage.removeItem("rpi")}catch(x){}delete a.bwork;delete a.klay;delete a.kwork;delete a.buse;delete a.fix;delete a.keep;delete a.bed;extras=[];styleSel={};helpOpen="";pics=[];pic="";det={};gen={};lastGen=null;autoDone={};showSample=false;dims={};swap={};try{localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
 /* Full-screen picture: Before / After, tap to zoom, close */
 function fsOpen(ba){var A=ba.querySelector(".af").src,B=ba.querySelector(".bf img").src,d=document.createElement("div");d.id="fs";d.setAttribute("role","dialog");d.setAttribute("aria-label","Picture, full screen");
  d.innerHTML='<p class="fsh">Tap the picture to zoom in. Drag to look around.</p><div class="fsimg"><img alt="After"></div><div class="fst"><button data-fsw="b" aria-pressed="false">Before</button><button data-fsw="a" aria-pressed="true">After</button><button class="fsclose" data-fsx="1" aria-label="Close">✕ Close</button></div>';
@@ -385,7 +387,7 @@ function fsOpen(ba){var A=ba.querySelector(".af").src,B=ba.querySelector(".bf im
 function fsClose(){var d=document.getElementById("fs");if(d)d.remove();document.body.style.overflow=""}
 document.addEventListener("keydown",function(e){if(e.key=="Escape"){fsClose();jmClose()}});
 /* Jump to any question (and come back with "Done") */
-var JL={room:"Room",photo:"Photo",keep:"What to keep",goal:"What to change",issues:"What bothers you",bwork:"Bathroom work",klay:"Kitchen island",kwork:"Kitchen work",buse:"Basement use",style:"Style",colors:"Colors",light:"Lighting",fix:"Kinds of lights",budget:"Budget",stay:"What happens to what’s there",diy:"Who’s doing the work",who:"Who uses the room",bed:"Bed setup",age:"Age",gen:"Room is for",avoid:"Anything to avoid",sum:"Summary of your answers",res:"Your plan"};
+var JL={room:"Room",photo:"Photo",keep:"What to keep",goal:"What to change",advice:"Our advice",issues:"What bothers you",bwork:"Bathroom work",klay:"Kitchen island",kwork:"Kitchen work",buse:"Basement use",style:"Style",colors:"Colors",light:"Lighting",fix:"Kinds of lights",budget:"Budget",stay:"What happens to what’s there",diy:"Who’s doing the work",who:"Who uses the room",bed:"Bed setup",age:"Age",gen:"Room is for",avoid:"Anything to avoid",sum:"Summary of your answers",res:"Your plan"};
 function jmOpen(){var h='<div class="sheet" role="dialog" aria-label="Jump to a question"><div class="jh"><b>Jump to</b><button class="lk" data-jmx="1">✕ Close</button></div>';
  for(var j=1;j<S.length;j++){var s=S[j];if(sk(j)||!JL[s.k])continue;var v=s.t=="photo"?(pics.length?pics.length+(pics.length>1?" photos":" photo"):"No photo"):s.t=="sum"||s.t=="res"?"":(a[s.k]||[]).map(lab).join(", ")||(j<far?"Skipped":"Not answered yet");
   h+='<button class="jr" data-jto="'+j+'" aria-current="'+(j==i)+'"'+(j>far?" disabled":"")+'>'+JL[s.k]+(j==i?" (you are here)":"")+(v?'<small>'+v+'</small>':"")+'</button>'}
@@ -888,7 +890,7 @@ var API_URL="https://room-planner-mhrb.onrender.com";
 var gen={},showSample=false,lastGen=null,autoDone={};
 function pkey(){var p=pics[0]||"";return p.length+":"+p.slice(-24)}
 function xnames(){return extras.map(function(x){return x[1]})}
-function gkey(t){return t+"|"+colorSel+"|"+JSON.stringify(styleSel)+"|"+xnames().join(",")+"|"+pkey()}
+function gkey(t){return t+"|"+colorSel+"|"+JSON.stringify(styleSel)+"|"+xnames().join(",")+"|"+drops.join(",")+"|"+pkey()}
 function lookLabel(t){var m=DMS[demo].set[t],cn=colorSel>=0?CATALOG.colors[colorSel].n:"";return (m?m.n:t)+(cn?", "+cn:"")}
 var LOOKN={low:"light refresh",mid:"mid-range makeover",high:"high-end makeover"};
 function shrink(src,cb){var im=new Image();im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(cb,"image/jpeg",0.85)};im.onerror=function(){cb(null)};im.src=src}
@@ -903,7 +905,7 @@ function locate(gk,t){var G=gen[gk];if(!API_URL||!G||!G.src||G.loc)return;G.loc=
    G.crops=cr;G.loc=2;if(S[i]&&S[i].t=="res"){var y=scrollY;render();scrollTo(0,y)}};im.src=G.src}).catch(function(){G.loc=2})}
 function makeRoom(){var t=tier,gk=gkey(t),lk=lookLabel(t),pk=pkey();if(!API_URL||!pics.length||(gen[gk]&&(gen[gk].src||gen[gk].loading)))return;gen[gk]={loading:1};render();
  shrink(pics[0],function(blob){if(!blob){gen[gk]={err:"That photo could not be read."};render();return}
-  var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");f.append("look",LOOKN[t]);f.append("style",stys().join(" mixed with ")||sty1());f.append("color",colorSel>=0?CATALOG.colors[colorSel].n:"");f.append("items",planOf(t).items.filter(function(x){return x.e!="🙋"}).map(function(x){var s=styleSel[x.n];return (s&&!/plants/i.test(s)?s+" ":"")+x.n}).concat(xnames()).join(", "));
+  var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");f.append("look",LOOKN[t]);f.append("remove",drops.join(", "));f.append("style",stys().join(" mixed with ")||sty1());f.append("color",colorSel>=0?CATALOG.colors[colorSel].n:"");f.append("items",planOf(t).items.filter(function(x){return x.e!="🙋"}).map(function(x){var s=styleSel[x.n];return (s&&!/plants/i.test(s)?s+" ":"")+x.n}).concat(xnames()).join(", "));
   fetch(API_URL+"/redesign",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.image){gen[gk]={src:"data:image/png;base64,"+o.j.image};lastGen={src:gen[gk].src,look:lk,pk:pk,gk:gk};keepGen()}else gen[gk]={err:(o.j&&(o.j.detail||o.j.error))||"Something went wrong. Please try again."};render()}).catch(function(){gen[gk]={err:"Could not reach the server. Please try again."};render()})})}
 var helpOpen="";
 /* Affiliate tags go here later, one place for every store link */
@@ -920,30 +922,34 @@ function helpUI(nm){var base=nm.replace(/,.*$/,""),sf=styleFor(nm),st=styleSel[n
  var hire=HIRE.test(nm);
  return '<div class="help">'+(hire?"":sty+'<div class="hr"><b>🛒 Buy it'+((st||ck||sk)?' <small style="display:inline;font-weight:400">(searching: '+sq+')</small>':"")+'</b>'+storesFor(nm).map(function(k){return L(STORES[k][0],STORES[k][1]+q)}).join("")+'</div><div class="hr"><b>🔧 Do it yourself</b>'+L("Watch how-to videos","https://www.youtube.com/results?search_query="+yq)+'</div>')+'<div class="hr"><b>🙋 Have someone do it</b>'+(hire||HOMEIMP.test(nm)?L("Home Depot (installation)","https://www.homedepot.com/services/"):"")+L("TaskRabbit (assembly and setup)","https://www.taskrabbit.com/")+L("Thumbtack (local pros)","https://www.thumbtack.com/")+'<small>Store links search for this item in your style and colors, so store prices will differ from ours. For pros, enter your area on their site.</small></div></div>'}
 /* ===== ADVICE: what to replace, remove or add in the person's real room, with reasons (server /advise) ===== */
-var adv={},colOpen=false;
+var adv={},colOpen=false,drops=[];
 function advKey(){return pkey()+"|"+(a.style||[]).join(",")+"|"+colorSel}
 function cropSq(im,b){var W=im.naturalWidth,H=im.naturalHeight,y0=b[0]*H/1000,x0=b[1]*W/1000,y1=b[2]*H/1000,x1=b[3]*W/1000,side=Math.min(Math.max(x1-x0,y1-y0)*1.12,W,H),sx=Math.max(0,Math.min(W-side,(x0+x1)/2-side/2)),sy=Math.max(0,Math.min(H-side,(y0+y1)/2-side/2)),c=document.createElement("canvas");c.width=c.height=128;c.getContext("2d").drawImage(im,sx,sy,side,side,0,0,128,128);try{return c.toDataURL("image/jpeg",0.82)}catch(x){return ""}}
-function getAdvice(){var k=advKey();if(!API_URL||!pics.length||(adv[k]&&adv[k].loading))return;adv[k]={loading:1};var y=scrollY;render();scrollTo(0,y);
- var done=function(v){adv[k]=v;if(S[i]&&S[i].t=="res"){var y2=scrollY;render();scrollTo(0,y2)}};
+function getAdvice(force){var k=advKey();if(!API_URL||!pics.length||(adv[k]&&(adv[k].loading||!force)))return;adv[k]={loading:1};if(S[i]&&S[i].t=="advice"&&force){var y=scrollY;render();scrollTo(0,y)}
+ var done=function(v){adv[k]=v;if(S[i]&&S[i].t=="advice"){var y2=scrollY;render();scrollTo(0,y2)}};
  shrink(pics[0],function(blob){if(!blob){done({err:"That photo could not be read."});return}
   var f=new FormData();f.append("image",blob,"room.jpg");f.append("room",(a.room||[])[0]||"room");f.append("style",stys().join(" mixed with ")||sty1());f.append("color",colorSel>=0?CATALOG.colors[colorSel].n:"");f.append("keep",(a.keep||[]).map(lab).join(", "));f.append("issues",(a.issues||[]).filter(function(v){return !/^Nothing/.test(v)}).join(", "));
   fetch(API_URL+"/advise",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){
    if(!o.ok||!o.j||!o.j.tips){done({err:(o.j&&o.j.detail)||"Something went wrong. Please try again."});return}
-   var tips=o.j.tips,im=new Image();im.onload=function(){tips.forEach(function(t){if(t.box)t.crop=cropSq(im,t.box)});done({tips:tips,ok:{}})};im.onerror=function(){done({tips:tips,ok:{}})};im.src=pics[0]
+   var tips=o.j.tips,im=new Image();im.onload=function(){tips.forEach(function(t){if(t.box)t.crop=cropSq(im,t.box)});done({tips:tips,dec:{}})};im.onerror=function(){done({tips:tips,dec:{}})};im.src=pics[0]
   }).catch(function(){done({err:"Could not reach the server. Please try again."})})})}
-function advUI(){var A=adv[advKey()],h='<div class="adv">';
- if(!A)return h+'<div class="tip" style="margin:0"><span>💡</span><div><b>Want advice on your room?</b> We look at your photo and suggest what to replace, remove or add, and why.<div style="margin-top:8px"><button class="btn" data-adv="1" style="padding:10px 16px;font-size:15px">💡 Get advice</button></div></div></div></div>';
- if(A.loading)return h+'<div class="tip" style="margin:0"><span>⏳</span><div><b>Looking at your room…</b> About 10 to 20 seconds.</div></div></div>';
- if(A.err)return h+'<div class="tip" style="margin:0"><span>💡</span><div><b>'+esc(A.err)+'</b><div style="margin-top:8px"><button class="btn ghost" data-adv="1" style="padding:8px 14px;font-size:15px">Try again</button></div></div></div></div>';
- h+='<h2 class="sh2">💡 Advice on your room</h2><p class="note" style="margin:0 0 10px">Suggestions from a quick look at your photo, not rules. Skip any you disagree with.</p>';
- var shown=A.tips.filter(function(t,n){return !A.ok[n]});
- if(!A.tips.length)h+='<p class="note">Your room already suits this style. Nothing big to change.</p>';
- A.tips.forEach(function(t,n){if(A.ok[n])return;var L={replace:["🔄","Replace"],remove:["🗑️","Maybe remove"],add:["➕","Add"]}[t.kind],inP=t.instead&&xnames().indexOf(t.instead)>=0,
+function decide(n,v){var A=adv[advKey()];if(!A||!A.tips)return;var t=A.tips[n];if(!t)return;
+ extras=extras.filter(function(x){return !(x.adv&&x[1]==t.instead)});drops=drops.filter(function(d){return d!=t.thing});
+ if(A.dec[n]==v){delete A.dec[n];return}A.dec[n]=v;if(v!="yes")return;
+ if(t.kind!="remove"&&t.instead){var x=[t.kind=="replace"?"🔄":"➕",t.instead,t.price||0];x.adv=1;extras.push(x)}
+ if(t.kind!="add")drops.push(t.thing)}
+function advPage(){var A=adv[advKey()];
+ if(!A||A.loading)return '<div class="tip"><span>⏳</span><div><b>Looking at your room…</b> About 10 to 20 seconds. Or tap <b>Show my room</b> to skip.</div></div>';
+ if(A.err)return '<div class="tip"><span>💡</span><div><b>'+esc(A.err)+'</b><div style="margin-top:8px"><button class="btn ghost" data-adv="1" style="padding:8px 14px;font-size:15px">Try again</button></div></div></div><p class="note">Or tap <b>Show my room</b> to go on without advice.</p>';
+ if(!A.tips.length)return '<div class="tip"><span>👍</span><div><b>Your room already suits this style.</b> Nothing big to change. Tap <b>Show my room</b>.</div></div>';
+ var h='<p class="note" style="margin:0 0 10px">Suggestions, not rules. Skip any you disagree with.</p>';
+ A.tips.forEach(function(t,n){var L={replace:["🔄","Replace"],remove:["🗑️","Remove"],add:["➕","Add"]}[t.kind],d=A.dec[n]||"",
    ttl=t.kind=="replace"?esc(t.thing)+' → '+esc(t.instead):t.kind=="add"?esc(t.instead):esc(t.thing),
-   btn=(t.kind!="remove"&&t.price>0)?(inP?'<small style="color:var(--deep)"><b>✓ In your plan</b></small>':'<button class="buyb" data-advadd="'+n+'">+ Add · '+$f(t.price)+'</button>'):'<button class="mini" data-advok="'+n+'">Got it</button>';
-   h+='<div class="item">'+(t.crop?'<img class="sq crop" src="'+t.crop+'" alt="'+esc(t.thing)+', from your photo">':'<div class="sq emo">'+L[0]+'</div>')+'<div class="m"><small style="display:block;color:var(--mute)">'+L[0]+' '+L[1]+'</small><b>'+ttl+'</b><small style="display:block;color:var(--mute)">Why: '+esc(t.why)+'</small></div><div class="r">'+btn+'</div></div>'});
- if(A.tips.length&&!shown.length)h+='<p class="note">That’s all our advice for now.</p>';
- return h+'</div>'}
+   yes=t.kind=="remove"?"Yes, take it out":t.price>0?"Yes · "+$f(t.price):"Yes";
+   h+='<div class="item advi"><div class="m" style="display:flex;gap:12px;align-items:flex-start">'+(t.crop?'<img class="sq crop" src="'+t.crop+'" alt="'+esc(t.thing)+', from your photo">':'<div class="sq emo">'+L[0]+'</div>')+'<div><small style="display:block;color:var(--mute)">'+L[0]+' '+L[1]+'</small><b>'+ttl+'</b><small style="display:block;color:var(--mute)">Why: '+esc(t.why)+'</small></div></div>'
+    +'<div class="yn"><button class="pillb" data-dec="'+n+'|yes" aria-pressed="'+(d=="yes")+'">'+yes+'</button><button class="pillb" data-dec="'+n+'|no" aria-pressed="'+(d=="no")+'">No thanks</button></div></div>'});
+ var ny=Object.keys(A.dec).filter(function(k){return A.dec[k]=="yes"}).length;
+ return h+'<p class="note" style="margin:10px 0 0">'+(ny?'<b>'+ny+' picked.</b> They go into your new picture and your plan.':'Nothing picked yet. That’s fine too.')+'</p>'}
 function resDemo(){col();var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living/.test(rm0)?"living":/Office/.test(rm0)?"office":demo;var D=DMS[demo],M=D.set;if(!tierTouched)tier=autoTier();if(!M[tier])tier="mid";var PL_=planOf(tier),G=gen[gkey(tier)];var d=M[tier],nm=D.name.toLowerCase(),h="",mode=(showSample||!API_URL)?"sample":pics.length?"own":"empty",cn=colorSel>=0?CATALOG.colors[colorSel].n:"";
  function SL(af,bf,aa,ba,tag){return '<div class="ba"><img class="sz" src="'+bf+'" alt=""><img class="af" src="'+af+'" alt="'+aa+'"><div class="bf"><img src="'+bf+'" alt="'+ba+'"></div><span class="ln"></span><span class="kn">&#8596;</span><span class="tg" style="right:12px">'+tag+'</span><input type="range" min="0" max="100" value="12" aria-label="Drag to compare before and after" oninput="baSlide(this)"><button class="fsb" data-fs="1" aria-label="See the picture full screen">⤢</button></div>'}
   col();var CC=CATALOG.colors[colorSel],C='<button class="cbar" data-cbar="1" aria-expanded="'+colOpen+'"><span class="cw"><i style="background:'+CC.sw[0]+'"></i><i style="background:'+CC.sw[1]+'"></i></span><span>🎨 Colors: <b>'+CC.n+'</b></span><span class="chg">'+(colOpen?"Close ▴":"Change ▾")+'</span></button>'+(!colOpen?'':'<div class="crow" role="group" aria-label="Colors">'+CATALOG.colors.map(function(c,n){return '<button class="cs" data-cs="'+n+'" aria-pressed="'+(colorSel==n)+'"><span class="cw"><i style="background:'+c.sw[0]+'"></i><i style="background:'+c.sw[1]+'"></i></span><span class="cn">'+c.n+'</span></button>'}).join("")+'</div>');
@@ -965,7 +971,7 @@ function resDemo(){col();var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living
    if(!/Living|Office/.test(rm0)&&rm0)h+='<p class="note" style="text-align:center;margin:0 0 12px">You chose <b>'+rm0+'</b>. Here are examples of the kind of result you will get. Yours will be made for your own room.</p>';
    h+=P+C+SL(d.img,D.before,"Example "+nm+" in the "+d.n+" look","Example "+nm+" before","Example: "+d.n)+'<p class="note" style="text-align:center;margin:-4px 0 14px">Drag the arrow to see the room before.'+(!noCap()&&dsum(tier)<=bud()?" This look fits your budget.":"")+'</p>';
    if(API_URL&&!pics.length)h+='<div style="text-align:center;margin:0 0 12px"><button class="lk" data-sample="0">Use my own photo instead</button></div>'}
-  if(mode=="own"&&API_URL&&((G&&G.src)||(lastGen&&lastGen.pk==pkey())))h+=advUI();
+  
   if(extras.length&&!(mode=="own"&&G&&G.src))h+='<div class="tip" style="max-width:440px;margin:0 auto 14px"><span>🖼️</span><div><b>Added: '+xnames().join(", ")+'.</b> '+(mode=="own"?'Tap the ✨ button at the top to put them in your picture.':'Samples can’t show your additions. Your own photo can.')+'</div></div>';
  h+='<h2 class="sh2">What’s in the '+d.n+' look</h2>';var TIP={bath:['🛁','Bathrooms cost more than other rooms.','Shower, tub, toilet, vanity and tile work usually needs a plumber, tiler or handyman. Prices vary a lot by area, so get 2 or 3 quotes before you start.'],kitchen:['🍳','Kitchens cost more than other rooms.','Cabinets, counters, floors and appliances usually need a pro. Prices vary a lot by area, so get 2 or 3 quotes before you start.'],basement:['💧','Check for damp first.','Fix any leaks or musty smells before new floors or furniture go in.']}[rkey()];if(TIP)h+='<div class="tip" style="margin:0 0 12px"><span>'+TIP[0]+'</span><div><b>'+TIP[1]+'</b> '+TIP[2]+'</div></div>';
 
@@ -973,6 +979,7 @@ function resDemo(){col();var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living
  h+='<p class="note" style="margin:0 0 10px">Tap <b>🛒 Buy</b> on any item to find it at stores like Amazon, Wayfair and Home Depot, in your style and colors. You’ll also find how-to videos and people to hire.'+(Object.keys(CR).length?' Close-ups are taken from your new picture.':'')+'</p>';
  function ith(x){var IP=x.iss&&ipics[x.iss]&&ipics[x.iss][0];return '<div class="item">'+(IP?'<img class="sq crop" src="'+IP+'" alt="Your photo: '+x.iss+'">':CR[x.n]?'<img class="sq crop" src="'+CR[x.n]+'" alt="'+x.n+', close-up from your new picture">':'<div class="sq emo">'+x.e+'</div>')+'<div class="m"><b>'+x.n+'</b><small style="display:block;color:var(--mute)">Because: '+x.why+'</small></div><div class="r"><b>'+$f(x.p)+'</b><br><button class="buyb" data-help="'+x.n+'" aria-expanded="'+(helpOpen==x.n)+'">'+(helpOpen==x.n?"Close":HIRE.test(x.n)?"🙋 Find help":"🛒 Buy")+'</button></div></div>'+(helpOpen==x.n?helpUI(x.n):"")}
  PL_.items.filter(function(x){return !x.reno}).forEach(function(x){h+=ith(x)});
+ if(drops.length)h+='<p class="note" style="margin:6px 0 10px"><b>Taking out (your advice picks):</b> '+drops.map(esc).join(', ')+'.</p>';
  if(PL_.skipped.length)h+='<p class="note" style="margin:6px 0 14px"><b>Left out:</b> '+PL_.skipped.map(function(s){return s.n+" ("+s.why+")"}).join("; ")+'.</p>';
  h+=addUI();var T=dsum(tier),o=T-bud(),B0=(a.budget||[])[0]||"";
  return h+'<div class="total"><span>Total</span><b>'+$f(T)+'</b></div>'+(noCap()?'':'<div class="meter"><i style="width:'+Math.min(100,T/bud()*100)+'%"></i></div>')+'<p class="note">'+(noCap()?(B0=="$3,000+"?"Your budget is $3,000 or more, so there’s no limit to go over.":"You didn’t set a budget. Pick one under Jump to, Budget, to see what fits."):(o>0?$f(o)+" over the top of your "+B0+" budget.":$f(-o)+" left of your "+$f(bud())+" budget."))+' '+(mode=='sample'?'These are examples only. The real app will do this for your own room and choices, with live prices and buy links.':'Prices are our estimates for now. Store prices will differ.')+'</p>'+renoUI(PL_,ith)}
@@ -995,7 +1002,7 @@ var CAT=[["🗄️","Storage cabinet",90],["📚","Bookshelf",70],["🧺","Stora
 function xsum(){return extras.reduce(function(s,x){return s+x[2]},0)}
 function addUI(){var h='<h2 class="sh2" style="margin-top:22px">Your additions</h2>';
  if(!extras.length&&/More storage/.test((a.goal||[]).join(",")))h+='<div class="tip" style="margin:6px 0 10px"><span>📦</span><div>You picked <b>More storage</b>. Tap Add furniture to choose a piece.</div></div>';
- extras.forEach(function(x,n){h+='<div class="item"><div class="sq emo">'+x[0]+'</div><div class="m"><b>'+x[1]+'</b><small>Added by you</small></div><div class="r"><b>$'+x[2]+'</b><br><button class="mini" data-xr="'+n+'">Remove</button></div></div>'});
+ extras.forEach(function(x,n){h+='<div class="item"><div class="sq emo">'+x[0]+'</div><div class="m"><b>'+x[1]+'</b><small>'+(x.adv?'From our advice':'Added by you')+'</small></div><div class="r"><b>$'+x[2]+'</b><br><button class="mini" data-xr="'+n+'">Remove</button></div></div>'});
  h+='<button class="btn ghost" style="width:100%;margin:4px 0 6px" data-xt="1" aria-expanded="'+showPick+'">'+(showPick?"Close":"+ Add furniture")+'</button>';
  if(showPick){var st=/More storage/.test((a.goal||[]).join(","));var L=catL().slice();if(st)L.sort(function(p,q){var f=function(x){return /Storage|Bookshelf|shelves|Dresser/.test(x[1])?0:1};return f(p)-f(q)});
   h+='<div class="picker">'+L.map(function(x){return '<button class="pillb" data-xa="'+catL().indexOf(x)+'">'+x[0]+' '+x[1]+' · $'+x[2]+'</button>'}).join("")+'</div>'}
