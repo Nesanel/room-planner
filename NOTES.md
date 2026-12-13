@@ -23,7 +23,7 @@ A room-makeover website being built by Nesanel (builds; knows Python, PowerShell
 - Plans page (`resDemo`) has three modes: no photo (add-photo card with a before/after icon), own photo (user's photo, button "Show my room in this look", then a drag slider), and sample (living room and office examples, only if the user taps "See a sample instead").
 - Plan engine: `ROOMS` rules (living, office), plus shared `LIGHTS` rules turn answers into items with a price per look (Refresh, Upgrade, Full redo; names set once in `LOOKS`) and a "Because" reason. The total is the sum of listed items. Things the user keeps (from the "keep" page, detected from the photo) are left out with a note. 
 - `CATALOG` block: color schemes and style choices (lighting, rugs, art, curtains, plants, desk, storage). Picking a color or style changes the shopping search and the generated picture. Add new ideas there.
-- "Get it" on each item opens: buy (Amazon, IKEA, Wayfair search links), do it yourself (YouTube how-to search), hire someone (TaskRabbit, Thumbtack). All links go through `aff()`, which is the one place to add affiliate tags later.
+- "🛒 Buy" on each item opens three store search links chosen by item type (see "Stores (Dec 12)" below; IKEA was removed), a do-it-yourself YouTube search, and hire-someone links. All links go through `aff()`, which is the one place to add affiliate tags later.
 - Feedback form: sends through formsubmit.co to the owner's email (already activated). If sending fails, a mailto button appears. No phone number is in the public site.
 - Progress saves in localStorage; "Continue" resumes at the summary.
 
@@ -68,15 +68,16 @@ About 2 to 4 cents per redesigned picture at low or medium quality, a little mor
 - Server: output size now matches the photo's shape (wide, tall or square). Real errors are printed to Render's Logs (the key is never printed). Furniture you add is sent to the picture step.
 
 ## Current state
-Early testing with family and friends (siblings, parents, a cousin). Feedback arrives by email. Prices and product links are placeholders. Living room, office and bathroom have real rule sets.
+Early testing with family and friends (siblings, parents, a cousin). Feedback arrives by email. Prices and product links are placeholders (store links are searches, not specific products). Every room choice has its own rule set.
 
 ## Privacy
 - The repo and site are public. The living-room "before" sample has personal items blurred. The office "before" sample shows framed certificates.
 - Uploaded photos are sent to the image server and OpenAI to make results. There is no database; nothing is stored by the app.
 
 ## Ideas and next steps
-2. Real products and prices with affiliate links (sign up: Amazon Associates first; check IKEA, Wayfair).
-3. Rule sets for more rooms (bedroom, kitchen, bathroom, kids room, basement).
+2. Real products and prices with affiliate links (sign up: Amazon Associates first; programs listed under "Stores (Dec 12)"). Not started.
+3. Redesign the other photo angles too (raised Dec 12, not built). Today only the ⭐ main photo is redesigned; the other angles are only read for the keep list. Each extra picture costs 2 to 4 cents and counts toward the 6-per-day limit, and only the main photo survives a page reload.
+3b. Own style photo sets for the dining room, basement and office (raised Dec 12, not built). They use the living-room set today (`STYLEDIRS`). Add 8 photos each under `img/styles/<room>/` with sources in `img/styles/SOURCES.md`.
 4. More colors, styles, and item categories in `CATALOG` (owner and daughter will keep adding).
 5. Daughter's design pass on the look.
 6. Later: room scanning, style subcategories, freemium limits.
@@ -91,3 +92,8 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 - Full screen: buttons now read Before | After (opens on After).
 - Close-ups: after a picture is made, the app sends it and the item names to /locate (server draws a labeled grid; gpt-4.1-mini, falls back to OPENAI_VISION_MODEL, names the cells each item covers). The app crops a square close-up from the picture and shows it in place of the icon. Items not found, or that cannot be pictured (paint, bulbs), keep their icon. Pixel boxes were tried first and were badly off; the grid method placed ~10 of 13 items correctly on a real picture. /locate shares the photo-reading limit, raised to 40 per person per day. Env var OPENAI_LOCATE_MODEL.
 - Extra photos are now useful: every photo is read (/identify, once per photo, cached in detCache), and the keep list merges what all of them show (no repeats, main photo first, up to 16). The kitchen island check uses all photos. Wording: one photo "We redesign this photo. Got more angles? Add them so we spot everything in the room. Optional."; 2+ photos "⭐ Main photo is the one we redesign. The others help us spot everything in the room." Note: only the main photo is saved across a page reload.
+
+## Still to check on a phone (as of Dec 13)
+- Close-ups appear in the shopping list after a picture is made.
+- Room size boxes show a decimal point on the keypad.
+- Store links (Home Depot, Lowe's, Target, Etsy) open properly.
