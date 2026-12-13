@@ -578,7 +578,7 @@ var CATALOG={
   {cat:"Storage",match:/shelf|shelv|cabinet|bookshelf/i,opts:["Open shelves","Closed cabinet","Cube storage"]}]
 };
 var colorSel=-1,styleSel={};
-var STYLECOLOR={"Modern":"Black and white","Cozy and warm":"Warm neutrals","Minimal":"Warm neutrals","Farmhouse":"Sage and cream","Bright and airy":"Sage and cream","Eclectic":"Blush and gold","Coastal":"Ocean blue and sand","Spanish":"Warm neutrals"};
+var STYLECOLOR={"Modern":"Warm neutrals","Cozy and warm":"Warm neutrals","Minimal":"Warm neutrals","Farmhouse":"Sage and cream","Bright and airy":"Sage and cream","Eclectic":"Blush and gold","Coastal":"Ocean blue and sand","Spanish":"Warm neutrals"};
 function defColor(){var w=STYLECOLOR[sty1()]||"Warm neutrals";for(var j=0;j<CATALOG.colors.length;j++)if(CATALOG.colors[j].n==w)return j;return 0}
 function col(){if(colorSel<0||!CATALOG.colors[colorSel])colorSel=defColor();return CATALOG.colors[colorSel]}
 function styleFor(nm){for(var j=0;j<CATALOG.styles.length;j++)if(CATALOG.styles[j].match.test(nm))return CATALOG.styles[j];return null}
