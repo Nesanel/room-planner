@@ -47,6 +47,7 @@ def health():
 @app.post("/redesign")
 async def redesign(request: Request, image: UploadFile = File(...), room: str = Form("room"), look: str = Form("makeover"),
                    style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form(""), swap: str = Form(""), size: str = Form(""), wish: str = Form(""),
+                   keep: str = Form(""), gone: str = Form(""), move: str = Form(""),
                    ref: Optional[UploadFile] = File(None)):
     """Makes the new picture. With `ref` (the finished main picture), redesigns another corner so it matches the same room."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
@@ -88,8 +89,11 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
               + (f"Include: {clean(items, 600)}. " if items else "")
               + (f"Most important, do not skip: swap these, putting each new piece in the same spot as the old one it replaces: {clean(swap, 300)}. " if swap else "")
               + (f"Take these out of the room completely: {clean(remove, 300)}. " if remove else "")
+              + (f"The owner is getting rid of these, so take them out (a new piece from the list may go in their place): {clean(gone, 300)}. " if gone else "")
+              + (f"The owner is keeping these same pieces, so keep them in the room as they are (not new versions): {clean(keep, 300)}. " if keep else "")
+              + (f"Move these pieces to a better spot in the room, as described (piece - where): {clean(move, 300)}. " if move else "")
               + (f"The owner said these bother them, so fix them visibly: {clean(issues, 300)}. " if issues else "")
-              + "Keep the room's layout, walls, windows, doors and camera angle exactly the same. "
+              + "Keep the room's walls, windows, doors, built-ins and camera angle exactly the same. "
               "Keep the same time of day, the same daylight from the windows and the same overall brightness as the original photo. "
               "Do not brighten, filter or retouch the whole image. Any extra light must come only from new lamps or light fixtures "
               "from the list above, shown clearly in the room and switched on, with a natural warm glow around them. "
@@ -293,10 +297,19 @@ def grid_photo(im):
 LOOSE = re.compile(r"\b(laundry(?! (basket|hamper))|clothes|clothing|shoes|socks|towels on|bags|backpacks?|dishes|plates|cups|mugs|bottles|papers?|mail|documents?|"
                    r"books|magazines?|toys|cables|cords|wires|chargers?|trash|garbage|cardboard|moving boxes|clutter|cluttered|mess|messy|piles?( of)?|stuff|items on)\b", re.I)
 
+_SKIP = {"and", "the", "with", "small", "large", "big", "old", "new", "white", "black", "wood", "wooden", "light", "lights"}
+def _stem(w): return re.sub(r"(es|s)$", "", w) if len(w) > 4 and w.endswith("s") else w
+def _kw(t): return {_stem(w) for w in re.findall(r"[a-z]{3,}", (t or "").lower())}
+def gone_words(gone): return {w for w in _kw(gone) if w not in _SKIP}
+def gone_hit(kind, thing, why, gw):
+    """Tip about something they are getting rid of: replacing/removing/moving it, or an add that builds on it ("pillows for the beanbag"). Same rule as the page's goneHit()."""
+    if not gw: return False
+    return bool(_kw(why if kind == "add" else thing) & gw)
+
 @app.post("/advise")
 async def advise(request: Request, image: UploadFile = File(...), room: str = Form("room"), style: str = Form(""),
                  color: str = Form(""), keep: str = Form(""), issues: str = Form(""), size: str = Form(""), wish: str = Form(""),
-                 more: Optional[List[UploadFile]] = File(None)):
+                 gone: str = Form(""), more: Optional[List[UploadFile]] = File(None)):
     """Looks at the person's real room photo and suggests what to replace, remove or add, each with a short reason."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
         raise HTTPException(403, "Access code needed.")
@@ -328,12 +341,16 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
               + (f"They want this style: {clean(style, 80)}. " if style else "")
               + (f"Their color scheme: {clean(color, 60)}. " if color else "")
               + (f"They plan to keep: {clean(keep, 300)}. Do not suggest replacing or removing those. " if keep else "")
+              + (f"They are already getting rid of: {clean(gone, 300)}. Those are leaving: never mention them, never suggest anything that goes with, decorates or builds on them, "
+                 "and don't suggest removing or replacing them. You may suggest adding something to fill the space they leave. " if gone else "")
               + (f"They said these bother them: {clean(issues, 300)}. Where you can see them, give practical advice on those first. " if issues else "")
               + "Only suggest replacing or removing furniture, lights, rugs, curtains, blinds, mirrors, wall art, plants and larger decor. "
               "Never suggest removing, moving or tidying everyday loose things that just happen to be lying around (laundry, clothes, shoes, bags, dishes, papers, mail, "
               "books, toys, cables, trash, boxes, general clutter or mess): that is tidying up, not a makeover, so ignore them completely. "
               + "Give at most 6 suggestions, most helpful first. Each is one of: "
               "\"replace\" (a visible item that doesn't fit, with what to get instead), \"remove\" (a visible item that crowds, clutters or clashes), "
+              "\"move\" (a visible piece that is staying but would make better use of the space somewhere else in this room, for example to open up a walkway, "
+              "use an empty corner or face the window; only where the new spot clearly has room for it), "
               "or \"add\" (something missing that would help). Base every replace and remove ONLY on what you can clearly see in the FIRST (gridded) photo; never guess. "
               + (f"The room is {clean(size, 80)}. " if size else "")
               + (f"In their own words, they also want: {clean(wish, 120)}. " if wish else "")
@@ -342,10 +359,12 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
               "Give a concrete design reason: size or scale, fit with the style or colors, crowding, walkways, balance, light. "
               "Be kind and plain: no jargon, no insults about the person's taste. Never comment on people, pets, photos of people, or religious or personal items. "
               "Fields: kind; thing (what you see, 1 to 3 words); why (one short sentence, at most 14 words); "
-              "instead (for replace and add: what to buy, 2 to 5 plain words; else empty); price (rough US dollars for instead, a whole number; else 0); "
-              "from and to (for replace and remove: top-left and bottom-right grid cells of the item; else empty). "
+              "instead (for replace and add: what to buy, 2 to 5 plain words; for move: where to put it, 3 to 8 plain words like \"Against the back wall, facing the TV\"; else empty); "
+              "price (rough US dollars for replace and add, a whole number; else 0); "
+              "from and to (for replace, remove and move: top-left and bottom-right grid cells of the item; else empty). "
               'Reply ONLY with a JSON array like [{"kind":"replace","thing":"Small framed art","why":"Too small for this wall; one big piece fills it better.","instead":"Large framed print","price":120,"from":"B3","to":"C4"}]. '
               "If the room already looks good, reply with fewer suggestions or [].")
+    gw = gone_words(gone)
     state["id_total"] += 1; state["id_ip"][ip] += 1
     for model in dict.fromkeys([LOCATE_MODEL, VISION_MODEL]):
         try:
@@ -359,14 +378,15 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
                 if not isinstance(o, dict): continue
                 kind = str(o.get("kind", "")).lower().strip()
                 thing, why, inst = clean(str(o.get("thing", "")), 40).strip(), clean(str(o.get("why", "")), 140).strip(), clean(str(o.get("instead", "")), 50).strip()
-                if kind not in ("replace", "remove", "add") or not thing or not why: continue
-                if kind in ("replace", "add") and not inst: continue
+                if kind not in ("replace", "remove", "add", "move") or not thing or not why: continue
+                if kind in ("replace", "add", "move") and not inst: continue
+                if gone_hit(kind, thing, why, gw): continue  # about something they're getting rid of
                 if kind in ("replace", "remove") and LOOSE.search(thing): continue  # laundry, dishes, clutter...: tidying, not a makeover
-                try: price = max(0, min(5000, int(float(o.get("price") or 0))))
+                try: price = max(0, min(5000, int(float(o.get("price") or 0)))) if kind in ("replace", "add") else 0
                 except Exception: price = 0
                 b = box(o.get("from"), o.get("to")) if kind != "add" else None
                 out.append({"kind": kind, "thing": thing[:1].upper() + thing[1:], "why": why, "instead": inst[:1].upper() + inst[1:] if inst else "",
-                            "price": price if kind != "remove" else 0, "box": b})
+                            "price": price, "box": b})
             return {"tips": out[:6], "model": model}
         except Exception as e:
             print(f"advise failed (model={model}): {type(e).__name__}: {e}", flush=True)
