@@ -47,7 +47,7 @@ def health():
 @app.post("/redesign")
 async def redesign(request: Request, image: UploadFile = File(...), room: str = Form("room"), look: str = Form("makeover"),
                    style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form(""), swap: str = Form(""), size: str = Form(""), wish: str = Form(""),
-                   keep: str = Form(""), gone: str = Form(""), move: str = Form(""),
+                   keep: str = Form(""), gone: str = Form(""), move: str = Form(""), skip: str = Form(""),
                    ref: Optional[UploadFile] = File(None)):
     """Makes the new picture. With `ref` (the finished main picture), redesigns another corner so it matches the same room."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
@@ -86,7 +86,8 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
               + "Keep it livable: leave clear walkways (about 3 feet) and do not crowd the room. Only place a new piece of furniture where the photo shows real empty floor or wall space for it; if a listed piece has no room, leave it out instead of squeezing it in. "
               + (f"Style: {clean(style, 80)}. " if style else "")
               + (f"Color scheme: {clean(color, 60)}. " if color else "")
-              + (f"Include: {clean(items, 600)}. " if items else "")
+              + (f"Include: {clean(items, 600)}. Those are the only new pieces: do not add any other new furniture, lamps, rugs, art or decor that is not on this list. " if items else "")
+              + (f"The owner decided NOT to get these, so none of them may appear as new pieces: {clean(skip, 300)}. " if skip else "")
               + (f"Most important, do not skip: swap these, putting each new piece in the same spot as the old one it replaces: {clean(swap, 300)}. " if swap else "")
               + (f"Take these out of the room completely: {clean(remove, 300)}. " if remove else "")
               + (f"The owner is getting rid of these, so take them out (a new piece from the list may go in their place): {clean(gone, 300)}. " if gone else "")
