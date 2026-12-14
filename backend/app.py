@@ -4,7 +4,7 @@ The secret key lives ONLY in the OPENAI_API_KEY environment variable on the host
 import os, re, time, base64, io, json, collections
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from typing import Optional
+from typing import Optional, List
 from openai import OpenAI
 from starlette.concurrency import run_in_threadpool  # AI calls run in the background so requests don't wait in one line
 from PIL import Image
@@ -46,7 +46,7 @@ def health():
 
 @app.post("/redesign")
 async def redesign(request: Request, image: UploadFile = File(...), room: str = Form("room"), look: str = Form("makeover"),
-                   style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form(""), swap: str = Form(""),
+                   style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form(""), swap: str = Form(""), size: str = Form(""),
                    ref: Optional[UploadFile] = File(None)):
     """Makes the new picture. With `ref` (the finished main picture), redesigns another corner so it matches the same room."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
@@ -59,7 +59,7 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
     try:
         im = Image.open(io.BytesIO(raw)).convert("RGB")
         w, h = im.size
-        size = "1536x1024" if w > h * 1.15 else "1024x1536" if h > w * 1.15 else "1024x1024"  # match the photo's shape
+        outsize = "1536x1024" if w > h * 1.15 else "1024x1536" if h > w * 1.15 else "1024x1024"  # match the photo's shape
         im.thumbnail((1536, 1536))
         buf = io.BytesIO(); im.save(buf, "JPEG", quality=88); photo = buf.getvalue()
     except Exception:
@@ -74,10 +74,14 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
         except Exception:
             refjpg = None  # a bad reference just means an unmatched picture, not an error
     match = ("You get two images. The FIRST image is a real photo of one corner or angle of a room: redesign THAT image and keep its camera angle. "
-             "The SECOND image is the same room, already redesigned, seen from a different angle. Match it exactly: the same furniture pieces, "
-             "fabrics, wood tones, wall color, rug, curtains and decor, so both pictures clearly show the same room. Show only the items that "
-             "would really be visible from this angle, and do not copy the second image's layout or viewpoint. ") if refjpg else ""
+             "The SECOND image is the same room, already redesigned, seen from a different angle. Keep the room consistent with it: the same wall color, "
+             "flooring, rug, curtains, wood tones and the same big furniture pieces wherever they would really be visible from this angle, so both pictures "
+             "clearly show the same room. But this angle shows different walls and corners, so give them their OWN art, decor and accessories in the same "
+             "style and colors, the way a real decorated room varies from wall to wall. Never repeat a painting, picture, mirror, shelf display or plant "
+             "arrangement from the second image on another wall, and do not copy its layout or viewpoint. ") if refjpg else ""
     prompt = (match + f"Redesign this {clean(room, 40)} as a {clean(look, 60)}. "
+              + (f"The room is {clean(size, 80)}. " if size else "")
+              + "Keep it livable: leave clear walkways (about 3 feet) and do not crowd the room. Only place a new piece of furniture where the photo shows real empty floor or wall space for it; if a listed piece has no room, leave it out instead of squeezing it in. "
               + (f"Style: {clean(style, 80)}. " if style else "")
               + (f"Color scheme: {clean(color, 60)}. " if color else "")
               + (f"Include: {clean(items, 600)}. " if items else "")
@@ -97,7 +101,7 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
     state["total"] += 1; state["ip"][ip] += 1
     try:
         imgs = [("room.jpg", photo, "image/jpeg"), ("same-room-redesigned.jpg", refjpg, "image/jpeg")] if refjpg else ("room.jpg", photo, "image/jpeg")
-        r = await run_in_threadpool(client.images.edit, model=MODEL, image=imgs, prompt=prompt, size=size, quality=QUALITY)
+        r = await run_in_threadpool(client.images.edit, model=MODEL, image=imgs, prompt=prompt, size=outsize, quality=QUALITY)
         return {"image": r.data[0].b64_json}
     except Exception as e:
         print(f"redesign failed (model={MODEL}): {type(e).__name__}: {e}", flush=True)  # shows in Render's Logs; never contains the key
@@ -255,7 +259,8 @@ def grid_photo(im):
 
 @app.post("/advise")
 async def advise(request: Request, image: UploadFile = File(...), room: str = Form("room"), style: str = Form(""),
-                 color: str = Form(""), keep: str = Form(""), issues: str = Form("")):
+                 color: str = Form(""), keep: str = Form(""), issues: str = Form(""), size: str = Form(""),
+                 more: Optional[List[UploadFile]] = File(None)):
     """Looks at the person's real room photo and suggests what to replace, remove or add, each with a short reason."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
         raise HTTPException(403, "Access code needed.")
@@ -272,6 +277,16 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
     except Exception:
         raise HTTPException(400, "That file is not a usable photo.")
     gurl, box = grid_photo(im)
+    extra = []  # other angles of the same room, only to judge space (no grid, no close-ups)
+    for f in (more or [])[:3]:
+        try:
+            xr = await f.read()
+            if xr and len(xr) <= 8_000_000:
+                xi = Image.open(io.BytesIO(xr)).convert("RGB"); xi.thumbnail((768, 768))
+                xb = io.BytesIO(); xi.save(xb, "JPEG", quality=80)
+                extra.append("data:image/jpeg;base64," + base64.b64encode(xb.getvalue()).decode())
+        except Exception:
+            pass
     prompt = (f"You are a kind, practical interior designer. This is a real phone photo of someone's {clean(room, 40) or 'room'}, with a yellow grid drawn on it "
               "(rows A, B, C... from the top; columns 1, 2, 3... from the left). "
               + (f"They want this style: {clean(style, 80)}. " if style else "")
@@ -280,7 +295,10 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
               + (f"They said these bother them: {clean(issues, 300)}. Where you can see them, give practical advice on those first. " if issues else "")
               + "Give at most 6 suggestions, most helpful first. Each is one of: "
               "\"replace\" (a visible item that doesn't fit, with what to get instead), \"remove\" (a visible item that crowds, clutters or clashes), "
-              "or \"add\" (something missing that would help). Base every replace and remove ONLY on what you can clearly see; never guess. "
+              "or \"add\" (something missing that would help). Base every replace and remove ONLY on what you can clearly see in the FIRST (gridded) photo; never guess. "
+              + (f"The room is {clean(size, 80)}. " if size else "")
+              + (f"The {len(extra)} photo(s) after the first show other angles of the same room: use them only to judge how much space there is. " if extra else "")
+              + "Think about space: only suggest adding furniture where there is clearly room for it with walkways of about 3 feet; in a tight room, prefer removing or replacing with something smaller. "
               "Give a concrete design reason: size or scale, fit with the style or colors, crowding, walkways, balance, light. "
               "Be kind and plain: no jargon, no insults about the person's taste. Never comment on people, pets, photos of people, or religious or personal items. "
               "Fields: kind; thing (what you see, 1 to 3 words); why (one short sentence, at most 14 words); "
@@ -292,7 +310,8 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
     for model in dict.fromkeys([LOCATE_MODEL, VISION_MODEL]):
         try:
             r = await run_in_threadpool(client.chat.completions.create, model=model, messages=[{"role": "user", "content": [
-                {"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": gurl, "detail": "high"}}]}])
+                {"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": gurl, "detail": "high"}}]
+                + [{"type": "image_url", "image_url": {"url": u, "detail": "low"}} for u in extra]}])
             txt = r.choices[0].message.content or ""
             m = re.search(r"\[.*\]", txt, re.S)
             out = []
