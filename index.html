@@ -691,7 +691,7 @@ var LIGHTS=[
  {e:"✨",n:"String lights",p:[15,30,50],f:function(){return fx(/String/)?"You picked it. A soft glow that plugs in":null}}];
 var ROOMS={
 living:[
- {e:"🎨",n:function(){return col().paint+" paint"},p:[90,90,120],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors"}},
+ {e:"🎨",n:function(){return col().paint+" paint"},p:[90,90,120],f:function(){return paintWhy("Matches your "+col().n.toLowerCase()+" colors")}},
  {e:"🧶",n:function(){return kp()?"Washable area rug, 8x10":"Area rug, 8x10"},p:[180,260,380],f:function(){return has("stay",/just freshen/)?null:(kp()?"Washable and stain-resistant for kids and pets":"Anchors the seating area")}},
  {e:"🪟",n:"Curtains and rod",p:[60,90,240],f:function(){return has("stay",/add a few new/)?null:"Softens the light and frames the windows"}},
  {e:"🖼️",n:"Framed art",p:[70,140,320],f:function(){return "Adds personality to bare walls"}},
@@ -709,7 +709,7 @@ living:[
  {e:"🙋",n:"Painter and setup help",p:[200,350,600],f:function(){var x=hireF();return x==1?"You said you would hire help for everything":null}},
  {e:"🙋",n:"Help with the big jobs",p:[100,175,300],f:function(){return hireF()==0.5?"You said you would hire help for some of it":null}}],
 office:[
- {e:"🎨",n:function(){return col().paint+" paint"},p:[40,40,40],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors"}},
+ {e:"🎨",n:function(){return col().paint+" paint"},p:[40,40,40],f:function(){return paintWhy("Matches your "+col().n.toLowerCase()+" colors")}},
  {e:"🧶",n:"Area rug",p:[120,200,300],f:function(){return has("stay",/just freshen/)?null:"Warms up the floor and quiets the room"}},
  {e:"💡",n:"Desk lamp and lighting",p:[50,120,120],f:function(){return "Better light for working"}},
  {e:"🪟",n:"Curtains",p:[60,100,100],f:function(){return has("stay",/add a few new/)?null:"Softens glare on your screens"}},
@@ -729,7 +729,7 @@ function bw(rx){return has("bwork",rx)||(has("bwork",/Not sure/)&&has("stay",/Re
 function anyBFix(){return /Vanity light|sconces by|Ceiling light|Lighted mirror|Recessed|Night light/.test(A_("fix"))}
 var PRO=". A pro installs it";
 ROOMS.bath=[
- {e:"🎨",n:function(){return col().paint+" bathroom paint (mildew-resistant)"},p:[45,60,80],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors and stands up to steam"}},
+ {e:"🎨",n:function(){return col().paint+" bathroom paint (mildew-resistant)"},p:[45,60,80],f:function(){return paintWhy("Matches your "+col().n.toLowerCase()+" colors and stands up to steam")}},
  LIGHTS[0],
  {e:"💡",n:"Vanity light bar",p:[60,120,250],f:function(){return fx(/Vanity light/)?WIRED:anyBFix()?null:"Even light at the mirror, no shadows on your face. Hardwired, so plan on an electrician"}},
  {e:"🕯️",n:"Wall sconces by the mirror, pair",p:[70,150,300],f:function(){return fx(/sconces by/)?WIRED:null}},
@@ -763,7 +763,7 @@ function isl(ti){return has("klay",/has an island/)||(kw(/Island/)&&!galley()&&t
 function anyKFix(){return /Pendant|Under-cabinet|Ceiling light|Recessed|Chandelier|Track/.test(A_("fix"))}
 function freshOnly(){return has("stay",/just freshen|add a few new/)}
 ROOMS.kitchen=[
- {e:"🎨",n:function(){return col().paint+" kitchen paint (scrubbable)"},p:[60,80,100],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors and wipes clean"}},
+ {e:"🎨",n:function(){return col().paint+" kitchen paint (scrubbable)"},p:[60,80,100],f:function(){return paintWhy("Matches your "+col().n.toLowerCase()+" colors and wipes clean")}},
  LIGHTS[0],
  {e:"🏮",n:"Pendant lights",p:[80,180,400],f:function(ti){return fx(/Pendant/)?WIRED:(!anyKFix()&&isl(ti))?"Light over the island where you work. Hardwired, so plan on an electrician":null}},
  {e:"🔦",n:"Under-cabinet LED lights",p:[40,90,180],f:function(){return fx(/Under-cabinet/)?"You picked it. Plug-in kits need no electrician":anyKFix()?null:"Lights the counters where you chop and cook. Plug-in kits need no electrician"}},
@@ -799,7 +799,7 @@ ROOMS.kitchen=[
 /* ===== DINING ROOM ===== */
 function seats(){return has("who",/Guests/)?6:4}
 ROOMS.dining=[
- {e:"🎨",n:function(){return col().paint+" paint"},p:[70,70,100],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors"}},
+ {e:"🎨",n:function(){return col().paint+" paint"},p:[70,70,100],f:function(){return paintWhy("Matches your "+col().n.toLowerCase()+" colors")}},
  {e:"🔆",n:"Chandelier or pendant over the table",p:[80,200,450],f:function(){return anyFix()?null:"The one light every dining table needs. Hardwired, so plan on an electrician"}},
  {e:"🍽️",n:function(){return "Dining table for "+seats()},p:[200,500,1200],asm:1,f:function(){return has("stay",/Replace most|Start fresh/)||has("goal",/Work better/)?"Sized for "+seats()+" people":null}},
  {e:"🪑",n:function(){return "Dining chairs, set of "+seats()},p:[160,400,900],asm:1,f:function(){return has("stay",/Keep the big|Replace most|Start fresh/)?"Comfortable seats for "+seats():null}},
@@ -820,7 +820,7 @@ function bedSet(){return has("bed",/Two bunk/)?{k:"2bunk",n:"Two bunk beds",kn:"
 function bedP(base){var m=bedSet().m;return base.map(function(v){return v?Math.round(v*m/10)*10:0})}
 function bedName(){return bedSet().n}
 ROOMS.bedroom=[
- {e:"🎨",n:function(){return col().paint+" paint"},p:[70,70,100],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors"}},
+ {e:"🎨",n:function(){return col().paint+" paint"},p:[70,70,100],f:function(){return paintWhy("Matches your "+col().n.toLowerCase()+" colors")}},
  {e:"🪔",n:"Bedside lamps, pair",p:[50,110,220],f:function(){return anyFix()?null:"Soft light for reading in bed. Plugs in"}},
  {e:"🛏️",n:function(){var n=bedSet().sl;return n>1?"Bedding sets for "+n+" beds":"Bedding set (duvet, sheets, pillows)"},get p(){var n=bedSet().sl;return [80*n,170*n,350*n]},f:function(){return "The fastest way to change how the bed looks"}},
  {e:"🛏️",n:function(){return bedName()},get p(){return bedP([150,350,800])},asm:1,f:function(){return has("stay",/Replace most|Start fresh/)?"You chose to replace most things":has("bed",/Two|Bunk/)?"Fits the bed setup you picked":null}},
@@ -840,7 +840,7 @@ ROOMS.bedroom=[
 /* ===== KIDS' ROOM ===== */
 function baby(){return has("age",/Baby/)}
 ROOMS.kids=[
- {e:"🎨",n:function(){return col().paint+" washable paint"},p:[60,60,90],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors and wipes clean"}},
+ {e:"🎨",n:function(){return col().paint+" washable paint"},p:[60,60,90],f:function(){return paintWhy("Matches your "+col().n.toLowerCase()+" colors and wipes clean")}},
  {e:"🌙",n:"Kid-friendly lamp and a night light",p:[40,80,150],f:function(){return anyFix()?null:"Bright for play, soft for bedtime. Plugs in"}},
  {e:"🛏️",n:function(){var n=bedSet().sl;return n>1?"Kids' bedding sets for "+n+" beds":"Kids' bedding set"},get p(){var n=bedSet().sl;return [60*n,120*n,220*n]},f:function(){return baby()?null:"Easy to wash, fun to pick"}},
  {e:"🍼",n:"Crib",p:[150,300,600],asm:1,f:function(){return baby()&&!has("stay",/just freshen|add a few/)?"A safe place to sleep":null}},
@@ -859,7 +859,7 @@ ROOMS.kids=[
 /* ===== BASEMENT ===== bu(x): planned use (Not sure = TV and hanging out) */
 function bu(rx){return has("buse",rx)||(has("buse",/Not sure/)&&rx.test("TV and hanging out"))}
 ROOMS.basement=[
- {e:"🎨",n:function(){return col().paint+" paint (mold-resistant)"},p:[80,80,110],f:function(){return has("stay",/add a few new/)?null:"Matches your "+col().n.toLowerCase()+" colors and handles basement damp"}},
+ {e:"🎨",n:function(){return col().paint+" paint (mold-resistant)"},p:[80,80,110],f:function(){return paintWhy("Matches your "+col().n.toLowerCase()+" colors and handles basement damp")}},
  {reno:function(ti){return ti>0},e:"🔆",n:function(ti){return ["Plug-in LED lamps for dark corners","Flush ceiling lights","Recessed lights"][ti]},p:[60,250,900],f:function(ti){return anyFix()?null:["Basements are dark. These plug in, no electrician","Light the whole room evenly"+PRO+" (electrician)","Clean, bright light everywhere"+PRO+" (electrician)"][ti]}},
  {e:"💨",n:"Dehumidifier",p:[180,220,300],f:function(){return "Basements get damp. This keeps it fresh and protects new things"}},
  {e:"🟫",n:"Interlocking carpet tiles",p:[200,0,0],f:function(){return freshOnly()?null:"A warmer floor you can lay yourself"}},
@@ -977,6 +977,7 @@ function locate(gk,t){var G=gen[gk];if(!API_URL||!G||!G.src||G.loc)return;G.loc=
    G.crops=cr;G.loc=2;if(S[i]&&S[i].t=="res"){var y=scrollY;render();scrollTo(0,y)}};im.src=G.src}).catch(function(){G.loc=2})}
 function roomName(){var r=(a.room||[])[0]||"room";return r=="Other"&&a.rnote?a.rnote:r}
 function wishTxt(){return (a.goal||[]).indexOf("Other")>=0?(a.gnote||""):""}
+function paintWhy(w){if(!has("stay",/add a few new/))return w;return iss(/walls/)?"Your walls are scuffed. Fresh paint finishes the job":"Optional. The biggest change for the money; untick it if you’d rather not paint"}
 function sizeTxt(){var l=parseFloat(dims.l),w=parseFloat(dims.w),c=parseFloat(dims.c);if(!(l>0&&w>0))return "";return "about "+l+" by "+w+" feet"+(c>0?", with "+(/^(8|11|18)(\.|$)/.test(String(c))?"an ":"a ")+c+"-foot ceiling":"")}
 function roomForm(t,blob){var f=new FormData();f.append("size",sizeTxt());f.append("image",blob,"room.jpg");f.append("room",roomName());f.append("wish",wishTxt());f.append("look",LOOKN[t]);f.append("remove",drops.join(", "));f.append("swap",swaps.map(function(w){return w[0]+" replaced by "+w[1]}).join(", "));f.append("issues",(a.issues||[]).filter(function(v){return !/^Nothing/.test(v)}).join(", "));f.append("style",stys().join(" mixed with ")||sty1());f.append("color",colorSel>=0?CATALOG.colors[colorSel].n:"");f.append("items",planOf(t).items.filter(function(x){return x.e!="🙋"}).map(function(x){var s=styleSel[x.n];return (s&&!/plants/i.test(s)?s+" ":"")+x.n}).concat(xnames()).join(", "));return f}
 /* ===== CORNERS: redesign the other photos on request, matched to the main picture ===== */
