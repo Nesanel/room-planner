@@ -202,8 +202,10 @@ async def locate(request: Request, image: UploadFile = File(...), items: str = F
     prompt = ("This photo of a room has a yellow grid drawn on it. Rows are letters A, B, C... from the top; columns are numbers 1, 2, 3... from the left. "
               "Here is a numbered shopping list:\n" + listing + "\n\n"
               "For each list item you can clearly see in the photo, name the grid cells it covers: the top-left cell and the bottom-right cell of the item. "
+              "Also say in 1 to 4 words what is actually in those cells, and whether you are sure. Only answer for items you are sure about: a wrong spot is "
+              "worse than none. Each item must be a different object in a different spot; never give two items the same spot. "
               "Skip items you cannot see as an object (like paint, bulbs, or services). Never guess. If there are several, pick the clearest one. "
-              'Reply ONLY with JSON like [{"i": 0, "from": "B2", "to": "C4"}].')
+              'Reply ONLY with JSON like [{"i": 0, "from": "B2", "to": "C4", "what": "white bookshelf", "sure": true}].')
     state["id_total"] += 1; state["id_ip"][ip] += 1
     def cell(s):
         m = re.match(r"\s*([A-Za-z])\s*(\d+)", str(s or ""))
@@ -218,16 +220,45 @@ async def locate(request: Request, image: UploadFile = File(...), items: str = F
             m = re.search(r"\[.*\]", txt, re.S)
             out = []
             for o in (json.loads(m.group(0)) if m else []):
-                i, a, b = int(o.get("i", -1)), cell(o.get("from")), cell(o.get("to"))
-                if 0 <= i < len(names) and a and b:
-                    r0, r1 = sorted((a[0], b[0])); c0, c1 = sorted((a[1], b[1]))
-                    out.append({"i": i, "box": [r0 * 1000 / ROWS, c0 * 1000 / COLS, (r1 + 1) * 1000 / ROWS, (c1 + 1) * 1000 / COLS]})
+                if not isinstance(o, dict): continue
+                try: i = int(o.get("i", -1))
+                except Exception: continue
+                a, b = cell(o.get("from")), cell(o.get("to"))
+                if not (0 <= i < len(names) and a and b): continue
+                if o.get("sure") is False or str(o.get("sure")).lower() == "false": continue  # the model itself isn't sure
+                if o.get("what") and not same_thing(names[i], str(o.get("what"))): continue  # it marked something else
+                r0, r1 = sorted((a[0], b[0])); c0, c1 = sorted((a[1], b[1]))
+                bx = [r0 * 1000 / ROWS, c0 * 1000 / COLS, (r1 + 1) * 1000 / ROWS, (c1 + 1) * 1000 / COLS]
+                if (bx[2] - bx[0]) * (bx[3] - bx[1]) > 450_000: continue  # covers almost half the picture: not a real close-up
+                out.append({"i": i, "box": bx})
+            out = [x for x in out if not any(y is not x and y["i"] != x["i"] and overlap(x["box"], y["box"]) > 0.6 for y in out)]  # two items, one spot: show neither
             return {"boxes": out, "model": model}
         except Exception as e:
             print(f"locate failed (model={model}): {type(e).__name__}: {e}", flush=True)
     state["id_total"] -= 1; state["id_ip"][ip] -= 1
     raise HTTPException(502, "Could not look at the picture. Please try again.")
 
+
+SAME = [{"shelf", "shelve", "bookshelf", "bookcase", "shelving", "shelves"}, {"lamp", "light", "lighting", "fixture", "chandelier", "pendant", "sconce"},
+        {"sofa", "couch", "loveseat", "sectional"}, {"rug", "carpet"}, {"curtain", "drape", "drapes", "curtains", "panel"}, {"plant", "plants", "greenery", "planter"},
+        {"art", "print", "painting", "artwork", "picture", "frame", "framed", "poster"}, {"chair", "armchair", "seat", "stool"}, {"pillow", "cushion", "throw"},
+        {"table", "desk", "nightstand"}, {"blind", "shade", "shades", "blinds"}, {"basket", "bin", "bins", "baskets", "storage"}, {"mirror"}, {"bed", "headboard", "bunk"}]
+def _words(t):
+    out = set()
+    for w in re.findall(r"[a-z]+", (t or "").lower()):
+        if len(w) < 3 or w in {"and", "the", "with", "for", "set", "new", "small", "large", "big", "white", "black", "wood", "wooden"}: continue
+        out.add(w[:-1] if w.endswith("s") and len(w) > 4 else w)
+    return out
+def same_thing(name, what):
+    """True if what the AI says it marked plausibly is the list item (shared word or a known synonym)."""
+    a, b = _words(name), _words(what)
+    if a & b: return True
+    return any(a & g and b & g for g in SAME)
+def overlap(p, q):
+    """Share of the smaller box covered by the other one."""
+    h = max(0, min(p[2], q[2]) - max(p[0], q[0])); w = max(0, min(p[3], q[3]) - max(p[1], q[1]))
+    small = min((p[2] - p[0]) * (p[3] - p[1]), (q[2] - q[0]) * (q[3] - q[1])) or 1
+    return h * w / small
 
 def grid_photo(im):
     """Draws a labeled yellow grid (rows A, B, C... columns 1, 2, 3...) so the model can name where things are."""
