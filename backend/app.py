@@ -46,7 +46,7 @@ def health():
 
 @app.post("/redesign")
 async def redesign(request: Request, image: UploadFile = File(...), room: str = Form("room"), look: str = Form("makeover"),
-                   style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form(""), swap: str = Form(""), size: str = Form(""),
+                   style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form(""), swap: str = Form(""), size: str = Form(""), wish: str = Form(""),
                    ref: Optional[UploadFile] = File(None)):
     """Makes the new picture. With `ref` (the finished main picture), redesigns another corner so it matches the same room."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
@@ -81,6 +81,7 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
              "arrangement from the second image on another wall, and do not copy its layout or viewpoint. ") if refjpg else ""
     prompt = (match + f"Redesign this {clean(room, 40)} as a {clean(look, 60)}. "
               + (f"The room is {clean(size, 80)}. " if size else "")
+              + (f"In their own words, they also want: {clean(wish, 120)}. " if wish else "")
               + "Keep it livable: leave clear walkways (about 3 feet) and do not crowd the room. Only place a new piece of furniture where the photo shows real empty floor or wall space for it; if a listed piece has no room, leave it out instead of squeezing it in. "
               + (f"Style: {clean(style, 80)}. " if style else "")
               + (f"Color scheme: {clean(color, 60)}. " if color else "")
@@ -259,7 +260,7 @@ def grid_photo(im):
 
 @app.post("/advise")
 async def advise(request: Request, image: UploadFile = File(...), room: str = Form("room"), style: str = Form(""),
-                 color: str = Form(""), keep: str = Form(""), issues: str = Form(""), size: str = Form(""),
+                 color: str = Form(""), keep: str = Form(""), issues: str = Form(""), size: str = Form(""), wish: str = Form(""),
                  more: Optional[List[UploadFile]] = File(None)):
     """Looks at the person's real room photo and suggests what to replace, remove or add, each with a short reason."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
@@ -297,6 +298,7 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
               "\"replace\" (a visible item that doesn't fit, with what to get instead), \"remove\" (a visible item that crowds, clutters or clashes), "
               "or \"add\" (something missing that would help). Base every replace and remove ONLY on what you can clearly see in the FIRST (gridded) photo; never guess. "
               + (f"The room is {clean(size, 80)}. " if size else "")
+              + (f"In their own words, they also want: {clean(wish, 120)}. " if wish else "")
               + (f"The {len(extra)} photo(s) after the first show other angles of the same room: use them only to judge how much space there is. " if extra else "")
               + "Think about space: only suggest adding furniture where there is clearly room for it with walkways of about 3 feet; in a tight room, prefer removing or replacing with something smaller. "
               "Give a concrete design reason: size or scale, fit with the style or colors, crowding, walkways, balance, light. "
