@@ -289,6 +289,10 @@ def grid_photo(im):
     return "data:image/jpeg;base64," + base64.b64encode(gb.getvalue()).decode(), box
 
 
+# Everyday loose things the advice must never tell people to remove or replace (backup for the prompt; the page has the same list).
+LOOSE = re.compile(r"\b(laundry(?! (basket|hamper))|clothes|clothing|shoes|socks|towels on|bags|backpacks?|dishes|plates|cups|mugs|bottles|papers?|mail|documents?|"
+                   r"books|magazines?|toys|cables|cords|wires|chargers?|trash|garbage|cardboard|moving boxes|clutter|cluttered|mess|messy|piles?( of)?|stuff|items on)\b", re.I)
+
 @app.post("/advise")
 async def advise(request: Request, image: UploadFile = File(...), room: str = Form("room"), style: str = Form(""),
                  color: str = Form(""), keep: str = Form(""), issues: str = Form(""), size: str = Form(""), wish: str = Form(""),
@@ -325,6 +329,9 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
               + (f"Their color scheme: {clean(color, 60)}. " if color else "")
               + (f"They plan to keep: {clean(keep, 300)}. Do not suggest replacing or removing those. " if keep else "")
               + (f"They said these bother them: {clean(issues, 300)}. Where you can see them, give practical advice on those first. " if issues else "")
+              + "Only suggest replacing or removing furniture, lights, rugs, curtains, blinds, mirrors, wall art, plants and larger decor. "
+              "Never suggest removing, moving or tidying everyday loose things that just happen to be lying around (laundry, clothes, shoes, bags, dishes, papers, mail, "
+              "books, toys, cables, trash, boxes, general clutter or mess): that is tidying up, not a makeover, so ignore them completely. "
               + "Give at most 6 suggestions, most helpful first. Each is one of: "
               "\"replace\" (a visible item that doesn't fit, with what to get instead), \"remove\" (a visible item that crowds, clutters or clashes), "
               "or \"add\" (something missing that would help). Base every replace and remove ONLY on what you can clearly see in the FIRST (gridded) photo; never guess. "
@@ -354,6 +361,7 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
                 thing, why, inst = clean(str(o.get("thing", "")), 40).strip(), clean(str(o.get("why", "")), 140).strip(), clean(str(o.get("instead", "")), 50).strip()
                 if kind not in ("replace", "remove", "add") or not thing or not why: continue
                 if kind in ("replace", "add") and not inst: continue
+                if kind in ("replace", "remove") and LOOSE.search(thing): continue  # laundry, dishes, clutter...: tidying, not a makeover
                 try: price = max(0, min(5000, int(float(o.get("price") or 0))))
                 except Exception: price = 0
                 b = box(o.get("from"), o.get("to")) if kind != "add" else None

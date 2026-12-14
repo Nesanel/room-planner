@@ -923,6 +923,7 @@ function pk1(p){return p.length+":"+p.slice(-16)}
 function detKey(){return pics.map(pk1).join("|")}
 /* "Chair" and "Chairs" are the same thing: compare words without their plural ending */
 function nk(x){return String(x).toLowerCase().trim().split(/\s+/).map(function(w){return w.length<4?w:w.replace(/ies$/,"y").replace(/ves$/,"f").replace(/sses$/,"ss").replace(/(ch|sh|x)es$/,"$1").replace(/([^s])s$/,"$1")}).join(" ")}
+var LOOSE=/\b(laundry(?! (basket|hamper))|clothes|clothing|shoes|socks|towels on|bags|backpacks?|dishes|plates|cups|mugs|bottles|papers?|mail|documents?|books|magazines?|toys|cables|cords|wires|chargers?|trash|garbage|cardboard|moving boxes|clutter|cluttered|mess|messy|piles?( of)?|stuff|items on)\b/i; // advice never says remove/replace these: tidying, not a makeover
 var SMALLTHING=/^(documents?|papers?|files?|mail|books?|magazines?|box(es)?|toolbox(es)?|tools?|globes?|cables?|cords?|wires?|clothes|clothing|laundry|bags?|backpacks?|shoes|toys?|remote|phone|laptops?|keyboards?|mouse|cups?|mugs?|bottles?|cans?|trash|bins? of .*)$/i;
 var SAMENAME=[[/^(the )?(ceiling |overhead )?(light|lights|lighting)( fixtures?)?$|^(ceiling |overhead )?light fixtures?$|^lighting fixtures?$/i,"Light fixture"],[/^(couch|couches|sofa|sofas)$/i,"Sofa"],[/^(tv|tvs|television|televisions)$/i,"TV"],[/^(rug|rugs|area rug|area rugs)$/i,"Rug"],[/^(curtain|curtains|drapes|drapery)$/i,"Curtains"]];
 function canon(x){x=String(x).trim();for(var k=0;k<SAMENAME.length;k++)if(SAMENAME[k][0].test(x))return SAMENAME[k][1];return x}
@@ -1068,7 +1069,7 @@ function getAdvice(force){var k=advKey();if(!API_URL||!pics.length||(adv[k]&&(ad
   var others=pics.slice(1,4),addMore=function(n,cb){if(n>=others.length)return cb();shrink(others[n],function(b2){if(b2)f.append("more",b2,"angle"+(n+2)+".jpg");addMore(n+1,cb)})};
   addMore(0,function(){fetch(API_URL+"/advise",{method:"POST",body:f,signal:ac&&ac.signal}).then(function(r){clearTimeout(tm);return r}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){
    if(!o.ok||!o.j||!o.j.tips){done({err:(o.j&&o.j.detail)||"Something went wrong. Please try again."});return}
-   var tips=o.j.tips,im=new Image();im.onload=function(){tips.forEach(function(t){if(t.box)t.crop=cropSq(im,t.box)});done({tips:tips,dec:{}})};im.onerror=function(){done({tips:tips,dec:{}})};im.src=pics[0]
+   var tips=o.j.tips.filter(function(t){return !(t.kind!="add"&&LOOSE.test(t.thing||""))}),im=new Image();im.onload=function(){tips.forEach(function(t){if(t.box)t.crop=cropSq(im,t.box)});done({tips:tips,dec:{}})};im.onerror=function(){done({tips:tips,dec:{}})};im.src=pics[0]
   }).catch(function(e){clearTimeout(tm);done({err:e&&e.name=="AbortError"?"This is taking longer than usual.":"Could not reach the server. Please try again."})})})})}
 function decide(n,v){var A=adv[advKey()];if(!A||!A.tips)return;var t=A.tips[n];if(!t)return;
  extras=extras.filter(function(x){return !(x.adv&&x[1]==t.instead)});drops=drops.filter(function(d){return d!=t.thing});swaps=swaps.filter(function(w){return w[0]!=t.thing});
