@@ -1049,7 +1049,7 @@ var helpOpen="";
    GA_ID: your Google Analytics 4 Measurement ID, like "G-ABC123XYZ" (it is public, not a secret).
    AFF: per store. Amazon uses a tag ("yourname-20"). Impact or CJ stores use a "wrap" link from
    their dashboard that ends in "?u=" (the store link is added after it). */
-var GA_ID="";
+var GA_ID="G-WH2BCBEZ8V";
 var AFF={amazon:{tag:""},walmart:{wrap:""},target:{wrap:""},homedepot:{wrap:""},lowes:{wrap:""},wayfair:{wrap:""},etsy:{wrap:""}};
 document.addEventListener("click",function(e){var l=e.target.closest&&e.target.closest("a[href]");if(!l)return;var k=l.getAttribute("data-store")||storeOf(l.href);if(k)track("store_click",{store:k,item:(l.getAttribute("data-item")||"").slice(0,60),page:S[i]&&S[i].k})},true);
 var STOREKEY={"Amazon":"amazon","Wayfair":"wayfair","Target":"target","Home Depot":"homedepot","Lowe’s":"lowes","Etsy":"etsy","Walmart":"walmart"};
