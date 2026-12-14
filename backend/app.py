@@ -83,7 +83,9 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
     prompt = (match + f"Redesign this {clean(room, 40)} as a {clean(look, 60)}. "
               + (f"The room is {clean(size, 80)}. " if size else "")
               + (f"In their own words, they also want: {clean(wish, 120)}. " if wish else "")
-              + "Keep it livable: leave clear walkways (about 3 feet) and do not crowd the room. Only place a new piece of furniture where the photo shows real empty floor or wall space for it; if a listed piece has no room, leave it out instead of squeezing it in. "
+              + "Keep it livable: leave clear walkways (about 3 feet) and do not crowd the room. "
+              "Never place furniture or plants at the top or bottom of stairs, on a landing, in front of or beside a doorway or open passage to another room, or in the path people walk between stairs, doors and openings; an empty-looking spot there is a walkway, not free space. "
+              "Only place a new piece of furniture where the photo shows real empty floor or wall space for it; if a listed piece has no room, leave it out instead of squeezing it in. "
               + (f"Style: {clean(style, 80)}. " if style else "")
               + (f"Color scheme: {clean(color, 60)}. " if color else "")
               + (f"Include: {clean(items, 600)}. Those are the only new pieces: do not add any other new furniture, lamps, rugs, art or decor that is not on this list. " if items else "")
@@ -363,7 +365,8 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
               + (f"The room is {clean(size, 80)}. " if size else "")
               + (f"In their own words, they also want: {clean(wish, 120)}. " if wish else "")
               + (f"The {len(extra)} photo(s) after the first show other angles of the same room: use them only to judge how much space there is. " if extra else "")
-              + "Think about space: only suggest adding furniture where there is clearly room for it with walkways of about 3 feet; in a tight room, prefer removing or replacing with something smaller. "
+              + "Think about space: only suggest adding furniture where there is clearly room for it with walkways of about 3 feet. Never place furniture or plants at the top or bottom of stairs, on a landing, in front of or beside a doorway or open passage to another room, or in the path people walk between stairs, doors and openings; an empty-looking spot there is a walkway, not free space. "
+              "In a tight room, prefer removing or replacing with something smaller. "
               "Give a concrete design reason: size or scale, fit with the style or colors, crowding, walkways, balance, light. "
               "Be kind and plain: no jargon, no insults about the person's taste. Never comment on people, pets, photos of people, or religious or personal items. "
               "Fields: kind; thing (what you see, 1 to 3 words); why (one short sentence, at most 14 words); "
