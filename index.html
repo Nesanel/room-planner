@@ -447,7 +447,7 @@ function jmOpen(){var h='<div class="sheet" role="dialog" aria-label="Jump to a 
   if(e.target==d||e.target.closest("[data-jmx]"))jmClose()})}
 function jmClose(){var d=document.getElementById("jm");if(d)d.remove();document.body.style.overflow=""}
 nx.onclick=function(){if(S[i].t=="fb"&&!fbDone){sendFb();return}if(S[i].t=="fb"){resetAll()}else if(i==0&&sd){resetAll();i=1}else if(ret!=null){i=ret;ret=null}else{i++;while(i<S.length-1&&sk(i))i++}render()};
-bk.onclick=function(){if(ret!=null){i=ret;ret=null;render()}else if(i>0){i--;while(i>0&&sk(i))i--;render()}};
+bk.onclick=function(){if(shopOpen){shopOpen=false;render();scrollTo(0,0);return}if(ret!=null){i=ret;ret=null;render()}else if(i>0){i--;while(i>0&&sk(i))i--;render()}};
 var sd=null;try{sd=JSON.parse(localStorage.getItem("rp"));if(sd&&!(sd.i>=1&&sd.a&&sd.a.room))sd=null}catch(x){sd=null}
 function small(src,max,cb){var im=new Image();im.onload=function(){var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);try{cb(c.toDataURL("image/jpeg",0.85))}catch(x){cb(src)}};im.onerror=function(){cb(null)};im.src=src}
 function mainChanged(){lastGen=null;autoDone={};det={};try{localStorage.removeItem("rpg")}catch(x){}}
@@ -1055,7 +1055,7 @@ function shopUI(){col();var L=shopList(),G=gen[gkey(tier)],CR=(G&&G.crops)||{},T
  L.forEach(function(x){var g=!!got[x.n],S=shopLink(x.n),IP=x.iss&&ipics[x.iss]&&ipics[x.iss][0],im=IP||CR[x.n];
   h+='<div class="item shopi'+(g?' got':'')+'">'+(im?'<img class="sq crop" src="'+im+'" alt="'+esc(x.n)+'">':'<div class="sq emo">'+x.e+'</div>')+'<div class="m"><b>'+esc(x.n)+'</b><small style="display:block;color:var(--mute)">'+$f(x.p)+'</small></div><div class="r shopb"><a class="buyb" href="'+S[1]+'" target="_blank" rel="noopener sponsored">'+(HIRE.test(x.n)?"🙋 ":"🛒 ")+S[0]+'</a><button class="pillb" data-got="'+esc(x.n)+'" aria-pressed="'+g+'">'+(g?"✓ Bought":"Bought?")+'</button></div></div>'});
  if(N==L.length&&L.length)h+='<div class="tip"><span>🎉</span><div><b>You have every piece.</b> Enjoy your new room!</div></div>';
- return h+'<p class="note" style="margin-top:12px">Renovation projects aren’t in this list. They’re on the plan page, under Renovation projects.</p><div style="text-align:center;margin:10px 0"><button class="btn ghost" data-shopx="1">← Back</button></div>'}
+ return h+'<p class="note" style="margin-top:12px">Renovation projects aren’t in this list. They’re on the plan page, under Renovation projects.</p>'}
 /* ===== ADVICE: what to replace, remove or add in the person's real room, with reasons (server /advise) ===== */
 var adv={},colOpen=false,drops=[],swaps=[];
 function advKey(){return pkey()+"|"+(a.style||[]).join(",")+"|"+colorSel}
