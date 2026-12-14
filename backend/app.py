@@ -317,7 +317,7 @@ TIDY_WHY = re.compile(r"\b(clutter on|mess|messy|tidy|tidying|declutter|put away
 @app.post("/advise")
 async def advise(request: Request, image: UploadFile = File(...), room: str = Form("room"), style: str = Form(""),
                  color: str = Form(""), keep: str = Form(""), issues: str = Form(""), size: str = Form(""), wish: str = Form(""),
-                 gone: str = Form(""), more: Optional[List[UploadFile]] = File(None)):
+                 gone: str = Form(""), unsure: str = Form(""), more: Optional[List[UploadFile]] = File(None)):
     """Looks at the person's real room photo and suggests what to replace, remove or add, each with a short reason."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
         raise HTTPException(403, "Access code needed.")
@@ -348,6 +348,8 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
               "(rows A, B, C... from the top; columns 1, 2, 3... from the left). "
               + (f"They want this style: {clean(style, 80)}. " if style else "")
               + (f"Their color scheme: {clean(color, 60)}. " if color else "")
+              + (f"They are not sure what to do with: {clean(unsure, 300)}. Give your advice on those pieces first: suggest moving, replacing or removing one "
+                 "only if it really helps the room; if one is fine as it is, say nothing about it. " if unsure else "")
               + (f"They plan to keep: {clean(keep, 300)}. Do not suggest replacing or removing those. " if keep else "")
               + (f"They are already getting rid of: {clean(gone, 300)}. Those are leaving: never mention them, never suggest anything that goes with, decorates or builds on them, "
                  "and don't suggest removing or replacing them. You may suggest adding something to fill the space they leave. " if gone else "")
