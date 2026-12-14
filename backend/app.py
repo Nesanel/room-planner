@@ -1,7 +1,7 @@
 """Room planner image server.
 Receives a room photo + the chosen look, asks the image service for a redesigned photo, sends it back.
 The secret key lives ONLY in the OPENAI_API_KEY environment variable on the host. Never put it in this file."""
-import os, re, time, base64, io, json, collections
+import os, re, time, base64, io, json, collections, hmac
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Optional, List
@@ -18,6 +18,7 @@ VISION_MODEL = os.environ.get("OPENAI_VISION_MODEL", "gpt-4o-mini")        # loo
 MAX_ID_PER_IP = int(os.environ.get("MAX_ID_PER_IP_PER_DAY", "40"))
 MAX_ID_PER_DAY = int(os.environ.get("MAX_ID_PER_DAY", "300"))
 ACCESS_CODE = os.environ.get("ACCESS_CODE", "")                          # optional: only people who know it can use it
+OWNER_CODE = os.environ.get("OWNER_CODE", "")  # the owner's testing pass (set only in Render, never in code): skips the per-person limits, not the whole-app caps
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=[ALLOWED_ORIGIN], allow_methods=["GET", "POST"], allow_headers=["*"])
@@ -33,9 +34,13 @@ def new_day():
     if state["day"] != today:
         state.update(day=today, total=0, ip=collections.defaultdict(int), id_total=0, id_ip=collections.defaultdict(int))
 
-def check_limits(ip):
+def is_owner(request):
+    code = request.headers.get("x-owner", "")
+    return bool(OWNER_CODE) and bool(code) and hmac.compare_digest(code, OWNER_CODE)
+
+def check_limits(ip, owner=False):
     new_day()
-    if state["ip"][ip] >= MAX_PER_IP:
+    if not owner and state["ip"][ip] >= MAX_PER_IP:
         raise HTTPException(429, f"That’s your {MAX_PER_IP} free room pictures for today. Your plan and shopping list still work. Come back tomorrow for more pictures.")
     if state["total"] >= MAX_PER_DAY:
         raise HTTPException(429, "We’ve made all the room pictures we can for today. Your plan and shopping list still work. Please try again tomorrow.")
@@ -53,7 +58,7 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
         raise HTTPException(403, "Access code needed.")
     ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host)
-    check_limits(ip)
+    check_limits(ip, is_owner(request))
     raw = await image.read()
     if len(raw) > 8_000_000:
         raise HTTPException(413, "Photo is too large.")
@@ -124,7 +129,7 @@ async def identify(request: Request, image: UploadFile = File(...), room: str = 
         raise HTTPException(403, "Access code needed.")
     ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host)
     new_day()
-    if state["id_total"] >= MAX_ID_PER_DAY or state["id_ip"][ip] >= MAX_ID_PER_IP:
+    if state["id_total"] >= MAX_ID_PER_DAY or (state["id_ip"][ip] >= MAX_ID_PER_IP and not is_owner(request)):
         raise HTTPException(429, "Daily limit reached. Please try again tomorrow.")
     raw = await image.read()
     if len(raw) > 8_000_000:
@@ -170,7 +175,7 @@ async def locate(request: Request, image: UploadFile = File(...), items: str = F
         raise HTTPException(403, "Access code needed.")
     ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host)
     new_day()
-    if state["id_total"] >= MAX_ID_PER_DAY or state["id_ip"][ip] >= MAX_ID_PER_IP:
+    if state["id_total"] >= MAX_ID_PER_DAY or (state["id_ip"][ip] >= MAX_ID_PER_IP and not is_owner(request)):
         raise HTTPException(429, "Daily limit reached. Please try again tomorrow.")
     try:
         names = [clean(str(n), 60) for n in json.loads(items)][:20]
@@ -323,7 +328,7 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
         raise HTTPException(403, "Access code needed.")
     ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host)
     new_day()
-    if state["id_total"] >= MAX_ID_PER_DAY or state["id_ip"][ip] >= MAX_ID_PER_IP:
+    if state["id_total"] >= MAX_ID_PER_DAY or (state["id_ip"][ip] >= MAX_ID_PER_IP and not is_owner(request)):
         raise HTTPException(429, "That’s all the room advice we can give today. Your plan and shopping list still work. Please try again tomorrow.")
     raw = await image.read()
     if len(raw) > 8_000_000:
