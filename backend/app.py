@@ -295,7 +295,7 @@ def grid_photo(im):
 
 
 # Everyday loose things the advice must never tell people to remove or replace (backup for the prompt; the page has the same list).
-LOOSE = re.compile(r"\b(laundry(?! (basket|hamper))|clothes|clothing|shoes|socks|towels on|bags|backpacks?|dishes|plates|cups|mugs|bottles|papers?|mail|documents?|"
+LOOSE = re.compile(r"\b(laundry(?! (basket|hamper))|clothes|clothing|shoes|socks|towels on|bags?(?! chair)|backpacks?|dishes|plates|cups|mugs|bottles|papers?|mail|documents?|"
                    r"books|magazines?|toys|cables|cords|wires|chargers?|trash|garbage|cardboard|moving boxes|clutter|cluttered|mess|messy|piles?( of)?|stuff|items on)\b", re.I)
 
 _SKIP = {"and", "the", "with", "small", "large", "big", "old", "new", "white", "black", "wood", "wooden", "light", "lights"}
@@ -306,6 +306,11 @@ def gone_hit(kind, thing, why, gw):
     """Tip about something they are getting rid of: replacing/removing/moving it, or an add that builds on it ("pillows for the beanbag"). Same rule as the page's goneHit()."""
     if not gw: return False
     return bool(_kw(why if kind == "add" else thing) & gw)
+
+# A "remove" tip about something sitting on furniture or the floor ("Basket on chair"), or whose reason is tidying ("clutter on chair"),
+# is about loose stuff, not the room. Same rule as the page's tidyTip().
+ON_THING = re.compile(r"\b(on|atop|under) (the |a |top of (the |a )?)?(?!wall|walls|ceiling|window|windows|door|mantel)[a-z]+", re.I)
+TIDY_WHY = re.compile(r"\b(clutter on|mess|messy|tidy|tidying|declutter|put away|lying|loose|pile|piled)\b", re.I)
 
 @app.post("/advise")
 async def advise(request: Request, image: UploadFile = File(...), room: str = Form("room"), style: str = Form(""),
@@ -346,8 +351,10 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
                  "and don't suggest removing or replacing them. You may suggest adding something to fill the space they leave. " if gone else "")
               + (f"They said these bother them: {clean(issues, 300)}. Where you can see them, give practical advice on those first. " if issues else "")
               + "Only suggest replacing or removing furniture, lights, rugs, curtains, blinds, mirrors, wall art, plants and larger decor. "
-              "Never suggest removing, moving or tidying everyday loose things that just happen to be lying around (laundry, clothes, shoes, bags, dishes, papers, mail, "
-              "books, toys, cables, trash, boxes, general clutter or mess): that is tidying up, not a makeover, so ignore them completely. "
+              "Never suggest removing, moving or tidying everyday loose things that just happen to be lying around (laundry, clothes, shoes, bags, baskets or boxes sitting on "
+              "chairs, tables or the floor, dishes, papers, mail, books, toys, cables, trash, general clutter or mess): anything a person would simply pick up and put away "
+              "is not part of the room. That is tidying up, not a makeover, so ignore those things completely, as if they were not in the photo. "
+              "A remove suggestion is only for a real piece of furniture, a light, a rug, curtains or larger decor that the room would be better without. "
               + "Give at most 6 suggestions, most helpful first. Each is one of: "
               "\"replace\" (a visible item that doesn't fit, with what to get instead), \"remove\" (a visible item that crowds, clutters or clashes), "
               "\"move\" (a visible piece that is staying but would make better use of the space somewhere else in this room, for example to open up a walkway, "
@@ -382,7 +389,8 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
                 if kind not in ("replace", "remove", "add", "move") or not thing or not why: continue
                 if kind in ("replace", "add", "move") and not inst: continue
                 if gone_hit(kind, thing, why, gw): continue  # about something they're getting rid of
-                if kind in ("replace", "remove") and LOOSE.search(thing): continue  # laundry, dishes, clutter...: tidying, not a makeover
+                if kind in ("replace", "remove") and LOOSE.search(re.sub(r"(?i)bean bag", "beanbag", thing)): continue
+                if kind == "remove" and (ON_THING.search(thing) or TIDY_WHY.search(why)): continue  # loose stuff on a chair, table or floor  # laundry, dishes, clutter...: tidying, not a makeover
                 try: price = max(0, min(5000, int(float(o.get("price") or 0)))) if kind in ("replace", "add") else 0
                 except Exception: price = 0
                 b = box(o.get("from"), o.get("to")) if kind != "add" else None
