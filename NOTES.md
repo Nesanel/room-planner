@@ -145,6 +145,8 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 
 - Dec 15: Visits with the owner pass on are not counted in Google Analytics (analytics doesn't load at all).
 
+- Dec 15: Start page checks the owner word with the server (/owner-check) and says ✓, "doesn't match", or "not set on the server". Spaces around the word are ignored; capitals still matter. Wrong guesses capped at 20 per person per day.
+
 ## Still to check on a phone (as of Dec 13)
 - Close-ups appear in the shopping list after a picture is made.
 - Room size boxes show a decimal point on the keypad.

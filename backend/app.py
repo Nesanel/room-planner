@@ -24,7 +24,7 @@ app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=[ALLOWED_ORIGIN], allow_methods=["GET", "POST"], allow_headers=["*"])
 client = OpenAI()  # reads OPENAI_API_KEY
 
-state = {"day": time.strftime("%Y-%m-%d"), "total": 0, "ip": collections.defaultdict(int), "id_total": 0, "id_ip": collections.defaultdict(int)}
+state = {"day": time.strftime("%Y-%m-%d"), "total": 0, "ip": collections.defaultdict(int), "id_total": 0, "id_ip": collections.defaultdict(int), "chk_ip": collections.defaultdict(int)}
 
 def clean(s, n=200):
     return re.sub(r"[^A-Za-z0-9 ,.$&'’\-+/]", "", s or "")[:n]
@@ -32,11 +32,12 @@ def clean(s, n=200):
 def new_day():
     today = time.strftime("%Y-%m-%d")
     if state["day"] != today:
-        state.update(day=today, total=0, ip=collections.defaultdict(int), id_total=0, id_ip=collections.defaultdict(int))
+        state.update(day=today, total=0, ip=collections.defaultdict(int), id_total=0, id_ip=collections.defaultdict(int), chk_ip=collections.defaultdict(int))
 
 def is_owner(request):
-    code = request.headers.get("x-owner", "")
-    return bool(OWNER_CODE) and bool(code) and hmac.compare_digest(code, OWNER_CODE)
+    code = request.headers.get("x-owner", "").strip()
+    real = OWNER_CODE.strip()
+    return bool(real) and bool(code) and hmac.compare_digest(code.encode(), real.encode())
 
 def check_limits(ip, owner=False):
     new_day()
@@ -44,6 +45,20 @@ def check_limits(ip, owner=False):
         raise HTTPException(429, f"That’s your {MAX_PER_IP} free room pictures for today. Your plan and shopping list still work. Come back tomorrow for more pictures.")
     if state["total"] >= MAX_PER_DAY:
         raise HTTPException(429, "We’ve made all the room pictures we can for today. Your plan and shopping list still work. Please try again tomorrow.")
+
+@app.post("/owner-check")
+def owner_check(request: Request):
+    """Lets the start page say whether the owner word matches. Wrong guesses are capped per person per day."""
+    new_day()
+    ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host)
+    if state["chk_ip"][ip] >= 20:
+        raise HTTPException(429, "Too many checks today.")
+    if not OWNER_CODE.strip():
+        return {"owner": False, "set": False}
+    ok = is_owner(request)
+    if not ok:
+        state["chk_ip"][ip] += 1
+    return {"owner": ok, "set": True}
 
 @app.api_route("/", methods=["GET", "HEAD"])  # HEAD too, for uptime checkers that keep the free server awake
 def health():
