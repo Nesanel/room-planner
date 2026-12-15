@@ -143,6 +143,8 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 - Singular names + color ideas (Dec 14): owner's office had one chair but the keep page said "Chairs"; the /identify prompt's own example was "Chairs". Prompt now says count first: singular when exactly one (Chair, Desk, Lamp), plural only for two or more. Not yet tried with the real AI. "Make your own" colors now opens with "Need ideas?": 10 popular combos built from the existing swatches (`MYIDEAS`: olive and cream, charcoal and mustard, teal and gold, navy and blush, lavender and light gray, warm gray and wood brown, forest green and gold, sky blue and white, beige and black, terracotta and sage), two columns; one tap fills main and accent, either can still be changed. Tested at 375 px, light and dark.
 - Installable (Dec 15): "Add to Home Screen" now gives a Room Planner app icon (green, cream house with a sofa, gold sparkle; img/icons/) and opens full-screen. manifest.webmanifest (standalone, portrait, start_url ./) plus Apple tags (apple-touch-icon, app title, status bar) and light/dark theme colors. No service worker on purpose: nothing is cached, so every push shows up right away. Chrome reports it installable. Not yet tried on a real iPhone home screen. Note: on iPhone the home-screen copy keeps its own saved progress and owner pass, separate from Safari.
 
+- Dec 15: Visits with the owner pass on are not counted in Google Analytics (analytics doesn't load at all).
+
 ## Still to check on a phone (as of Dec 13)
 - Close-ups appear in the shopping list after a picture is made.
 - Room size boxes show a decimal point on the keypad.
