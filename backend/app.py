@@ -147,8 +147,8 @@ async def identify(request: Request, image: UploadFile = File(...), room: str = 
             {"type": "text", "text": f"This is a photo of a {clean(room, 40) or 'room'}. List only the furniture, lights, rugs, curtains, mirrors, wall art and larger decor "
              "you can clearly see in this photo that a person might want to keep or replace when redecorating. Never guess and never list anything that is not visible. "
              "Leave out walls, floors, windows, doors and built-in plumbing. Also leave out small loose things: papers, books, boxes, tools, toys, clothes, bags, cables, "
-             "dishes and small electronics like printers, laptops and monitors (a TV is fine). Name each kind of thing once, using the plural if there are several "
-             "(for example \"Chairs\", never both \"Chair\" and \"Chairs\"). Give each thing one plain name only, never the same thing twice under different names (for example list a ceiling light once as \"Light fixture\", not also \"Light\" or \"Lighting fixtures\"). Use short plain names (1 to 3 words), at most 12, most prominent first. "
+             "dishes and small electronics like printers, laptops and monitors (a TV is fine). Name each kind of thing once. Count before you name it: use the singular "
+             "when you can see exactly one (\"Chair\", \"Desk\", \"Lamp\") and the plural only when you can clearly see two or more (\"Chairs\"). Never list both \"Chair\" and \"Chairs\". Give each thing one plain name only, never the same thing twice under different names (for example list a ceiling light once as \"Light fixture\", not also \"Light\" or \"Lighting fixtures\"). Use short plain names (1 to 3 words), at most 12, most prominent first. "
              "If you see nothing worth listing, reply []. Reply ONLY with a JSON array of strings."},
             {"type": "image_url", "image_url": {"url": url}}]}])
         txt = r.choices[0].message.content or ""
