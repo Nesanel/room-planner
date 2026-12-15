@@ -229,7 +229,7 @@ input[type=text]{width:100%;font:inherit;padding:11px;border:2px solid var(--lin
 .gen{text-align:center;margin:0 0 12px}
 .lbl{font:600 14px Figtree,system-ui,sans-serif;color:var(--mute);margin:0 0 6px}
 .incor{margin:-6px 0 18px;line-height:2.1}.incor .chip{display:inline-block;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;margin:0 4px 6px 0;font-size:14px;line-height:1.5}.item.corner .sq{object-fit:cover}
-.reveal{font:700 22px Figtree,sans-serif;text-align:center;margin:0 0 10px}.sharerow{display:flex;gap:10px;margin:0 0 20px}.sharerow .btn{flex:1;margin:0;padding:13px 8px;font-size:16px}.steps{margin:0 0 18px;padding-left:22px}.steps li{margin:0 0 12px;line-height:1.45}
+.reveal{font:700 22px Figtree,sans-serif;text-align:center;margin:0 0 10px}.sendme{width:100%;margin:12px 0 4px;padding:13px 10px;font-size:16px}.sharerow{display:flex;gap:10px;margin:0 0 20px}.sharerow .btn{flex:1;margin:0;padding:13px 8px;font-size:16px}.steps{margin:0 0 18px;padding-left:22px}.steps li{margin:0 0 12px;line-height:1.45}
 .ck{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--deep);background:var(--deep);color:var(--bg);font:800 18px/1 Figtree,sans-serif;padding:0;margin-right:2px;cursor:pointer;align-self:center}.ck[aria-pressed=false]{background:transparent;color:transparent}.offi{opacity:.6}.item.rno{border-style:dashed;background:none}.item.rno .sq{opacity:.7}.offi .m b{text-decoration:line-through}
 .making{position:relative}.making img{filter:blur(3px) brightness(.55) saturate(.8);transform:scale(1.04)}.making .mk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;line-height:1.3}
 .mkin{text-align:center;color:#fff;max-width:300px}.mkin b{display:block;font:700 21px Figtree,sans-serif;margin:6px 0 2px}.mkin small{display:block;font-size:14px;opacity:.9}.spark{font-size:34px;display:inline-block;animation:spk 1.6s ease-in-out infinite}
@@ -440,7 +440,7 @@ app.addEventListener("click",function(e){
  if(e.target.closest("[data-jcol]")){if(ret==null)ret=i;i=ix("colors");if((a.colors||[])[0]!="Make my own colors"){a.colors=["Make my own colors"];syncMy()}render();return}
  var ofb=e.target.closest("[data-off]");if(ofb){var oid=ofb.dataset.off,oy=scrollY;if(isOff(oid)){if(DEFOFF[oid])off[oid]=0;else delete off[oid]}else{if(DEFOFF[oid])delete off[oid];else off[oid]=1}saveOff();render();scrollTo(0,oy);return}
  if(e.target.closest("[data-back1]")){bk.click();return}if(e.target.closest("[data-share]")){sharePic(false);return}if(e.target.closest("[data-save]")){sharePic(true);return}
- if(e.target.closest("[data-shop]")){track("shop_opened",{look:lookLabel(tier)});shopOpen=true;render();scrollTo(0,0);return}if(e.target.closest("[data-shopx]")){shopOpen=false;render();scrollTo(0,0);return}
+ if(e.target.closest("[data-shop]")){track("shop_opened",{look:lookLabel(tier)});shopOpen=true;render();scrollTo(0,0);return}if(e.target.closest("[data-sendme]")){sendList();return}if(e.target.closest("[data-shopx]")){shopOpen=false;render();scrollTo(0,0);return}
  var gb=e.target.closest("[data-got]");if(gb){var gn=gb.dataset.got,gy=scrollY;if(got[gn])delete got[gn];else{got[gn]=1;track("bought_ticked",{item:gn})}try{localStorage.setItem("rpgot",JSON.stringify(got))}catch(x){}render();scrollTo(0,gy);return}
  var ipr=e.target.closest("[data-ipr]");if(ipr){delete ipics[ipr.dataset.ipr];try{localStorage.setItem("rpi",JSON.stringify(ipics))}catch(x){}var yy=scrollY;render();scrollTo(0,yy);return}
  if(e.target.closest("[data-cbar]")){colOpen=!colOpen;var yc=scrollY;render();scrollTo(0,yc);return}
@@ -1138,15 +1138,26 @@ function shopLink(nm){if(HIRE.test(nm))return ["Thumbtack","https://www.thumbtac
 /* what the shop page lists: everything but bigger projects (those are hired out) */
 function shopSum(){return shopList().reduce(function(s,x){return s+x.p},0)}
 function shopList(){return planOf(tier).items.filter(function(x){return !x.reno}).concat(extras.map(function(x){return {e:x[0],n:x[1],p:x[2]}}))}
+function listText(){var L=shopList(),T=0,left=[],done=[];L.forEach(function(x){T+=x.p;var S=shopLink(x.n),line="• "+x.n+": "+$f(x.p)+"\n  "+S[0]+": "+S[1];(got[x.n]?done:left).push(got[x.n]?"✓ "+x.n:line)});
+ var t="My "+roomName().toLowerCase()+" plan ("+lookLabel(tier)+")\nTotal: about "+$f(T)+"\n";
+ if(left.length)t+="\n"+(done.length?"Still to buy:":"Shopping list:")+"\n"+left.join("\n")+"\n";
+ if(done.length)t+="\nAlready bought:\n"+done.join("\n")+"\n";
+ return t+"\nPrices are estimates. Store links open a search.\nMade with Room Planner: https://nesanel.github.io/room-planner/"}
+function sendList(){var t=listText(),G=gen[gkey(tier)];track("list_sent",{look:lookLabel(tier)});
+ function mail(){location.href="mailto:?subject="+encodeURIComponent("My "+roomName().toLowerCase()+" plan")+"&body="+encodeURIComponent(t)}
+ function txt(){if(navigator.share)return navigator.share({title:"My room plan",text:t}).catch(function(){});mail()}
+ if(!(G&&G.src)||!navigator.canShare)return txt();
+ wmark(G.src).then(function(b){var f=new File([b],"my-new-room.jpg",{type:"image/jpeg"});
+  if(navigator.canShare({files:[f]}))return navigator.share({files:[f],title:"My room plan",text:t}).catch(function(e){if(e&&e.name!="AbortError")mail()});txt()})}
 function shopUI(){col();var L=shopList(),G=gen[gkey(tier)],CR=(G&&G.crops)||{},T=0,D=0,N=0;
  L.forEach(function(x){T+=x.p;if(got[x.n]){D+=x.p;N++}});
  var h='<button class="lk" data-shopx="1" style="margin:0 0 10px">← Back</button><h2 class="sh2" style="margin-top:0">🛒 Shop the whole look</h2>'
   +'<div class="total"><span>'+N+' of '+L.length+' bought</span><b>'+$f(D)+' of '+$f(T)+'</b></div><div class="meter"><i style="width:'+(T?Math.min(100,D/T*100):0)+'%"></i></div>'
-  +'<p class="note" style="margin:8px 0 12px">These pieces work together, so skipping some changes the look. Buttons open a store search, so prices there will differ. Tick <b>Bought?</b> as you buy each piece, so you know what’s left.</p>'+discl();
+  +'<button class="btn sendme" data-sendme="1">📩 Send this list to myself</button>'+'<p class="note" style="margin:8px 0 12px">These pieces work together, so skipping some changes the look. Buttons open a store search, so prices there will differ. Tick <b>Bought?</b> as you buy each piece, so you know what’s left.</p>'+discl();
  L.forEach(function(x){var g=!!got[x.n],S=shopLink(x.n),IP=x.iss&&ipics[x.iss]&&ipics[x.iss][0],im=IP||CR[x.n];
   h+='<div class="item shopi'+(g?' got':'')+'">'+(im?'<img class="sq crop" src="'+im+'" alt="'+esc(x.n)+'">':'<div class="sq emo">'+x.e+'</div>')+'<div class="m"><b>'+esc(x.n)+'</b><small style="display:block;color:var(--mute)">'+$f(x.p)+'</small></div><div class="r shopb"><a class="buyb" href="'+S[1]+'" data-store="'+(STOREKEY[S[0]]||"")+'" data-item="'+esc(x.n)+'" target="_blank" rel="noopener sponsored">'+(HIRE.test(x.n)?"🙋 ":"🛒 ")+S[0]+'</a><button class="pillb" data-got="'+esc(x.n)+'" aria-pressed="'+g+'">'+(g?"✓ Bought":"Bought?")+'</button></div></div>'});
  if(N==L.length&&L.length)h+='<div class="tip"><span>🎉</span><div><b>You have every piece.</b> Enjoy your new room!</div></div>';
- return h+'<p class="note" style="margin-top:12px">Bigger projects that need a pro aren’t in this list. They’re on the plan page, under Bigger projects.</p>'}
+ return h+(L.length>4?'<button class="btn sendme" style="margin-top:14px" data-sendme="1">📩 Send this list to myself</button>':'')+'<p class="note" style="margin-top:12px">Bigger projects that need a pro aren’t in this list. They’re on the plan page, under Bigger projects.</p>'}
 /* ===== ADVICE: what to replace, remove or add in the person's real room, with reasons (server /advise) ===== */
 var adv={},colOpen=false,drops=[],swaps=[],moves=[];
 function advKey(){return pkey()+"|"+(a.style||[]).join(",")+"|"+colorSel+"|"+(a.keep||[]).join(",")+"|"+(a.gone||[]).join(",")}

@@ -147,6 +147,8 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 
 - Dec 15: Start page checks the owner word with the server (/owner-check) and says ✓, "doesn't match", or "not set on the server". Spaces around the word are ignored; capitals still matter. Wrong guesses capped at 20 per person per day.
 
+- Dec 15: Shop page has "📩 Send this list to myself": opens the phone's share menu with the picture plus every item, price and store link (bought items listed separately). Falls back to email. Second copy of the button at the bottom when the list is long.
+
 ## Still to check on a phone (as of Dec 13)
 - Close-ups appear in the shopping list after a picture is made.
 - Room size boxes show a decimal point on the keypad.
