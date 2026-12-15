@@ -149,6 +149,8 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 
 - Dec 15: Shop page has "📩 Send this list to myself": opens the phone's share menu with the picture plus every item, price and store link (bought items listed separately). Falls back to email. Second copy of the button at the bottom when the list is long.
 
+- Dec 15: Fixed item icons (table lamps showed a sofa, closet organizer a door, kitchen island a desert island). Rugs, mats, floors, paint, organizers and other flat or hidden pieces no longer get a cropped photo from the new picture (a rug crop showed the beds); they show their icon.
+
 ## Still to check on a phone (as of Dec 13)
 - Close-ups appear in the shopping list after a picture is made.
 - Room size boxes show a decimal point on the keypad.

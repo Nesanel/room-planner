@@ -718,7 +718,7 @@ var PLUG="You picked it. Plugs in, no electrician",WIRED="You picked it. It repl
 var LIGHTS=[
  {e:"💡",n:function(){return {dim:"Dimmable warm LED bulbs (2700K) and plug-in dimmers",bright:"Bright white LED bulbs (4000K)"}[lt()]||"Warm white LED bulbs (3000K)"},p:[25,40,60],f:function(){return {dim:"You want soft light you can dim at night",reg:"You want regular, everyday light",bright:"You want it bright for reading and working"}[lt()]||"The right bulbs change how the whole room feels"}},
  {e:"🪔",n:"Floor lamp",p:[60,120,250],f:function(){return fx(/Floor/)?PLUG:null}},
- {e:"🛋️",n:"Table lamps, pair",p:[50,110,220],f:function(){return fx(/Table/)?PLUG:null}},
+ {e:"🪔",n:"Table lamps, pair",p:[50,110,220],f:function(){return fx(/Table/)?PLUG:null}},
  {e:"🕯️",n:"Plug-in wall sconces, pair",p:[60,120,240],f:function(){return fx(/sconce/)?PLUG:null}},
  {e:"🔆",n:"Chandelier",p:[90,200,450],f:function(){return fx(/Chandelier/)?WIRED:null}},
  {e:"💡",n:"Ceiling light",p:[50,110,250],f:function(){return fx(/(^|\|)Ceiling light/)?WIRED:null}},
@@ -818,7 +818,7 @@ ROOMS.kitchen=[
  {e:"🧱",n:"Peel-and-stick backsplash",p:[80,0,0],f:function(){return kw(/Backsplash/)?"A new look in an afternoon, no grout":null}},
  {reno:1,e:"🧱",n:"Tile backsplash",p:[0,700,1500],f:function(){return kw(/Backsplash/)?"Protects the wall and adds pattern"+PRO+" (tiler)":null}},
  {e:"🛒",n:"Rolling kitchen cart",p:[120,200,0],asm:1,f:function(ti){return kw(/Island/)&&(galley()||ti==0)?(galley()?"A narrow kitchen fits a rolling cart better than an island":"Extra counter space you can move"):null}},
- {e:"🏝️",n:"Kitchen island",p:[0,900,2500],asm:1,f:function(){return kw(/Island/)&&!galley()?"Extra counter space and a place to sit":null}},
+ {e:"🍳",n:"Kitchen island",p:[0,900,2500],asm:1,f:function(){return kw(/Island/)&&!galley()?"Extra counter space and a place to sit":null}},
  {e:"🪑",n:function(){return "Counter stools, set of "+(ppl()>=3?"3":"2")},p:[100,240,500],f:function(ti){return kw(/Stools|Island/)&&isl(ti)?"Seats at the island":null}},
  {e:"🍽️",n:function(){return "Table and "+(has("who",/Guests/)?"6":"4")+" chairs"},p:[200,500,1100],asm:1,f:function(ti){return kw(/Stools/)&&!isl(ti)?"A place to eat in the kitchen":null}},
  {e:"🚰",n:"New kitchen faucet",p:[90,0,0],f:function(){return kw(/Sink/)?"A new faucet freshens the sink for little money":null}},
@@ -865,8 +865,8 @@ ROOMS.bedroom=[
  {e:"🛏️",n:"Upholstered headboard",p:[70,160,0],f:function(){return has("stay",/add a few new|Keep the big/)?"Makes your bed look new without replacing it":null}},
  {e:"💤",n:"New mattress",p:[0,500,1100],f:function(){return has("stay",/Start fresh/)?"You are starting fresh":null}},
  {e:"🗄️",n:"Nightstands, pair",p:[80,200,450],asm:1,f:function(){return has("stay",/Keep the big|Replace most|Start fresh/)?"A spot for a lamp, phone and book on each side":null}},
- {e:"🧥",n:"Dresser",p:[150,350,800],asm:1,f:function(){return has("goal",/storage/)||has("stay",/Replace most|Start fresh/)?"Clothes storage that fits the room":null}},
- {e:"🚪",n:"Closet organizer",p:[60,150,400],asm:1,f:function(){return has("goal",/storage|Work better/)?"Fits much more in the closet you have":null}},
+ {e:"🗄️",n:"Dresser",p:[150,350,800],asm:1,f:function(){return has("goal",/storage/)||has("stay",/Replace most|Start fresh/)?"Clothes storage that fits the room":null}},
+ {e:"👕",n:"Closet organizer",p:[60,150,400],asm:1,f:function(){return has("goal",/storage|Work better/)?"Fits much more in the closet you have":null}},
  {e:"🧶",n:"Rug by the bed",p:[80,180,400],f:function(){return has("stay",/just freshen/)?null:"Something soft to step on in the morning"}},
  {e:"🪟",n:"Blackout curtains and rod",p:[50,100,220],f:function(){return has("stay",/add a few new/)?null:"A darker room for better sleep"}},
  {e:"🖼️",n:"Art above the bed",p:[60,120,250],f:function(){return "Gives the bed wall a focal point"}},
@@ -1027,7 +1027,9 @@ function gkey(t){return t+"|"+colorSel+"|"+JSON.stringify(styleSel)+"|"+xnames()
 function lookLabel(t){var m=DMS[demo].set[t],cn=colorSel>=0?CATALOG.colors[colorSel].n:"";return (m?m.n:t)+(cn?", "+cn:"")}
 var LOOKN={low:"light refresh",mid:"mid-range makeover",high:"high-end makeover"};
 function shrink(src,cb){var im=new Image();im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(cb,"image/jpeg",0.85)};im.onerror=function(){cb(null)};im.src=src}
-function locNames(t){return planOf(t).items.filter(function(x){return !x.reno&&x.e!="🙋"}).map(function(x){return x.n}).concat(xnames()).slice(0,20)}
+/* flat or hidden pieces: a square crop of where they are mostly shows other things (a rug crop shows the beds) */
+var NOCROP=/\brugs?\b|\bmats?\b|floor|tiles|backsplash|decals|accent wall|paint|organizer|anchors|night light/i;
+function locNames(t){return planOf(t).items.filter(function(x){return !x.reno&&x.e!="🙋"&&!NOCROP.test(x.n)}).map(function(x){return x.n}).concat(xnames()).slice(0,20)}
 function locate(gk,t){var G=gen[gk];if(!API_URL||!G||!G.src||G.loc)return;G.loc=1;var names=locNames(t);
  fetch(G.src).then(function(r){return r.blob()}).then(function(bl){var f=new FormData();f.append("image",bl,"after.png");f.append("items",JSON.stringify(names));return fetch(API_URL+"/locate",{method:"POST",body:f})}).then(function(r){return r.json()}).then(function(j){
   if(!j||!j.boxes||!j.boxes.length){G.loc=2;return}
@@ -1154,7 +1156,7 @@ function shopUI(){col();var L=shopList(),G=gen[gkey(tier)],CR=(G&&G.crops)||{},T
  var h='<button class="lk" data-shopx="1" style="margin:0 0 10px">← Back</button><h2 class="sh2" style="margin-top:0">🛒 Shop the whole look</h2>'
   +'<div class="total"><span>'+N+' of '+L.length+' bought</span><b>'+$f(D)+' of '+$f(T)+'</b></div><div class="meter"><i style="width:'+(T?Math.min(100,D/T*100):0)+'%"></i></div>'
   +'<button class="btn sendme" data-sendme="1">📩 Send this list to myself</button>'+'<p class="note" style="margin:8px 0 12px">These pieces work together, so skipping some changes the look. Buttons open a store search, so prices there will differ. Tick <b>Bought?</b> as you buy each piece, so you know what’s left.</p>'+discl();
- L.forEach(function(x){var g=!!got[x.n],S=shopLink(x.n),IP=x.iss&&ipics[x.iss]&&ipics[x.iss][0],im=IP||CR[x.n];
+ L.forEach(function(x){var g=!!got[x.n],S=shopLink(x.n),IP=x.iss&&ipics[x.iss]&&ipics[x.iss][0],im=IP||(!NOCROP.test(x.n)&&CR[x.n]);
   h+='<div class="item shopi'+(g?' got':'')+'">'+(im?'<img class="sq crop" src="'+im+'" alt="'+esc(x.n)+'">':'<div class="sq emo">'+x.e+'</div>')+'<div class="m"><b>'+esc(x.n)+'</b><small style="display:block;color:var(--mute)">'+$f(x.p)+'</small></div><div class="r shopb"><a class="buyb" href="'+S[1]+'" data-store="'+(STOREKEY[S[0]]||"")+'" data-item="'+esc(x.n)+'" target="_blank" rel="noopener sponsored">'+(HIRE.test(x.n)?"🙋 ":"🛒 ")+S[0]+'</a><button class="pillb" data-got="'+esc(x.n)+'" aria-pressed="'+g+'">'+(g?"✓ Bought":"Bought?")+'</button></div></div>'});
  if(N==L.length&&L.length)h+='<div class="tip"><span>🎉</span><div><b>You have every piece.</b> Enjoy your new room!</div></div>';
  return h+(L.length>4?'<button class="btn sendme" style="margin-top:14px" data-sendme="1">📩 Send this list to myself</button>':'')+'<p class="note" style="margin-top:12px">Bigger projects that need a pro aren’t in this list. They’re on the plan page, under Bigger projects.</p>'}
@@ -1217,7 +1219,7 @@ function resDemo(){if(shopOpen&&S[i]&&S[i].t=="res")return shopUI();col();var rm
  h+='<button class="btn shopall" data-shop="1">🛒 Shop the whole look · '+$f(shopSum())+'</button>';
  h+='<h2 class="sh2">What’s in the '+d.n+' look</h2>';var TIP={bath:['🛁','Bathrooms cost more than other rooms.','Shower, tub, toilet, vanity and tile work usually needs a plumber, tiler or handyman. Prices vary a lot by area, so get 2 or 3 quotes before you start.'],kitchen:['🍳','Kitchens cost more than other rooms.','Cabinets, counters, floors and appliances usually need a pro. Prices vary a lot by area, so get 2 or 3 quotes before you start.'],basement:['💧','Check for damp first.','Fix any leaks or musty smells before new floors or furniture go in.']}[rkey()];if(TIP)h+='<div class="tip" style="margin:0 0 12px"><span>'+TIP[0]+'</span><div><b>'+TIP[1]+'</b> '+TIP[2]+'</div></div>';
 
-var CR={};for(var cn=1;cn<pics.length;cn++){var CG=gen[cornerKey(cn)];if(CG&&CG.crops)for(var ck0 in CG.crops)CR[ck0]=CG.crops[ck0]}if(G&&G.crops)for(var mk in G.crops)CR[mk]=G.crops[mk];if(G&&G.src&&!G.loc)setTimeout(function(){locate(gkey(tier),tier)},0);
+var CR={};for(var cn=1;cn<pics.length;cn++){var CG=gen[cornerKey(cn)];if(CG&&CG.crops)for(var ck0 in CG.crops)CR[ck0]=CG.crops[ck0]}if(G&&G.crops)for(var mk in G.crops)CR[mk]=G.crops[mk];for(var nk in CR)if(NOCROP.test(nk))delete CR[nk];if(G&&G.src&&!G.loc)setTimeout(function(){locate(gkey(tier),tier)},0);
  h+='<div class="tip" style="margin:0 0 12px"><span>✅</span><div><b>Everything below is in your plan.</b> Untick anything you don’t want. Your total and your picture will update.</div></div>';
  h+='<p class="note" style="margin:0 0 10px">Tap <b>🛒 Buy</b> on any item to find it at stores like Amazon, Wayfair and Home Depot, in your style and colors. You’ll also find how-to videos and people to hire.'+(Object.keys(CR).length?' Close-ups are taken from your new picture.':'')+'</p>';
  function ith(x){var IP=x.iss&&ipics[x.iss]&&ipics[x.iss][0];return '<div class="item">'+(x.id?'<button class="ck" data-off="'+x.id+'" aria-pressed="true" aria-label="'+esc(x.n)+' is in your plan. Tap to take it out">✓</button>':'')+(IP?'<img class="sq crop" src="'+IP+'" alt="Your photo: '+x.iss+'">':CR[x.n]?'<img class="sq crop" src="'+CR[x.n]+'" alt="'+x.n+', close-up from your new picture">':'<div class="sq emo">'+x.e+'</div>')+'<div class="m"><b>'+x.n+'</b><small style="display:block;color:var(--mute)">Because: '+x.why+'</small></div><div class="r"><b>'+$f(x.p)+'</b><br><button class="buyb" data-help="'+x.n+'" aria-expanded="'+(helpOpen==x.n)+'">'+(helpOpen==x.n?"Close":HIRE.test(x.n)?"🙋 Find help":"🛒 Buy")+'</button></div></div>'+(helpOpen==x.n?helpUI(x.n):"")}
