@@ -1,0 +1,16 @@
+{
+  "name": "Room Planner",
+  "short_name": "Room Planner",
+  "description": "See your own room redesigned from one photo, with a shopping list.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F7F3",
+  "theme_color": "#2E5A4A",
+  "icons": [
+    {"src": "img/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "img/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "img/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
