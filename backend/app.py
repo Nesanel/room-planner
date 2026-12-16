@@ -46,6 +46,15 @@ def check_limits(ip, owner=False):
     if state["total"] >= MAX_PER_DAY:
         raise HTTPException(429, "We’ve made all the room pictures we can for today. Your plan and shopping list still work. Please try again tomorrow.")
 
+BUDGET_MSG = ("Room Planner has used up its AI budget for now, so it can't make new pictures or room advice. "
+              "Your plan and shopping list still work. Please try again later.")
+def out_of_budget(e):
+    """True when OpenAI refused because the account's spend limit or credit ran out (trying again won't help)."""
+    code = str(getattr(e, "code", "") or "")
+    return code in ("insufficient_quota", "billing_hard_limit_reached", "billing_not_active") or any(
+        k in str(e) for k in ("insufficient_quota", "billing_hard_limit_reached", "billing_not_active"))
+
+
 @app.post("/owner-check")
 def owner_check(request: Request):
     """Lets the start page say whether the owner word matches. Wrong guesses are capped per person per day."""
@@ -134,6 +143,7 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
     except Exception as e:
         print(f"redesign failed (model={MODEL}): {type(e).__name__}: {e}", flush=True)  # shows in Render's Logs; never contains the key
         state["total"] -= 1; state["ip"][ip] -= 1
+        if out_of_budget(e): raise HTTPException(503, BUDGET_MSG)
         raise HTTPException(502, "The image service had a problem. Please try again.")
 
 
@@ -178,6 +188,7 @@ async def identify(request: Request, image: UploadFile = File(...), room: str = 
     except Exception as e:
         print(f"identify failed (model={VISION_MODEL}): {type(e).__name__}: {e}", flush=True)
         state["id_total"] -= 1; state["id_ip"][ip] -= 1
+        if out_of_budget(e): raise HTTPException(503, BUDGET_MSG)
         raise HTTPException(502, "Could not look at the photo. Please try again.")
 
 
@@ -239,6 +250,7 @@ async def locate(request: Request, image: UploadFile = File(...), items: str = F
         if not m: return None
         r, c = ord(m.group(1).upper()) - 65, int(m.group(2)) - 1
         return (r, c) if 0 <= r < ROWS and 0 <= c < COLS else None
+    broke = False
     for model in dict.fromkeys([LOCATE_MODEL, VISION_MODEL]):
         try:
             r = await run_in_threadpool(client.chat.completions.create, model=model, messages=[{"role": "user", "content": [
@@ -262,7 +274,9 @@ async def locate(request: Request, image: UploadFile = File(...), items: str = F
             return {"boxes": out, "model": model}
         except Exception as e:
             print(f"locate failed (model={model}): {type(e).__name__}: {e}", flush=True)
+            if out_of_budget(e): broke = True; break
     state["id_total"] -= 1; state["id_ip"][ip] -= 1
+    if broke: raise HTTPException(503, BUDGET_MSG)
     raise HTTPException(502, "Could not look at the picture. Please try again.")
 
 
@@ -399,6 +413,7 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
               "If the room already looks good, reply with fewer suggestions or [].")
     gw = gone_words(gone)
     state["id_total"] += 1; state["id_ip"][ip] += 1
+    broke = False
     for model in dict.fromkeys([LOCATE_MODEL, VISION_MODEL]):
         try:
             r = await run_in_threadpool(client.chat.completions.create, model=model, messages=[{"role": "user", "content": [
@@ -424,5 +439,7 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
             return {"tips": out[:6], "model": model}
         except Exception as e:
             print(f"advise failed (model={model}): {type(e).__name__}: {e}", flush=True)
+            if out_of_budget(e): broke = True; break
     state["id_total"] -= 1; state["id_ip"][ip] -= 1
+    if broke: raise HTTPException(503, BUDGET_MSG)
     raise HTTPException(502, "Could not look at your room. Please try again.")

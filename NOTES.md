@@ -151,6 +151,8 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 
 - Dec 15: Fixed item icons (table lamps showed a sofa, closet organizer a door, kitchen island a desert island). Rugs, mats, floors, paint, organizers and other flat or hidden pieces no longer get a cropped photo from the new picture (a rug crop showed the beds); they show their icon.
 
+- Dec 16: When OpenAI refuses because the spend limit or credit ran out (insufficient_quota / billing_hard_limit_reached), every AI endpoint now returns 503 with a plain "used up its AI budget for now… plan and shopping list still work" message instead of "please try again". Monthly OpenAI limit raised to $30 by owner for December.
+
 ## Still to check on a phone (as of Dec 13)
 - Close-ups appear in the shopping list after a picture is made.
 - Room size boxes show a decimal point on the keypad.
