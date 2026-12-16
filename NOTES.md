@@ -163,3 +163,4 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 - Room advice: tap 💡 Get advice under a real picture; check the suggestions make sense and the close-ups show the right things.
 
 - Dec 16: Owner is waiting on Deloitte's OK for outside business activity. privacy.html is now just "Privacy" (kept because photos go to OpenAI and Google Analytics requires a privacy notice). The "How we make money" section and the Amazon Associate line were removed; it now says store links are searches and we earn nothing. Footer link reads "Privacy"; the store-link note no longer says "yet". The affiliate wording in `discl()` only shows once `AFF` is filled in, so it stays hidden. Put the money section back once Deloitte approves and affiliate tags go in.
+- Dec 16: Copyright line changed from "Nesanel & Co." to "Nesanel" (start page footer and LICENSE) so it doesn't read like a company before Deloitte approval.
