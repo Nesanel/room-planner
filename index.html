@@ -280,14 +280,14 @@ input[type=text]{width:100%;font:inherit;padding:11px;border:2px solid var(--lin
 #splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
 #splash .ph{position:absolute;inset:0;background-size:cover;background-position:center}
 #splash .bf{background-image:url(img/splash-before.jpg);filter:saturate(.7) brightness(.9)}
-#splash .af{background-image:url(img/splash-after.jpg);clip-path:inset(0 0 0 100%);animation:spReveal 1.1s .35s cubic-bezier(.6,0,.2,1) forwards}
-#splash .line{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 18px #fffc;left:100%;animation:spLine 1.1s .35s cubic-bezier(.6,0,.2,1) forwards}
+#splash .af{background-image:url(img/splash-after.jpg);clip-path:inset(0 0 0 100%);animation:spReveal 1.8s .6s cubic-bezier(.6,0,.2,1) forwards}
+#splash .line{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 18px #fffc;left:100%;animation:spLine 1.8s .6s cubic-bezier(.6,0,.2,1) forwards}
 #splash .shade{position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#10241dcc 68%,#10241d 100%)}
 #splash .in{position:relative;padding:0 28px calc(56px + env(safe-area-inset-bottom,0px));text-align:center}
-#splash img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px #0007;opacity:0;animation:spUp .6s .9s ease forwards}
-#splash h1{margin:18px 0 6px;font:700 clamp(36px,10vw,52px)/1.05 "Bricolage Grotesque",system-ui,sans-serif;opacity:0;animation:spUp .6s 1.05s ease forwards}
-#splash p{margin:0;font-size:18px;opacity:0;animation:spUp .6s 1.2s ease forwards;color:#e6efe8}
-#splash .spark{position:absolute;font-size:28px;opacity:0;animation:spSpark 1s 1.2s ease forwards}
+#splash img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px #0007;opacity:0;animation:spUp .8s 1.9s ease forwards}
+#splash h1{margin:18px 0 6px;font:700 clamp(36px,10vw,52px)/1.05 "Bricolage Grotesque",system-ui,sans-serif;opacity:0;animation:spUp .8s 2.15s ease forwards}
+#splash p{margin:0;font-size:18px;opacity:0;animation:spUp .8s 2.4s ease forwards;color:#e6efe8}
+#splash .spark{position:absolute;font-size:28px;opacity:0;animation:spSpark 1.2s 2.2s ease forwards}
 @keyframes spReveal{to{clip-path:inset(0 0 0 0)}}
 @keyframes spLine{to{left:-4px;opacity:0}}
 @keyframes spUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -304,11 +304,11 @@ input[type=text]{width:100%;font:inherit;padding:11px;border:2px solid var(--lin
 <script>
 // Hide the launch screen once the app is ready and the reveal has played (tap to skip).
 (function(){var sp=document.getElementById("splash"),t0=Date.now(),gone=false,
-  min=matchMedia("(prefers-reduced-motion: reduce)").matches?700:2300;
+  min=matchMedia("(prefers-reduced-motion: reduce)").matches?1200:4300;
   function hide(){if(gone)return;gone=true;sp.classList.add("out");setTimeout(function(){sp.remove()},500)}
   sp.addEventListener("click",hide);
   addEventListener("DOMContentLoaded",function(){setTimeout(hide,Math.max(0,min-(Date.now()-t0)))});
-  setTimeout(hide,6000);
+  setTimeout(hide,8000);
 })();
 </script>
 <main id="app"></main>
