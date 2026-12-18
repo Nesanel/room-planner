@@ -67,6 +67,8 @@ About 2 to 4 cents per redesigned picture at low or medium quality, a little mor
 - Real server tested Dec 11 from Claude's workspace (owner allowed room-planner-mhrb.onrender.com): /identify ~3 s, /redesign ~30 s, tall and wide sizes both work, lighting comes from visible lamps.
 - Server: output size now matches the photo's shape (wide, tall or square). Real errors are printed to Render's Logs (the key is never printed). Furniture you add is sent to the picture step.
 
+- Picture and list must match (Dec 18): the office item "Shelving or storage" was too vague, so the picture drew floating wall shelves that nothing on the list named (storage picks were only open shelves, closed cabinet, cube storage). Storage picks are now Floating wall shelves, Bookcase, Closed cabinet, Cube storage. Vague items listed in `DEFSTYLE` always carry a concrete pick (default Floating wall shelves); `pickOf()` feeds the picture, the store search and the list row, which now shows the pick under the item name.
+
 ## Current state
 Early testing with family and friends (siblings, parents, a cousin). Feedback arrives by email. Prices and product links are placeholders (store links are searches, not specific products). Every room choice has its own rule set.
 
