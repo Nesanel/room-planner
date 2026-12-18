@@ -51,8 +51,10 @@ BUDGET_MSG = ("Room Planner has used up its AI budget for now, so it can't make 
 def out_of_budget(e):
     """True when OpenAI refused because the account's spend limit or credit ran out (trying again won't help)."""
     code = str(getattr(e, "code", "") or "")
+    msg = str(e).lower()
     return code in ("insufficient_quota", "billing_hard_limit_reached", "billing_not_active") or any(
-        k in str(e) for k in ("insufficient_quota", "billing_hard_limit_reached", "billing_not_active"))
+        k in msg for k in ("insufficient_quota", "billing_hard_limit_reached", "billing_not_active",
+                           "no credits", "add credits", "credit balance", "exceeded your current quota"))
 
 
 @app.post("/owner-check")
