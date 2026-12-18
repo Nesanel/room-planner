@@ -1088,10 +1088,21 @@ function issueUI(){var L=(a.issues||[]).filter(function(v){return !/^Nothing/.te
  return h}
 var off={};try{off=JSON.parse(localStorage.getItem("rpoff")||"{}")||{}}catch(x){off={}}
 function saveOff(){try{localStorage.setItem("rpoff",JSON.stringify(off))}catch(x){}}
+/* what kind of thing an item is, so a pick from our advice ("Cream rug") replaces the plan's own ("Area rug") instead of adding a second */
+var KINDS=[["organizer",/organizer/],["sconce",/sconce/],["cover",/slipcover|cover for/],["cabpaint",/cabinet paint/],["bedding",/bedding|duvet|comforter|quilt|\bsheets?\b/],["headboard",/headboard/],["bedframe",/bed frame|platform bed/],["nightstand",/nightstand|bedside table/],
+ ["floorlamp",/floor lamp/],["lamp",/lamps?\b/],["ceiling",/ceiling (light|fixture|fan)|pendant|chandelier|flush.?mount|fan with light/],["bulbs",/bulbs?\b/],
+ ["rug",/\brugs?\b|\brunner\b/],["curtain",/curtain|drape|\bblinds?\b|roman shade|valance/],["accent",/accent wall/],["paint",/paint\b/],
+ ["mirror",/mirror/],["art",/\bart\b|artwork|\bprints?\b|poster|canvas|gallery wall|picture frames?/],["plant",/plants?\b/],
+ ["pillows",/pillows?|\bthrows?\b|throw blanket/],["dresser",/dresser|chest of drawers/],["shelf",/shel(f|ves)|bookcase/],
+ ["deskchair",/desk chair|office chair/],["desk",/\bdesk\b/],["sofa",/sofa|couch|sectional|loveseat/],["armchair",/armchair|accent chair|reading chair/],
+ ["coffee",/coffee table/],["sidetable",/side table|end table|accent table/],["tv",/tv (stand|console)|media console/],["hooks",/\bhooks?\b/]];
+function kindOf(n){n=String(n||"").toLowerCase();for(var i=0;i<KINDS.length;i++)if(KINDS[i][1].test(n))return KINDS[i][0];return ""}
+function advCover(nm){var k=kindOf(nm);if(!k)return null;for(var i=0;i<extras.length;i++){var x=extras[i];if(x.adv&&kindOf(x[1])==k)return x[1]}return null}
 function planOf(t){var ti={low:0,mid:1,high:2}[t],R=ROOMS[rkey()],items=[],skipped=[],offl=[],pros=[];
  R.forEach(function(r,ri){var nm=typeof r.n=="function"?r.n(ti):r.n,pr=r.p[ti];if(!pr)return;var why=r.f(ti);if(!why){var s=r.sk&&r.sk();if(s)skipped.push({n:nm,why:s});return}var id=rkey()+":"+ri,rn=typeof r.reno=="function"?r.reno(ti):!!r.reno;
   if(r.asm&&has("avoid",/assembly/)){skipped.push({n:nm,why:"you asked to avoid things that need assembly"});return}
   var kept=(a.keep||[]).map(lab).join("|"),kk=null;KEEPMAP.forEach(function(m){if(!kk&&m[0].test(nm)&&m[1].test(kept))kk=1});if(kk){skipped.push({n:nm,why:"you are keeping your own"});return}
+  var cov=rn?null:advCover(nm);if(cov){skipped.push({n:nm,why:"your pick from our advice, "+cov+", takes its place"});return}
   var x={e:r.e,n:nm,p:pr,why:why,iss:r.iss,id:id,reno:rn,sug:!!r.sug};
   if(rn&&r.e=="🙋"){pros.push(x);return}
   DEFOFF[id]=rn&&!!r.sug;if(isOff(id)){offl.push(x);return}

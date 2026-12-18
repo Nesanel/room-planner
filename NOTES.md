@@ -153,6 +153,8 @@ Early testing with family and friends (siblings, parents, a cousin). Feedback ar
 
 - Dec 16: When OpenAI refuses because the spend limit or credit ran out (insufficient_quota / billing_hard_limit_reached), every AI endpoint now returns 503 with a plain "used up its AI budget for now… plan and shopping list still work" message instead of "please try again". Monthly OpenAI limit raised to $30 by owner for December.
 
+- Dec 17: Fixed double-counting. A pick from the advice page ("Cream rug") now takes the place of the plan's own item of the same kind ("Rug by the bed") instead of being added on top. Kinds are matched by KINDS/kindOf(); the replaced item shows under "Left out". Different kinds stay (a floor lamp doesn't replace bedside lamps). Only advice picks do this; things the person adds themselves are still added.
+
 ## Still to check on a phone (as of Dec 13)
 - Close-ups appear in the shopping list after a picture is made.
 - Room size boxes show a decimal point on the keypad.
