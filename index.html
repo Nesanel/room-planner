@@ -277,6 +277,8 @@ input[type=text]{width:100%;font:inherit;padding:11px;border:2px solid var(--lin
 .lkr .m{flex:1;min-width:0}.lkr small{display:block;color:var(--mute);margin:2px 0 6px}
 .lkb{display:flex;gap:6px;flex-wrap:wrap}.lkb .pillb{margin:0}
 .lkthumbs{display:flex;gap:6px;margin:8px 0}.lkthumbs img{width:25%;max-width:90px;aspect-ratio:3/2;object-fit:cover;border-radius:8px}
+.lki{margin:0 0 6px}.lki summary{cursor:pointer;font-weight:600;color:var(--deep);font-size:14px}
+.lkit{display:grid;grid-template-columns:1fr auto 26px;gap:6px;font-size:13px;padding:4px 0;border-bottom:1px solid var(--line);align-items:center}.lkit a{text-decoration:none;text-align:center}.lkit.tot{font-weight:700;border:0}
 .lookbar{margin:0 0 14px}.lookbar .btn[disabled]{opacity:.7}
 </style>
 <style>
@@ -1316,16 +1318,16 @@ function shareLooks(L){track("looks_shared",{n:L.length});var txt=L.map(lookText
   var dl=function(b,nm){var u=URL.createObjectURL(b),k=document.createElement("a");k.href=u;k.download=nm;document.body.appendChild(k);k.click();setTimeout(function(){URL.revokeObjectURL(u);k.remove()},4000)};
   dl(new Blob([txt],{type:"text/plain"}),"my-room-looks.txt");fs.forEach(function(f){dl(f,f.name)})})}
 function closeLk(){var d=document.getElementById("lk");if(d)d.remove();document.body.style.overflow=""}
-function lkOpen(){closeLk();var h='<div class="sheet" role="dialog" aria-label="My saved looks"><div class="jh"><b>♡ My saved looks</b><button class="lk" data-lkx="1">✕ Close</button></div>';
+function lkOpen(){closeLk();var h='<div class="sheet" role="dialog" aria-label="My saved looks"><div class="jh"><b>📁 My saved looks</b><button class="lk" data-lkx="1">✕ Close</button></div>';
  if(!savedLooks.length)h+='<p class="note">Nothing saved yet. Tap <b>♡ Save this look</b> under a picture to keep it here.</p>';
  else{h+='<p class="note" style="margin:0 0 10px">Saved on this phone. Open one to pick up where you were, or share them.</p><button class="btn" data-lkall="1" style="width:100%;margin:0 0 12px">📩 Send all '+savedLooks.length+' to myself</button>';
-  savedLooks.forEach(function(l){var d=new Date(l.when);h+='<div class="lkr"><img src="'+(l.src||l.ins||"img/icons/icon-192.png")+'" alt=""><div class="m"><b>'+esc(l.title)+'</b><small>'+$f(l.total)+' · '+l.items.length+' pieces · '+d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+(l.src?'':' · no picture yet')+'</small><div class="lkb"><button class="pillb" data-lko="'+l.key+'">Open</button><button class="pillb" data-lks="'+l.key+'">📲 Share</button><button class="pillb" data-lkd="'+l.key+'">🗑️ Delete</button></div></div></div>'})}
+  savedLooks.forEach(function(l){var d=new Date(l.when);h+='<div class="lkr"><img src="'+(l.src||l.ins||"img/icons/icon-192.png")+'" alt=""><div class="m"><b>'+esc(l.title)+'</b><small>'+$f(l.total)+' · '+l.items.length+' pieces · '+d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+(l.src?'':' · no picture yet')+'</small><details class="lki"><summary>📋 See the '+l.items.length+' pieces</summary>'+l.items.map(function(x){return '<div class="lkit"><span>'+esc(x[0])+'</span><b>'+$f(x[1])+'</b>'+(x[2]?'<a href="'+esc(x[2])+'" target="_blank" rel="noopener" aria-label="Shop for '+esc(x[0])+'">🛒</a>':'<i></i>')+'</div>'}).join("")+'<div class="lkit tot"><span>Total</span><b>'+$f(l.total)+'</b><i></i></div></details><div class="lkb"><button class="pillb" data-lko="'+l.key+'">Open</button><button class="pillb" data-lks="'+l.key+'">📲 Share</button><button class="pillb" data-lkd="'+l.key+'">🗑️ Delete</button></div></div></div>'})}
  var d=document.createElement("div");d.id="lk";d.innerHTML=h+'</div>';document.body.appendChild(d);document.body.style.overflow="hidden";
  d.addEventListener("click",function(e){var g=function(sel){var b=e.target.closest(sel);return b?savedLooks.filter(function(l){return l.key==b.getAttribute(sel.slice(1,-1))})[0]:null};
   if(e.target==d||e.target.closest("[data-lkx]")){closeLk();return}if(e.target.closest("[data-lkall]")){shareLooks(savedLooks);return}
   var o=g("[data-lko]");if(o){openLook(o);return}var s2=g("[data-lks]");if(s2){shareLooks([s2]);return}var dl=g("[data-lkd]");if(dl&&confirm("Delete this saved look? This can't be undone."))lookDel(dl.key)})}
 function looksBar(){if(!a.room)return "";var on=lookSaved();return '<div class="sharerow lookbar"><button class="btn ghost" data-savelook="1"'+(on?' disabled':'')+'>'+(on?'✓ Look saved':'♡ Save this look')+'</button><button class="btn ghost" data-looks="1">My saved looks'+(savedLooks.length?' ('+savedLooks.length+')':'')+'</button></div>'}
-function looksCard(){if(!savedLooks.length)return "";return '<div class="resume rooms"><b>♡ Your saved looks ('+savedLooks.length+')</b><div class="lkthumbs">'+savedLooks.slice(0,4).map(function(l){return '<img src="'+(l.src||l.ins||"img/icons/icon-192.png")+'" alt="">'}).join("")+'</div><button class="btn" data-looks="1">See my saved looks</button></div>'}
+function looksCard(){if(!savedLooks.length)return "";return '<div class="resume rooms"><b>📁 Your saved looks ('+savedLooks.length+')</b><div class="lkthumbs">'+savedLooks.slice(0,4).map(function(l){return '<img src="'+(l.src||l.ins||"img/icons/icon-192.png")+'" alt="">'}).join("")+'</div><button class="btn" data-looks="1">See my saved looks</button></div>'}
 looksLoad(function(){if(i==0||(S[i]&&(S[i].t=="res"||S[i].t=="final")))render()});
 
 /* ===== WHICH LOOK DO YOU LIKE? (Dec 19): instead of making one AI picture right away, the plans page first shows free stock photos.
