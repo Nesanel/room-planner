@@ -1276,16 +1276,35 @@ function makeRoom(){var t=tier,gk=gkey(t),lk=lookLabel(t),pk=pkey();if(!API_URL|
   inspBlob(function(ib){if(ib)f.append("inspo",ib,"inspiration.jpg");
   fetch(API_URL+"/redesign",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.image){track("picture_made",{look:lk,room:roomName()});gen[gk]={src:"data:image/png;base64,"+o.j.image};lastGen={src:gen[gk].src,look:lk,pk:pk,gk:gk,insp:a.insp||""};keepGen()}else gen[gk]={err:(o.j&&(o.j.detail||o.j.error))||"Something went wrong. Please try again."};render()}).catch(function(){gen[gk]={err:"Could not reach the server. Please try again."};render()})})})}
 var helpOpen="";
-/* ===== WHICH LOOK DO YOU LIKE? (Dec 19): instead of making one AI picture right away, the plans page first shows 8 free stock photos
-   of this kind of room (img/styles/<room>/, one per style, the person's own styles first). Looking costs nothing. They tap the one they like,
-   then ✨ makes ONE picture of their own room in that look: the example photo goes to /redesign as "inspo". ===== */
-function inspList(){var mine=stys(),rest=STYLEPHOTOS.filter(function(n){return mine.indexOf(n)<0});return mine.concat(rest)}
-function inspSrc(n){return "img/styles/"+(STYLEDIRS[rkey()]||"")+n.toLowerCase().replace(/ /g,"-")+".jpg"}
-function inspBlob(cb){if(!a.insp)return cb(null);fetch(inspSrc(lab(a.insp))).then(function(r){return r.ok?r.blob():null}).then(cb).catch(function(){cb(null)})}
-function inspUI(G){if(!pics.length||!API_URL||showSample)return "";var L=inspList(),pick=a.insp?lab(a.insp):"",mine=stys(),rn=roomName().toLowerCase();
- var tile=function(n){var on=pick==n;return '<button class="ig" data-insp="'+esc(n)+'" aria-pressed="'+on+'"><img src="'+inspSrc(n)+'" alt="'+esc(n)+' '+esc(rn)+' example" loading="lazy"><span>'+(on?'✓ ':'')+esc(n)+(mine.indexOf(n)>=0&&!on?' · your style':'')+'</span></button>'};
- if(!pick)return '<h2 class="sh2" style="margin-top:4px">Which look do you like?</h2><p class="note" style="margin:0 0 10px">Tap one. Then we’ll make <b>your own room</b> in that look, with your colors and the pieces on your list. Looking is free.</p><div class="igrid">'+L.map(tile).join("")+'</div>';
- L=[pick].concat(L.filter(function(n){return n!=pick}));return '<p class="lbl" style="margin:4px 0 6px">Your look: <b>'+esc(pick)+'</b>. Swipe to try another.</p><div class="irow">'+L.map(tile).join("")+'</div>'}
+/* ===== WHICH LOOK DO YOU LIKE? (Dec 19): instead of making one AI picture right away, the plans page first shows free stock photos.
+   Owner (round 2): they already picked their style, so show several rooms IN THAT STYLE, of this kind of room, not one of every style.
+   Photos per room and style: the style photo (img/styles/<room>/<style>.jpg) plus img/looks/<room>/<style>-1..N.jpg (counts in LOOKPICS,
+   sources in img/looks/SOURCES.md). One style: all of its photos; two styles: both, up to 10. If that's fewer than 5 (kids' room, basement,
+   some office styles), other styles' photos of the same room fill in, labeled with their style. No style picked: one per style, as before.
+   Looking costs nothing. They tap one, then ✨ makes ONE picture of their own room in that look: the photo goes to /redesign as "inspo". ===== */
+var LOOKPICS={"basement":{"eclectic":1,"bright-and-airy":2,"minimal":2,"modern":3,"cozy-and-warm":1},"bathroom":{"eclectic":4,"coastal":5,"minimal":6,"bright-and-airy":6,"cozy-and-warm":6,"spanish":3,"modern":5,"farmhouse":4},"bedroom":{"eclectic":6,"coastal":5,"spanish":6,"minimal":6,"bright-and-airy":6,"cozy-and-warm":5,"modern":6,"farmhouse":5},"dining":{"eclectic":5,"coastal":4,"spanish":4,"minimal":5,"bright-and-airy":5,"cozy-and-warm":5,"modern":5,"farmhouse":3},"kids":{"minimal":1,"modern":1,"cozy-and-warm":1,"bright-and-airy":1},"kitchen":{"eclectic":5,"coastal":6,"minimal":6,"bright-and-airy":6,"cozy-and-warm":6,"spanish":3,"modern":6,"farmhouse":6},"living":{"eclectic":5,"coastal":5,"spanish":6,"minimal":5,"bright-and-airy":6,"cozy-and-warm":5,"modern":5,"farmhouse":6},"office":{"coastal":3,"minimal":5,"bright-and-airy":4,"cozy-and-warm":4,"modern":5,"farmhouse":4}};
+function slug(n){return n.toLowerCase().replace(/ /g,"-")}
+function lookRoom(){var r=rkey();return r=="bath"?"bathroom":r}
+function stylePhotos(n){var out=[{st:n,src:"img/styles/"+(STYLEDIRS[rkey()]||"")+slug(n)+".jpg"}],c=(LOOKPICS[lookRoom()]||{})[slug(n)]||0;
+ if((a.room||[])[0]=="Other")c=0;for(var k=1;k<=c;k++)out.push({st:n,src:"img/looks/"+lookRoom()+"/"+slug(n)+"-"+k+".jpg"});return out}
+function inspList(){var mine=stys(),L=[];
+ if(!mine.length)return STYLEPHOTOS.map(function(n){return {st:n,src:stylePhotos(n)[0].src,lbl:n}});
+ mine.forEach(function(n){stylePhotos(n).forEach(function(x,k){x.lbl=mine.length>1?n+" · "+(k+1):"Look "+(k+1);L.push(x)})});
+ L=L.slice(0,10);
+ if(L.length<5){var j=0;STYLEPHOTOS.filter(function(n){return mine.indexOf(n)<0}).forEach(function(n){var x=stylePhotos(n)[0];x.lbl=n;x.other=1;L.push(x)});L=L.slice(0,8)}
+ return L}
+/* a.insp is the photo's path (older saves kept a style name: use that style's photo) */
+function inspPath(){var v=a.insp||"";return !v?"":v.indexOf("/")<0?stylePhotos(lab(v))[0].src:v}
+function inspStyle(){var v=inspPath(),m=v.match(/\/([a-z-]+?)(-\d+)?\.jpg$/);if(!m)return "";for(var j=0;j<STYLEPHOTOS.length;j++)if(slug(STYLEPHOTOS[j])==m[1])return STYLEPHOTOS[j];return ""}
+function inspSrc(){return inspPath()}
+function inspBlob(cb){var p=inspPath();if(!p)return cb(null);fetch(p).then(function(r){return r.ok?r.blob():null}).then(cb).catch(function(){cb(null)})}
+function inspUI(G){if(!pics.length||!API_URL||showSample)return "";var L=inspList(),pick=inspPath(),mine=stys(),rn=roomName().toLowerCase();
+ var tile=function(x){var on=pick==x.src;return '<button class="ig" data-insp="'+esc(x.src)+'" aria-pressed="'+on+'"><img src="'+x.src+'" alt="'+esc(x.st)+' '+esc(rn)+' example" loading="lazy"><span>'+(on?'✓ ':'')+esc(x.lbl)+'</span></button>'};
+ var rp=(a.room||[])[0]=="Other"?"rooms":rn+"s",head=mine.length?esc(mine.join(" and "))+' '+esc(rp)+': which do you like?':'Which look do you like?',other=L.some(function(x){return x.other});
+ if(!pick)return '<h2 class="sh2" style="margin-top:4px">'+head+'</h2><p class="note" style="margin:0 0 10px">Tap one. Then we’ll make <b>your own room</b> in that look, with your colors and the pieces on your list. Looking is free.'+(other?' We have only a few '+esc(mine.join(" and ").toLowerCase())+' examples for this room, so a few other styles are mixed in.':'')+'</p><div class="igrid">'+L.map(tile).join("")+'</div>';
+ L=L.filter(function(x){return x.src==pick}).concat(L.filter(function(x){return x.src!=pick}));
+ if(L[0].src!=pick)L.unshift({st:inspStyle(),src:pick,lbl:"Your pick"});
+ return '<p class="lbl" style="margin:4px 0 6px">Your pick is first. Swipe to try another.</p><div class="irow">'+L.map(tile).join("")+'</div>'}
 
 /* ===== SETTINGS FOR ANALYTICS AND AFFILIATE LINKS (fill these in; empty = off) =====
    GA_ID: your Google Analytics 4 Measurement ID, like "G-ABC123XYZ" (it is public, not a secret).
@@ -1429,9 +1448,9 @@ function resDemo(){if(shopOpen&&S[i]&&S[i].t=="res")return shopUI();col();var rm
    h+=P+C+inspUI(G);
    if(G&&G.loading)h+=makingPic(LG?LG.src:pics[0],lk,G.t0);
    var lch=LG&&a.insp&&LG.insp!=a.insp,stale=!lch&&LG&&LG.gk.split("|")[0]==tier&&LG.gk!=gkey(tier),npc=planOf(tier).items.length+extras.length;
-   if(G&&G.loading){}else if(!(G&&G.src)&&a.insp)h+='<div class="gen"><button class="btn" data-gen="1" style="padding:13px 18px;font-size:16px">'+(stale?'✨ Update my picture: your '+npc+' pieces':'✨ Make my room look like this')+'</button><p class="note" style="margin:6px 0 0">Your own photo, in the '+esc(lab(a.insp).toLowerCase())+' look you picked, with your colors and the pieces below. About a minute.</p>'+(G&&G.err?'<p class="note" style="color:#b3261e">'+G.err+'</p>':"")+'</div>';
+   if(G&&G.loading){}else if(!(G&&G.src)&&a.insp)h+='<div class="gen"><button class="btn" data-gen="1" style="padding:13px 18px;font-size:16px">'+(stale?'✨ Update my picture: your '+npc+' pieces':'✨ Make my room look like this')+'</button><p class="note" style="margin:6px 0 0">Your own photo, in the '+esc((inspStyle()||"").toLowerCase())+' look you picked, with your colors and the pieces below. About a minute.</p>'+(G&&G.err?'<p class="note" style="color:#b3261e">'+G.err+'</p>':"")+'</div>';
    if(G&&G.loading){}else if(G&&G.src)h+=SL(G.src,pics[0],"Your room: "+lk,"Your room today","After: "+lk)+'<p class="note" style="text-align:center;margin:-4px 0 14px"><b>This is your room.</b> Drag the arrow to compare. We ask the AI to keep your real daylight and add light only from lamps on your list. Details may vary.</p>';
-   else if(LG)h+=SL(LG.src,pics[0],"Your room in the "+LG.look+" look","Your room today","Showing: "+LG.look)+'<p class="note" style="text-align:center;margin:-4px 0 14px">'+(lch?'This picture is the <b>'+esc(LG.insp?lab(LG.insp).toLowerCase():"earlier")+'</b> look. Tap ✨ above to see the '+esc(lab(a.insp).toLowerCase())+' one.':stale?'<b>This picture is from before your latest changes.</b> Tap the button above to update it.':'This picture shows <b>'+LG.look+'</b>. Drag the arrow to compare.')+'</p>';
+   else if(LG)h+=SL(LG.src,pics[0],"Your room in the "+LG.look+" look","Your room today","Showing: "+LG.look)+'<p class="note" style="text-align:center;margin:-4px 0 14px">'+(lch?'This picture is the look you picked before. Tap ✨ above to see your new pick.':stale?'<b>This picture is from before your latest changes.</b> Tap the button above to update it.':'This picture shows <b>'+LG.look+'</b>. Drag the arrow to compare.')+'</p>';
    else h+='<div class="own"><img src="'+pics[0]+'" alt="Your room today"><span class="tg">Your room today</span></div>';
    if(pics.length>1)h+='<p class="note" style="text-align:center;margin:-6px 0 12px">Using your ⭐ main photo. <button class="lk" data-jph="1">Pick a different one</button></p>';if(G&&G.src&&!G.loading)h+=cornersUI(lk,SL);if(!LG&&!(G&&(G.src||G.loading)))h+='<div style="text-align:center;margin:0 0 12px"><button class="lk" data-sample="1">See a sample instead</button></div>'}
   else{if(pics.length&&API_URL)h+='<button class="btn backown" data-sample="0">← Back to my own room</button>';h+=SAMP;
