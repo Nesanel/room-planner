@@ -74,3 +74,26 @@ They are the style examples for these rooms and the "Which look do you like?" pi
 | dining | coastal | https://images.unsplash.com/photo-1617098591651-dd95032bc8bb |
 | dining | eclectic | https://images.unsplash.com/photo-1617806118233-18e1de247200 |
 | dining | spanish | https://images.unsplash.com/photo-1781262382772-a6f7047fa642 |
+
+## Basement and kids' room (added Dec 19, 2026)
+
+Files in img/styles/basement/ and img/styles/kids/. Free Unsplash photos (Unsplash License), cropped to 480x300. Kids' photos with names painted on the wall were skipped.
+
+| Room | Style | Source |
+|---|---|---|
+| basement | modern | https://images.unsplash.com/photo-1704040686433-b1c45e9f4104 |
+| basement | minimal | https://images.unsplash.com/photo-1646592491963-07ff7e7c31f7 |
+| basement | cozy-and-warm | https://images.unsplash.com/photo-1765959617888-30837a158667 |
+| basement | bright-and-airy | https://images.unsplash.com/photo-1713453321322-28ef26986cc0 |
+| basement | farmhouse | https://images.unsplash.com/photo-1759173084016-08b0fffd377c |
+| basement | coastal | https://images.unsplash.com/photo-1759735218086-67f9f853ab8b |
+| basement | eclectic | https://images.unsplash.com/photo-1773098587088-f0a3aaab48a8 |
+| basement | spanish | https://images.unsplash.com/photo-1770751188018-794ed229204a |
+| kids | modern | https://images.unsplash.com/photo-1769690398892-0cd9be392d7f |
+| kids | minimal | https://images.unsplash.com/photo-1771862956412-6ce9a725eb22 |
+| kids | cozy-and-warm | https://images.unsplash.com/photo-1600493505500-afac3fc363e6 |
+| kids | bright-and-airy | https://images.unsplash.com/photo-1588854337127-a7cdcabfd7ac |
+| kids | farmhouse | https://images.unsplash.com/photo-1639751907353-3629fc00d2b2 |
+| kids | coastal | https://images.unsplash.com/photo-1780042731951-3885599aafa9 |
+| kids | eclectic | https://images.unsplash.com/photo-1687946803051-51da173a9f55 |
+| kids | spanish | https://images.unsplash.com/photo-1693034433366-57fbb0286641 |
