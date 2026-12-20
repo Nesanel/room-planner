@@ -259,6 +259,15 @@ input[type=text]{width:100%;font:inherit;padding:11px;border:2px solid var(--lin
 .crow::-webkit-scrollbar{display:none}
 .crow .cs{flex:none;margin:0}
 .pick3{margin-bottom:12px}
+.math{display:block;font-size:12px;color:var(--deep);font-variant-numeric:tabular-nums;margin:1px 0}
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.irow{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding-bottom:4px;scroll-snap-type:x mandatory}
+.irow .ig{flex:0 0 132px;scroll-snap-align:start}
+.irow .ig span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ig{display:block;padding:0;border:2px solid transparent;border-radius:12px;background:var(--card,#fff);overflow:hidden;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.ig img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover}
+.ig span{display:block;padding:6px 8px;font-size:13px;font-weight:600}
+.ig[aria-pressed=true]{border-color:var(--deep)}
 </style>
 <style>
 /* Add-to-home-screen card (start page) and step-by-step guide */
@@ -517,7 +526,7 @@ function render(){if(S[i]&&S[i].t!="res"&&S[i].t!="final")shopOpen=false;if(S[i]
  if(ret!=null)nx.textContent=S[ret].t=="sum"?"Done, back to summary":S[ret].t=="res"?"Done, back to my plan":"Done, go back";upd()}
 function upd(){var s=S[i];nx.disabled=!!((s.k=="colors"&&(a.colors||[])[0]=="Make my own colors"&&!myColor())||(s.o&&!s.t&&s.k!="avoid"&&s.k!="issues"&&!(a[s.k]||[]).length)||(s.t=="fb"&&!fbDone&&!fb.rating))}
 app.addEventListener("click",function(e){
- var sm=e.target.closest("[data-sample]");if(sm){showSample=sm.getAttribute("data-sample")=="1";var py3=scrollY;render();scrollTo(0,py3);return}if(e.target.closest("[data-gen]")){makeRoom();scrollTo({top:0,behavior:"smooth"});return}var cb=e.target.closest("[data-cs]"),sb=e.target.closest("[data-st]");if(cb){var cn=+cb.getAttribute("data-cs");colorSel=cn;colOpen=false;a.colors=[cn>=CN0?"Make my own colors":CATALOG.colors[cn].n];var p3=scrollY;render();scrollTo(0,p3);return}if(sb){var pr=sb.getAttribute("data-st").split("|");styleSel[pr[0]]=(pickOf(pr[0])==pr[1]&&!DEFSTYLE[pr[0]])?"":pr[1];var p4=scrollY;render();scrollTo(0,p4);return}var hp=e.target.closest("[data-help]");if(hp){var nm=hp.getAttribute("data-help");helpOpen=helpOpen==nm?"":nm;var py=scrollY;render();scrollTo(0,py);return}var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;helpOpen="";render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
+ var sm=e.target.closest("[data-sample]");if(sm){showSample=sm.getAttribute("data-sample")=="1";var py3=scrollY;render();scrollTo(0,py3);return}var ip=e.target.closest("[data-insp]");if(ip){a.insp=ip.getAttribute("data-insp");track("look_picked",{look:a.insp,room:roomName()});sv();var yi=scrollY;render();scrollTo(0,yi);return}if(e.target.closest("[data-gen]")){makeRoom();scrollTo({top:0,behavior:"smooth"});return}var cb=e.target.closest("[data-cs]"),sb=e.target.closest("[data-st]");if(cb){var cn=+cb.getAttribute("data-cs");colorSel=cn;colOpen=false;a.colors=[cn>=CN0?"Make my own colors":CATALOG.colors[cn].n];var p3=scrollY;render();scrollTo(0,p3);return}if(sb){var pr=sb.getAttribute("data-st").split("|");styleSel[pr[0]]=(pickOf(pr[0])==pr[1]&&!DEFSTYLE[pr[0]])?"":pr[1];var p4=scrollY;render();scrollTo(0,p4);return}var hp=e.target.closest("[data-help]");if(hp){var nm=hp.getAttribute("data-help");helpOpen=helpOpen==nm?"":nm;var py=scrollY;render();scrollTo(0,py);return}var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;helpOpen="";render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
  var kp=e.target.closest("[data-kp]");if(kp){keepTap(kp.dataset.kl,kp.dataset.kp);var pk=scrollY;render();scrollTo(0,pk);return}
  if(o){var k=S[i].k,l=o.dataset.l,cur=a[k]||[],x=o.dataset.x=="1";
   if(k=="room"&&(a.room||[])[0]&&a.room[0]!=l){leaveRoom(function(){var rec=savedRooms.filter(function(r){return r.key==l})[0];if(rec){restoreRoom(rec);return}roomChanged();a.room=[l];sv();render()});return}
@@ -585,7 +594,7 @@ roomsLoad(function(){if(i==0)render()});
 /* Start over: forget every answer, the photo and the saved plan */
 function resetAll(){off={};saveOff();shopOpen=false;got={};try{localStorage.removeItem("rpgot")}catch(x){}adv={};drops=[];swaps=[];moves=[];ipics={};try{localStorage.removeItem("rpi")}catch(x){}fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};det={};showSample=false;helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;far=0;sd=null;ret=null;lastGen=null;autoDone={};try{localStorage.removeItem("rp");localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
 /* Switching rooms: drop what belonged to the old room, keep general answers (style, colors, light, budget, who) */
-function roomChanged(){off={};saveOff();adv={};drops=[];swaps=[];moves=[];delete a.issues;ipics={};try{localStorage.removeItem("rpi")}catch(x){}delete a.bwork;delete a.klay;delete a.kwork;delete a.buse;delete a.fix;delete a.keep;delete a.gone;delete a.bed;extras=[];styleSel={};helpOpen="";pics=[];pic="";det={};gen={};lastGen=null;autoDone={};showSample=false;dims={};swap={};try{localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
+function roomChanged(){delete a.insp;off={};saveOff();adv={};drops=[];swaps=[];moves=[];delete a.issues;ipics={};try{localStorage.removeItem("rpi")}catch(x){}delete a.bwork;delete a.klay;delete a.kwork;delete a.buse;delete a.fix;delete a.keep;delete a.gone;delete a.bed;extras=[];styleSel={};helpOpen="";pics=[];pic="";det={};gen={};lastGen=null;autoDone={};showSample=false;dims={};swap={};try{localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
 /* Full-screen picture: Before / After, tap to zoom, close */
 function fsOpen(ba){var A=ba.querySelector(".af").src,B=ba.querySelector(".bf img").src,d=document.createElement("div");d.id="fs";d.setAttribute("role","dialog");d.setAttribute("aria-label","Picture, full screen");
  d.innerHTML='<p class="fsh">Tap the picture to zoom in. Drag to look around.</p><div class="fsimg"><img alt="After"></div><div class="fst"><button data-fsw="b" aria-pressed="false">Before</button><button data-fsw="a" aria-pressed="true">After</button><button class="fsclose" data-fsx="1" aria-label="Close">✕ Close</button></div>';
@@ -611,7 +620,7 @@ var sd=null;try{sd=JSON.parse(localStorage.getItem("rp"));if(sd&&!(sd.i>=1&&sd.a
 function small(src,max,cb){var im=new Image();im.onload=function(){var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);try{cb(c.toDataURL("image/jpeg",0.85))}catch(x){cb(src)}};im.onerror=function(){cb(null)};im.src=src}
 function mainChanged(){lastGen=null;autoDone={};det={};try{localStorage.removeItem("rpg")}catch(x){}}
 function keepPic(){try{if(pics[0])localStorage.setItem("rpp",pics[0]);else localStorage.removeItem("rpp")}catch(x){}}
-function keepGen(){try{if(lastGen&&lastGen.src)small(lastGen.src,1024,function(u){try{localStorage.setItem("rpg",JSON.stringify({src:u,look:lastGen.look,pk:lastGen.pk,gk:lastGen.gk}))}catch(x){}});else localStorage.removeItem("rpg")}catch(x){}}
+function keepGen(){try{if(lastGen&&lastGen.src)small(lastGen.src,1024,function(u){try{localStorage.setItem("rpg",JSON.stringify({src:u,look:lastGen.look,pk:lastGen.pk,gk:lastGen.gk,insp:lastGen.insp}))}catch(x){}});else localStorage.removeItem("rpg")}catch(x){}}
 function addP(fl){track("photo_added",{count:fl&&fl.length||1});[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,10-pics.length).forEach(function(f){var r=new FileReader();r.onload=function(){small(r.result,1280,function(u){if(u&&pics.length<10){pics.push(u);showSample=false;keepPic();render();setTimeout(detect,0)}})};r.readAsDataURL(f)})}
 function sv(){if(i<1||!a.room)return;try{localStorage.setItem("rp",JSON.stringify({a:a,ik:S[Math.min(i,ix("sum"))].k,i:Math.min(i,ix("sum")),dims:dims,tier:tier,c:colorSel,far:far}))}catch(x){}}
 document.addEventListener("paste",function(e){if(S[i].t!="photo")return;addP((e.clipboardData&&e.clipboardData.files)||[])});
@@ -660,7 +669,7 @@ var OPTPHOTOS={
 var KEEPICO=[[/candle/i,"🕯️"],[/stool/i,"🪑"],[/printer/i,"🖨️"],[/monitor|computer/i,"🖥️"],[/laptop/i,"💻"],[/globe/i,"🌐"],[/toolbox/i,"🧰"],[/lamp/i,"🪔"],[/ceiling fan/i,"💡"],[/\bfan\b/i,"🌀"],[/bean ?bag/i,"🛋️"],[/treadmill|exercise|bike|weights|elliptical|rower/i,"🏋️"],[/chandelier|pendant|\blight|lighting|fixture|sconce|\bfan\b|bulb/i,"💡"],[/sofa|couch|sectional|loveseat|futon/i,"🛋️"],[/stool/i,"🪑"],[/chair|bench|ottoman|pouf/i,"🪑"],[/crib|bunk|bed|headboard|mattress/i,"🛏️"],[/desk/i,'<svg class="ico" viewBox="0 0 48 48" role="img" aria-label="Desk"><rect x="4" y="15" width="40" height="5" rx="1.5" fill="#B5793F"/><rect x="27" y="20" width="14" height="13" fill="#9A6232"/><rect x="27" y="26" width="14" height="1.2" fill="#7A4A22"/><circle cx="34" cy="23.2" r="1.1" fill="#F2D3A0"/><circle cx="34" cy="29.8" r="1.1" fill="#F2D3A0"/><rect x="7" y="20" width="3" height="20" rx="1" fill="#8A5529"/><rect x="37.5" y="33" width="3" height="7" rx="1" fill="#8A5529"/><rect x="10" y="10" width="9" height="5" rx="1" fill="#5B8DB8"/><rect x="11" y="7.5" width="7" height="2.5" rx=".8" fill="#E6D3A3"/></svg>'],[/tv|television|media|entertainment/i,"📺"],[/book|shel/i,"📚"],[/dresser|nightstand|cabinet|sideboard|buffet|console|chest|drawer|wardrobe|armoire|hutch|storage|bin|basket|cube/i,"🗄️"],[/table|island|cart/i,"🍽️"],[/rug|mat|runner|carpet/i,"🧶"],[/curtain|blind|shade|drape|valance/i,"🪟"],[/mirror/i,"🪞"],[/clock/i,"🕰️"],[/\bart\b|artwork|\bprints?\b|painting|picture|frame|poster|wall decor/i,"🖼️"],[/plant|tree|planter|vase|flower/i,"🪴"],[/toilet/i,"🚽"],[/tub/i,"🛁"],[/shower/i,"🚿"],[/vanity|sink|faucet/i,"🚰"],[/towel/i,"🧺"],[/fridge|refrigerator|stove|range|oven|microwave|dishwasher|appliance|washer|dryer/i,"🧊"],[/counter/i,"🪨"],[/pillow|cushion|throw|blanket/i,"🛋️"],[/toy/i,"🧸"],[/gym|treadmill|bike|weights/i,"🏋️"],[/piano|guitar/i,"🎹"],[/fireplace|mantel/i,"🔥"]];
 function keepIco(l){for(var k=0;k<KEEPICO.length;k++)if(KEEPICO[k][0].test(l))return KEEPICO[k][1];return "🏠"}
 function optIco(key,l){if(key=="keep")return keepIco(l);if(key=="colors"){if(/^Not sure/.test(l))return "💡";if(l=="Make my own colors"){var mc=myColor();return mc?'<i class="swc"><b style="background:'+mc.sw[0]+'"></b><b style="background:'+mc.sw[1]+'"></b></i>':"🎨"}var cc=CATALOG.colors.filter(function(c){return c.n==l})[0];return cc?'<i class="swc"><b style="background:'+cc.sw[0]+'"></b><b style="background:'+cc.sw[1]+'"></b></i>':""}var m=OPTPHOTOS[key],f=m&&m[l];return f?'<img src="img/'+f+'.jpg" alt="'+l+'" loading="lazy">':ICO[l]}
-var STYLEDIRS={kitchen:"kitchen/",bath:"bathroom/",bedroom:"bedroom/",kids:"bedroom/"};
+var STYLEDIRS={kitchen:"kitchen/",bath:"bathroom/",bedroom:"bedroom/",kids:"bedroom/",office:"office/",dining:"dining/"};
 function setStylePhotos(){var dir=STYLEDIRS[rkey()]||"",rn=((a.room||[])[0]||"room").toLowerCase();STYLEPHOTOS.forEach(function(n){ICO[n]='<img src="img/styles/'+dir+n.toLowerCase().replace(/ /g,"-")+'.jpg" alt="'+n+' '+rn+' example" loading="lazy">'})}
 setStylePhotos();
 
@@ -746,7 +755,7 @@ function renoUI(PL,ith){var R=PL.items.filter(function(x){return x.reno}).concat
  var h='<div class="reno"><h2 class="sh2">🏗️ Bigger projects <span class="rtag">Need a pro</span></h2><p class="note" style="margin:0 0 10px">'
   +(has("diy",/myself/)?'You’re doing the work yourself, but these need a pro. ':'These need a pro. ')
   +'<b>Added</b> ones count in your total and your picture.</p>';
- R.forEach(function(x){var ad=!isOff(x.id);h+='<div class="item'+(ad?'':' rno')+'"><div class="sq emo">'+x.e+'</div><div class="m"><b>'+esc(x.n)+'</b><small style="display:block;color:var(--mute)">'+(x.sug?'Our suggestion: ':'')+(x.why?esc(x.why):'')+'</small></div><div class="r"><b>'+$f(x.p)+'</b><br><button class="pillb rb" data-off="'+x.id+'" aria-pressed="'+ad+'">'+(ad?'✓ Added':'+ Add')+'</button></div></div>'});
+ R.forEach(function(x){var ad=!isOff(x.id);h+='<div class="item'+(ad?'':' rno')+'"><div class="sq emo">'+x.e+'</div><div class="m"><b>'+esc(x.n)+'</b><small style="display:block;color:var(--mute)">'+(x.sug?'Our suggestion: ':'')+(x.why?esc(x.why):'')+'</small>'+(x.math?'<small class="math">'+esc(x.math)+'</small>':'')+'</div><div class="r"><b>'+$f(x.p)+'</b><br><button class="pillb rb" data-off="'+x.id+'" aria-pressed="'+ad+'">'+(ad?'✓ Added':'+ Add')+'</button></div></div>'});
  return h+'<p class="note" style="margin:8px 0 0">'+(onT?'Your total includes '+$f(onT)+' for added projects. ':'No projects added, so your total is just the shopping. ')+'Get 2 or 3 quotes before you hire anyone.</p></div>'}
 function dsum(t){return planOf(t).items.reduce(function(s,x){return s+x.p},0)+xsum()}
 /* bigger projects not added (shown as "+ $X optional projects") */
@@ -1083,6 +1092,53 @@ var ISSUES=[
  {iss:"Cramped or cluttered",e:"🧺",n:"Storage baskets and bins",p:[30,60,120],f:function(){return iss(/Cramped/)?"You said it feels cramped. Getting things off the floor opens it up":null}},
  {iss:"Water stains or damp",e:"🙋",n:"Find and fix the leak first (plumber or roofer)",p:[250,250,250],reno:1,f:function(){return iss(/Water/)?"Water stains mean a leak. Fix it before anything new goes in":null}}];
 [ROOMS.living,ROOMS.office,ROOMS.bedroom,ROOMS.kids,ROOMS.basement,ROOMS.dining,ROOMS.bath,ROOMS.kitchen].forEach(function(R){R.splice.apply(R,[1,0].concat(ISSUES))});
+/* ===== EXACT PRICES (Dec 19): owner said totals looked made up. Every price is now worked out the same way every time and the row shows the math:
+   items that depend on the room size are a quantity × a unit price (paint gallons from the wall area, floors and tile by the square foot,
+   countertops and backsplash from the kitchen size, recessed lights by the light, dining chairs by the chair), and a style pick under 🛒 Buy
+   (Quartz vs Laminate, Bookcase vs Floating shelves...) changes the price by its own factor in PICKX. Prices are still OUR estimates per look,
+   not live store prices. ===== */
+function roomDims(){var l=parseFloat(dims.l),w=parseFloat(dims.w),c=parseFloat(dims.c),s=sqft();if(!(l>0&&w>0)){l=w=Math.sqrt(s)}return {l:l,w:w,c:c>0?c:8,s:s}}
+/* two coats, about 350 sq ft per gallon; doors and windows take ~15% of the wall; kitchen walls are half cabinets, bathroom walls part tile */
+function paintGal(nm){var d=roomDims(),wall=/accent wall/i.test(nm)?Math.max(d.l,d.w)*d.c:2*(d.l+d.w)*d.c*0.85,rk=rkey();if(rk=="kitchen")wall*=0.5;else if(rk=="bath")wall*=0.6;return Math.max(1,Math.ceil(wall*2/350))}
+function counterSf(){return Math.max(20,Math.round(sqft()*0.2))}
+function bathTileSf(){return sqft()+60}/* floor plus a tub or shower surround */
+function nLights(){return Math.max(4,Math.round(sqft()/30))}
+/* name test (string name or the name function's source), unit prices [Refresh, Upgrade, Full redo] (0 = not in that look), quantity, unit, fixed extra and what it is */
+var QTY=[
+ [/^paint$/,[36,50,68],function(nm){return paintGal(nm)},"gal",[25,30,40],"brushes, rollers and tape"],
+ [/^Peel-and-stick vinyl floor$/,[2.5,0,0],sqft,"sq ft"],
+ [/^New flooring \(luxury vinyl or tile\)$/,[0,9,14],sqft,"sq ft",0,0,1],
+ [/^Interlocking carpet tiles$/,[1.5,0,0],sqft,"sq ft"],
+ [/^Waterproof vinyl plank floor$/,[0,7,10],sqft,"sq ft",0,0,1],
+ [/^Peel-and-stick tile$/,[3,0,0],function(){return Math.round(bathTileSf()*0.4)},"sq ft"],
+ [/^Wall and floor tile$/,[0,15,25],bathTileSf,"sq ft",0,0,1],
+ [/^New countertops$/,[0,75,120],counterSf,"sq ft",0,0,1],
+ [/^Countertop refinishing kit$/,[100,0,0],function(){return Math.ceil(counterSf()/35)},"kit"],
+ [/^Tile backsplash$/,[0,28,50],function(){return Math.round(counterSf()*0.8)},"sq ft",0,0,1],
+ [/^Recessed lights$/,[0,110,180],nLights,"lights",0,0,1],
+ [/Dining chairs, set of/,[40,100,225],function(){return seats()},"chairs"]];
+function qtyRule(r){var src=r.e=="🎨"?"paint":typeof r.n=="function"?r.n.toString():r.n;for(var k=0;k<QTY.length;k++)if(QTY[k][0].test(src))return QTY[k];return null}
+Object.keys(ROOMS).forEach(function(rk){ROOMS[rk].forEach(function(r){var Q=qtyRule(r);if(Q&&!r.q){r.q=Q;r.p=Q[1]}})});
+/* style picks change the price: factor against the usual piece (1 = same). Keyed "Category|Option" because some options repeat across categories */
+var PICKX={"Countertop|Quartz":1,"Countertop|Granite":.95,"Countertop|Butcher block":.6,"Countertop|Marble":1.4,"Countertop|Laminate":.35,
+ "Cabinets|Shaker":1,"Cabinets|Flat slab":.95,"Cabinets|Glass front":1.2,"Cabinets|Two-tone":1.1,"Pulls|Leather":1.2,"Pulls|Brushed brass":1.15,
+ "Stools|Backless":.8,"Stools|Swivel":1.15,"Stools|Woven":1.1,"Island|With storage":1.1,"Island|Butcher block top":.9,"Island|Painted base":.95,
+ "Bed|Upholstered":1.1,"Bed|Metal":.75,"Bed|Platform":.9,"Bed|Canopy":1.3,"Dining table|Extendable":1.25,"Dining table|Farmhouse wood":1.15,"Dining table|Glass top":1.1,
+ "Dining chairs|Upholstered":1.2,"Dining chairs|Woven":1.1,"Sofa|Modular":1.2,"Sofa|With chaise":1.05,"Sofa|Reclining":1.3,
+ "Floor|Stone look":1.15,"Floor|Patterned":1.1,"Shower curtain|Linen":1.2,"Shower head|Handheld combo":1.3,"Shower head|Matte black":1.1,"Shower head|Chrome":.9,
+ "Shower door|Frameless":1.3,"Shower door|Sliding":.85,"Shower door|Black frame":1.1,"Bathtub|Freestanding":1.5,"Bathtub|Alcove":.8,"Bathtub|Clawfoot":1.7,"Bathtub|Soaking":1.2,
+ "Toilet|One-piece":1.2,"Toilet|Wall-hung":1.8,"Toilet|With bidet seat":1.5,"Vanity|Floating":1.1,"Vanity|Double sink":1.6,"Vanity|Pedestal sink":.6,"Vanity|White":.9,
+ "Tile|Subway":.8,"Tile|Large-format":1.1,"Tile|Marble-look":1.2,"Tile|Patterned":1.15,"Tile|Zellige":1.6,
+ "Faucet|Matte black":1.1,"Faucet|Brushed gold":1.25,"Faucet|Chrome":.9,"Hardware|Brushed gold":1.2,"Hardware|Chrome":.9,
+ "Lighting|Brass and traditional":1.15,"Lighting|Minimal":.9,"Rug|Vintage":1.2,"Rug|Solid neutral":.9,"Rug|Shag":1.1,"Rug|Natural jute":.85,
+ "Mirror|Arched":1.15,"Mirror|Medicine cabinet":1.6,"Window|Cellular shade":1.3,"Window|Frosted window film":.4,
+ "Curtains|Sheer":.7,"Curtains|Blackout":1.15,"Plants|Realistic faux plants":1.6,"Desk|Standing desk":2,"Desk|Corner desk":1.3,
+ "Storage|Floating wall shelves":.6,"Storage|Closed cabinet":1.4,"Storage|Cube storage":.7};
+function pickX(nm){var st=styleFor(nm),pk=pickOf(nm);if(!st||!pk)return 1;var m=PICKX[st.cat+"|"+pk];return m||1}
+function $q(n){return n%1?"$"+n.toFixed(2):"$"+n.toLocaleString("en-US")}
+/* our own price for a piece from the advice page (the AI's guess is not used): the same kind of piece in this room's "+ Add furniture" list, else by its name */
+function ourPrice(nm){var k=kindOf(nm),L=catL().concat(CAT,BRCAT,DCAT,KCAT,BCAT);if(k)for(var j=0;j<L.length;j++)if(kindOf(L[j][1])==k)return L[j][2];return guessP(nm)}
+
 function addIP(l,fl){[].slice.call(fl).filter(function(x){return /^image/.test(x.type)}).slice(0,3).forEach(function(f){var r=new FileReader();r.onload=function(){small(r.result,640,function(u){if(!u)return;var L=ipics[l]=ipics[l]||[];if(L.length>=3)L.shift();L.push(u);try{localStorage.setItem("rpi",JSON.stringify(ipics))}catch(x){}var y=scrollY;render();scrollTo(0,y)})};r.readAsDataURL(f)})}
 var GENISS=/^(Needs sprucing up|Feels dated or old|Too dark|Cramped or cluttered)$/;
 function issueUI(){var L=(a.issues||[]).filter(function(v){return !/^Nothing/.test(v)&&!GENISS.test(v)});if(!L.length)return "";
@@ -1106,7 +1162,9 @@ function planOf(t){var ti={low:0,mid:1,high:2}[t],R=ROOMS[rkey()],items=[],skipp
   if(r.asm&&has("avoid",/assembly/)){skipped.push({n:nm,why:"you asked to avoid things that need assembly"});return}
   var kept=(a.keep||[]).map(lab).join("|"),kk=null;KEEPMAP.forEach(function(m){if(!kk&&m[0].test(nm)&&m[1].test(kept))kk=1});if(kk){skipped.push({n:nm,why:"you are keeping your own"});return}
   var cov=rn?null:advCover(nm);if(cov){skipped.push({n:nm,why:"your pick from our advice, "+cov+", takes its place"});return}
-  var x={e:r.e,n:nm,p:pr,why:why,iss:r.iss,id:id,reno:rn,sug:!!r.sug};
+  var math="",q=null;if(r.q){q=r.q[2](nm);var ad=r.q[4]?r.q[4][ti]:0;math=q+" "+r.q[3]+" × "+$q(pr)+(r.q[6]?" installed":"")+(ad?" + "+$f(ad)+" "+r.q[5]:"");pr=Math.round(q*pr+ad)}
+  var mx=pickX(nm);if(mx!=1){math=(math?math+" = "+$f(pr):$f(pr))+" · "+pickOf(nm)+" "+(mx>1?"+":"−")+Math.round(Math.abs(mx-1)*100)+"%";pr=Math.round(pr*mx)}
+  var x={e:r.e,n:nm,p:pr,why:why,iss:r.iss,id:id,reno:rn,sug:!!r.sug,math:math};
   if(rn&&r.e=="🙋"){pros.push(x);return}
   DEFOFF[id]=rn&&!!r.sug;if(isOff(id)){offl.push(x);return}
   items.push(x)});
@@ -1179,7 +1237,7 @@ var gen={},showSample=false,lastGen=null,autoDone={};
 function pkey(){var p=pics[0]||"";return p.length+":"+p.slice(-24)}
 function xnames(){return extras.map(function(x){return x[1]})}
 function outList(){return (a.gone||[]).concat(drops.filter(function(d){return (a.gone||[]).indexOf(d)<0}))}
-function gkey(t){return t+"|"+colorSel+"|"+JSON.stringify(styleSel)+"|"+xnames().join(",")+"|"+drops.join(",")+"|"+Object.keys(off).sort().join(",")+"|"+swaps.map(function(w){return w.join(">")}).join(",")+"|"+moves.map(function(w){return w.join(">")}).join(",")+"|"+(a.keep||[]).join(",")+"|"+(a.gone||[]).join(",")+"|"+pkey()}
+function gkey(t){return t+"|"+colorSel+"|"+JSON.stringify(styleSel)+"|"+xnames().join(",")+"|"+drops.join(",")+"|"+Object.keys(off).sort().join(",")+"|"+swaps.map(function(w){return w.join(">")}).join(",")+"|"+moves.map(function(w){return w.join(">")}).join(",")+"|"+(a.keep||[]).join(",")+"|"+(a.gone||[]).join(",")+"|"+(a.insp||"")+"|"+pkey()}
 function lookLabel(t){var m=DMS[demo].set[t],cn=colorSel>=0?CATALOG.colors[colorSel].n:"";return (m?m.n:t)+(cn?", "+cn:"")}
 var LOOKN={low:"light refresh",mid:"mid-range makeover",high:"high-end makeover"};
 function shrink(src,cb){var im=new Image();im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(cb,"image/jpeg",0.85)};im.onerror=function(){cb(null)};im.src=src}
@@ -1215,8 +1273,20 @@ function cornersUI(lk,SL){if(pics.length<2)return "";var h='<h2 class="sh2" styl
 function makeRoom(){var t=tier,gk=gkey(t),lk=lookLabel(t),pk=pkey();if(!API_URL||!pics.length||(gen[gk]&&(gen[gk].src||gen[gk].loading)))return;gen[gk]={loading:1,t0:Date.now()};render();
  shrink(pics[0],function(blob){if(!blob){gen[gk]={err:"That photo could not be read."};render();return}
   var f=roomForm(t,blob);
-  fetch(API_URL+"/redesign",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.image){track("picture_made",{look:lk,room:roomName()});gen[gk]={src:"data:image/png;base64,"+o.j.image};lastGen={src:gen[gk].src,look:lk,pk:pk,gk:gk};keepGen()}else gen[gk]={err:(o.j&&(o.j.detail||o.j.error))||"Something went wrong. Please try again."};render()}).catch(function(){gen[gk]={err:"Could not reach the server. Please try again."};render()})})}
+  inspBlob(function(ib){if(ib)f.append("inspo",ib,"inspiration.jpg");
+  fetch(API_URL+"/redesign",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.image){track("picture_made",{look:lk,room:roomName()});gen[gk]={src:"data:image/png;base64,"+o.j.image};lastGen={src:gen[gk].src,look:lk,pk:pk,gk:gk,insp:a.insp||""};keepGen()}else gen[gk]={err:(o.j&&(o.j.detail||o.j.error))||"Something went wrong. Please try again."};render()}).catch(function(){gen[gk]={err:"Could not reach the server. Please try again."};render()})})})}
 var helpOpen="";
+/* ===== WHICH LOOK DO YOU LIKE? (Dec 19): instead of making one AI picture right away, the plans page first shows 8 free stock photos
+   of this kind of room (img/styles/<room>/, one per style, the person's own styles first). Looking costs nothing. They tap the one they like,
+   then ✨ makes ONE picture of their own room in that look: the example photo goes to /redesign as "inspo". ===== */
+function inspList(){var mine=stys(),rest=STYLEPHOTOS.filter(function(n){return mine.indexOf(n)<0});return mine.concat(rest)}
+function inspSrc(n){return "img/styles/"+(STYLEDIRS[rkey()]||"")+n.toLowerCase().replace(/ /g,"-")+".jpg"}
+function inspBlob(cb){if(!a.insp)return cb(null);fetch(inspSrc(lab(a.insp))).then(function(r){return r.ok?r.blob():null}).then(cb).catch(function(){cb(null)})}
+function inspUI(G){if(!pics.length||!API_URL||showSample)return "";var L=inspList(),pick=a.insp?lab(a.insp):"",mine=stys(),rn=roomName().toLowerCase();
+ var tile=function(n){var on=pick==n;return '<button class="ig" data-insp="'+esc(n)+'" aria-pressed="'+on+'"><img src="'+inspSrc(n)+'" alt="'+esc(n)+' '+esc(rn)+' example" loading="lazy"><span>'+(on?'✓ ':'')+esc(n)+(mine.indexOf(n)>=0&&!on?' · your style':'')+'</span></button>'};
+ if(!pick)return '<h2 class="sh2" style="margin-top:4px">Which look do you like?</h2><p class="note" style="margin:0 0 10px">Tap one. Then we’ll make <b>your own room</b> in that look, with your colors and the pieces on your list. Looking is free.</p><div class="igrid">'+L.map(tile).join("")+'</div>';
+ L=[pick].concat(L.filter(function(n){return n!=pick}));return '<p class="lbl" style="margin:4px 0 6px">Your look: <b>'+esc(pick)+'</b>. Swipe to try another.</p><div class="irow">'+L.map(tile).join("")+'</div>'}
+
 /* ===== SETTINGS FOR ANALYTICS AND AFFILIATE LINKS (fill these in; empty = off) =====
    GA_ID: your Google Analytics 4 Measurement ID, like "G-ABC123XYZ" (it is public, not a secret).
    AFF: per store. Amazon uses a tag ("yourname-20"). Impact or CJ stores use a "wrap" link from
@@ -1266,12 +1336,13 @@ function sharePic(save){var G=gen[gkey(tier)];if(!G||!G.src)return;track(save?"p
   if(!save&&navigator.share)return navigator.share({title:"My new room",text:txt}).catch(function(){});
   var u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download=nm;document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove()},4000)})}
 var autoFin={};
-function finalUI(){if(shopOpen)return shopUI();col();if(pics.length&&API_URL&&!showSample){var fk=gkey(tier);if(!gen[fk]&&!autoFin[fk]){autoFin[fk]=1;setTimeout(makeRoom,0)}}var D=DMS[demo],M=D.set;if(!M[tier])tier="mid";var lk=lookLabel(tier),G=gen[gkey(tier)],own=pics.length&&API_URL&&!showSample,h="",CC=CATALOG.colors[colorSel],L=shopList(),T=dsum(tier),R=planOf(tier).items.filter(function(x){return x.reno}),hire=L.filter(function(x){return HIRE.test(x.n)}).length+R.length,paint=L.some(function(x){return /paint/i.test(x.n)});
+function finalUI(){if(shopOpen)return shopUI();col();if(pics.length&&API_URL&&!showSample){var fk=gkey(tier);if(a.insp&&!gen[fk]&&!autoFin[fk]){autoFin[fk]=1;setTimeout(makeRoom,0)}}var D=DMS[demo],M=D.set;if(!M[tier])tier="mid";var lk=lookLabel(tier),G=gen[gkey(tier)],own=pics.length&&API_URL&&!showSample,h="",CC=CATALOG.colors[colorSel],L=shopList(),T=dsum(tier),R=planOf(tier).items.filter(function(x){return x.reno}),hire=L.filter(function(x){return HIRE.test(x.n)}).length+R.length,paint=L.some(function(x){return /paint/i.test(x.n)});
  if(own&&G&&G.src){h+='<p class="reveal">🎉 Here’s your new room</p>'+SL0(G.src,pics[0],"Your finished room: "+lk,"Your room today","After: "+lk,3)
    +'<p class="note" style="text-align:center;margin:-6px 0 12px">Drag the arrow to see it before. Tap ⤢ for full screen.</p>';
   for(var n=1;n<pics.length;n++){var C=gen[cornerKey(n)];if(C&&C.src)h+=SL0(C.src,pics[n],"Corner "+(n+1)+": "+lk,"Corner "+(n+1)+" today","Corner "+(n+1),3)}
   h+='<div class="sharerow"><button class="btn" data-share="1">📲 Share with family</button><button class="btn ghost" data-save="1">⬇️ Save picture</button></div>'}
  else if(own&&G&&G.loading)h+=makingPic((lastGen&&lastGen.pk==pkey())?lastGen.src:pics[0],"With the pieces you picked: "+lk,G.t0);
+ else if(own&&!a.insp)h+='<div class="tip"><span>🖼️</span><div><b>Pick the look you like first.</b> Tap <b>✏️ Change something</b> below, then tap one of the example rooms.</div></div>';
  else if(own)h+='<div class="tip"><span>🖼️</span><div><b>Your picture isn’t made yet for this look and these colors.</b><div style="margin-top:8px"><button class="btn" data-gen="1" style="padding:10px 16px;font-size:15px">✨ Make it now</button></div>'+(G&&G.loading?'<p class="note" style="margin:8px 0 0">⏳ Making it… 30 to 60 seconds.</p>':'')+'</div></div>';
  else h+='<div class="own"><img src="'+M[tier].img+'" alt="Example room in the '+M[tier].n+' look"><span class="tg">Example: '+M[tier].n+'</span></div>';
  var budTxt=noCap()?"":(T<=bud()?" ✓ fits your budget":" · "+$f(T-bud())+" over budget");
@@ -1333,7 +1404,7 @@ function getAdvice(force){var k=advKey();if(!API_URL||!pics.length||(adv[k]&&(ad
 function decide(n,v){var A=adv[advKey()];if(!A||!A.tips)return;var t=A.tips[n];if(!t)return;
  extras=extras.filter(function(x){return !(x.adv&&x[1]==t.instead)});drops=drops.filter(function(d){return d!=t.thing});swaps=swaps.filter(function(w){return w[0]!=t.thing});moves=moves.filter(function(w){return w[0]!=t.thing});
  if(A.dec[n]==v){delete A.dec[n];return}A.dec[n]=v;if(v!="yes")return;
- if((t.kind=="replace"||t.kind=="add")&&t.instead){var x=[t.kind=="replace"?"🔄":"➕",t.instead,t.price||0];x.adv=1;extras.push(x)}
+ if((t.kind=="replace"||t.kind=="add")&&t.instead){var x=[t.kind=="replace"?"🔄":"➕",t.instead,ourPrice(t.instead)];x.adv=1;extras.push(x)}
  if(t.kind=="replace")swaps.push([t.thing,t.instead]);if(t.kind=="remove")drops.push(t.thing);if(t.kind=="move")moves.push([t.thing,t.instead])}
 setInterval(function(){[].forEach.call(document.querySelectorAll(".tick"),function(e){e.textContent=Math.round((Date.now()-+e.dataset.t0)/1000)+" s"})},1000);
 function advPage(){var A=adv[advKey()];
@@ -1351,18 +1422,16 @@ function advPage(){var A=adv[advKey()];
 function resDemo(){if(shopOpen&&S[i]&&S[i].t=="res")return shopUI();col();var rm0=(a.room||[])[0]||"";if(!demoPicked)demo=/Living/.test(rm0)?"living":/Office/.test(rm0)?"office":demo;var D=DMS[demo],M=D.set;if(!tierTouched)tier=autoTier();if(!M[tier])tier="mid";var PL_=planOf(tier),G=gen[gkey(tier)];var d=M[tier],nm=D.name.toLowerCase(),h="",mode=(showSample||!API_URL)?"sample":pics.length?"own":"empty",cn=colorSel>=0?CATALOG.colors[colorSel].n:"";
  function SL(af,bf,aa,ba,tag){return '<div class="ba"><img class="sz" src="'+bf+'" alt=""><img class="af" src="'+af+'" alt="'+aa+'"><div class="bf"><img src="'+bf+'" alt="'+ba+'"></div><span class="ln"></span><span class="kn">&#8596;</span><span class="tg" style="right:12px">'+tag+'</span><input type="range" min="0" max="100" value="12" aria-label="Drag to compare before and after" oninput="baSlide(this)"><button class="fsb" data-fs="1" aria-label="See the picture full screen">⤢</button></div>'}
   col();var CC=CATALOG.colors[colorSel],C='<button class="cbar" data-cbar="1" aria-expanded="'+colOpen+'"><span class="cw"><i style="background:'+CC.sw[0]+'"></i><i style="background:'+CC.sw[1]+'"></i></span><span>🎨 Colors: <b>'+CC.n+'</b></span><span class="chg">'+(colOpen?"Close ▴":"Change ▾")+'</span></button>'+(!colOpen?'':'<div class="crow" role="group" aria-label="Colors">'+CATALOG.colors.map(function(c,n){return '<button class="cs" data-cs="'+n+'" aria-pressed="'+(colorSel==n)+'"><span class="cw"><i style="background:'+c.sw[0]+'"></i><i style="background:'+c.sw[1]+'"></i></span><span class="cn">'+c.n+'</span></button>'}).join("")+'<button class="cs" data-jcol="1"><span class="cw"><i style="background:linear-gradient(90deg,#E8C4C0,#9DB5A0,#1F3A5F,#D4A72C)"></i></span><span class="cn">🎨 Make my own</span></button></div>');
- var P='<div class="pick3" role="group" aria-label="Pick a look">'+["low","mid","high"].map(function(t){var x=dsum(t)-bud();return '<button class="pk" data-t="'+t+'" aria-pressed="'+(tier==t)+'">'+(mode=="sample"?'<img src="'+M[t].img+'" alt="">':(gen[gkey(t)]&&gen[gkey(t)].src)?'<img src="'+gen[gkey(t)].src+'" alt="">':'<div style="height:10px"></div>')+'<b>'+M[t].n+'</b><span class="p">'+$f(dsum(t))+'</span><small>'+(noCap()?"":x>0?$f(x)+" over budget":'<b style="color:var(--deep)">✓ Fits your budget</b>')+(rsum(t)?'<br>+ up to $'+rsum(t)+' in optional projects':'')+'</small></button>'}).join("")+'</div>'+(dsum("low")>bud()?'<p class="note" style="margin:-4px 0 12px">None of the looks fit your '+$f(bud())+' budget. '+LOOKS.low+' is the closest. Keep more of what you have, or remove items you can live without.</p>':'');
+ var P='<div class="pick3" role="group" aria-label="Pick a look">'+["low","mid","high"].map(function(t){var x=dsum(t)-bud();return '<button class="pk" data-t="'+t+'" aria-pressed="'+(tier==t)+'">'+(mode=="sample"?'<img src="'+M[t].img+'" alt="">':(gen[gkey(t)]&&gen[gkey(t)].src)?'<img src="'+gen[gkey(t)].src+'" alt="">':'<div style="height:10px"></div>')+'<b>'+M[t].n+'</b><span class="p">'+$f(dsum(t))+'</span><small>'+(noCap()?"":x>0?$f(x)+" over budget":'<b style="color:var(--deep)">✓ Fits your budget</b>')+(rsum(t)?'<br>+ up to '+$f(rsum(t))+' in optional projects':'')+'</small></button>'}).join("")+'</div>'+(dsum("low")>bud()?'<p class="note" style="margin:-4px 0 12px">None of the looks fit your '+$f(bud())+' budget. '+LOOKS.low+' is the closest. Keep more of what you have, or remove items you can live without.</p>':'');
   if(mode=="empty"){h+=P+C+'<div class="ph"><div class="ic"><span>Before</span><b>→</b><span>After</span></div><h3>See your room before and after</h3><p>Add a photo of your room and we will show it redesigned in this look.</p><label class="btn" for="pf2">📷 Add my photo</label><input id="pf2" type="file" accept="image/*" hidden><div><button class="lk" data-sample="1">See a sample instead</button></div></div>'}
   else if(mode=="own"){var LG=(lastGen&&lastGen.pk==pkey())?lastGen:null,lk=lookLabel(tier);
-   if(!G&&!LG&&!autoDone[pkey()]){autoDone[pkey()]=1;setTimeout(makeRoom,0);G={loading:1}}
-   else if(budChanged&&!G&&LG&&LG.gk.split("|")[0]!=tier){setTimeout(makeRoom,0);G={loading:1}}
    budChanged=false;
-   h+=P+C;
+   h+=P+C+inspUI(G);
    if(G&&G.loading)h+=makingPic(LG?LG.src:pics[0],lk,G.t0);
-   var stale=LG&&LG.gk.split("|")[0]==tier&&LG.gk!=gkey(tier),npc=planOf(tier).items.length+extras.length;
-   if(G&&G.loading){}else if(!(G&&G.src))h+='<div class="gen"><button class="btn" data-gen="1" style="padding:13px 18px;font-size:16px">'+(stale?'✨ Update my picture: your '+npc+' pieces':'✨ Show my room: '+lk)+'</button>'+(G&&G.err?'<p class="note" style="color:#b3261e">'+G.err+'</p>':"")+'</div>';
+   var lch=LG&&a.insp&&LG.insp!=a.insp,stale=!lch&&LG&&LG.gk.split("|")[0]==tier&&LG.gk!=gkey(tier),npc=planOf(tier).items.length+extras.length;
+   if(G&&G.loading){}else if(!(G&&G.src)&&a.insp)h+='<div class="gen"><button class="btn" data-gen="1" style="padding:13px 18px;font-size:16px">'+(stale?'✨ Update my picture: your '+npc+' pieces':'✨ Make my room look like this')+'</button><p class="note" style="margin:6px 0 0">Your own photo, in the '+esc(lab(a.insp).toLowerCase())+' look you picked, with your colors and the pieces below. About a minute.</p>'+(G&&G.err?'<p class="note" style="color:#b3261e">'+G.err+'</p>':"")+'</div>';
    if(G&&G.loading){}else if(G&&G.src)h+=SL(G.src,pics[0],"Your room: "+lk,"Your room today","After: "+lk)+'<p class="note" style="text-align:center;margin:-4px 0 14px"><b>This is your room.</b> Drag the arrow to compare. We ask the AI to keep your real daylight and add light only from lamps on your list. Details may vary.</p>';
-   else if(LG)h+=SL(LG.src,pics[0],"Your room in the "+LG.look+" look","Your room today","Showing: "+LG.look)+'<p class="note" style="text-align:center;margin:-4px 0 14px">'+(stale?'<b>This picture is from before your latest changes.</b> Tap the button above to update it.':'This picture shows <b>'+LG.look+'</b>. Drag the arrow to compare.')+'</p>';
+   else if(LG)h+=SL(LG.src,pics[0],"Your room in the "+LG.look+" look","Your room today","Showing: "+LG.look)+'<p class="note" style="text-align:center;margin:-4px 0 14px">'+(lch?'This picture is the <b>'+esc(LG.insp?lab(LG.insp).toLowerCase():"earlier")+'</b> look. Tap ✨ above to see the '+esc(lab(a.insp).toLowerCase())+' one.':stale?'<b>This picture is from before your latest changes.</b> Tap the button above to update it.':'This picture shows <b>'+LG.look+'</b>. Drag the arrow to compare.')+'</p>';
    else h+='<div class="own"><img src="'+pics[0]+'" alt="Your room today"><span class="tg">Your room today</span></div>';
    if(pics.length>1)h+='<p class="note" style="text-align:center;margin:-6px 0 12px">Using your ⭐ main photo. <button class="lk" data-jph="1">Pick a different one</button></p>';if(G&&G.src&&!G.loading)h+=cornersUI(lk,SL);if(!LG&&!(G&&(G.src||G.loading)))h+='<div style="text-align:center;margin:0 0 12px"><button class="lk" data-sample="1">See a sample instead</button></div>'}
   else{if(pics.length&&API_URL)h+='<button class="btn backown" data-sample="0">← Back to my own room</button>';h+=SAMP;
@@ -1378,10 +1447,10 @@ function resDemo(){if(shopOpen&&S[i]&&S[i].t=="res")return shopUI();col();var rm
 var CR={};for(var cn=1;cn<pics.length;cn++){var CG=gen[cornerKey(cn)];if(CG&&CG.crops)for(var ck0 in CG.crops)CR[ck0]=CG.crops[ck0]}if(G&&G.crops)for(var mk in G.crops)CR[mk]=G.crops[mk];for(var nk in CR)if(NOCROP.test(nk))delete CR[nk];if(G&&G.src&&!G.loc)setTimeout(function(){locate(gkey(tier),tier)},0);
  h+='<div class="tip" style="margin:0 0 12px"><span>✅</span><div><b>Everything below is in your plan.</b> Untick anything you don’t want. Your total and your picture will update.</div></div>';
  h+='<p class="note" style="margin:0 0 10px">Tap <b>🛒 Buy</b> on any item to find it at stores like Amazon, Wayfair and Home Depot, in your style and colors. You’ll also find how-to videos and people to hire.'+(Object.keys(CR).length?' Close-ups are taken from your new picture.':'')+'</p>';
- function ith(x){var IP=x.iss&&ipics[x.iss]&&ipics[x.iss][0];return '<div class="item">'+(x.id?'<button class="ck" data-off="'+x.id+'" aria-pressed="true" aria-label="'+esc(x.n)+' is in your plan. Tap to take it out">✓</button>':'')+(IP?'<img class="sq crop" src="'+IP+'" alt="Your photo: '+x.iss+'">':CR[x.n]?'<img class="sq crop" src="'+CR[x.n]+'" alt="'+x.n+', close-up from your new picture">':'<div class="sq emo">'+x.e+'</div>')+'<div class="m"><b>'+x.n+'</b>'+(pickOf(x.n)?'<small style="display:block">'+pickOf(x.n)+'</small>':'')+'<small style="display:block;color:var(--mute)">Because: '+x.why+'</small></div><div class="r"><b>'+$f(x.p)+'</b><br><button class="buyb" data-help="'+x.n+'" aria-expanded="'+(helpOpen==x.n)+'">'+(helpOpen==x.n?"Close":HIRE.test(x.n)?"🙋 Find help":"🛒 Buy")+'</button></div></div>'+(helpOpen==x.n?helpUI(x.n):"")}
+ function ith(x){var IP=x.iss&&ipics[x.iss]&&ipics[x.iss][0];return '<div class="item">'+(x.id?'<button class="ck" data-off="'+x.id+'" aria-pressed="true" aria-label="'+esc(x.n)+' is in your plan. Tap to take it out">✓</button>':'')+(IP?'<img class="sq crop" src="'+IP+'" alt="Your photo: '+x.iss+'">':CR[x.n]?'<img class="sq crop" src="'+CR[x.n]+'" alt="'+x.n+', close-up from your new picture">':'<div class="sq emo">'+x.e+'</div>')+'<div class="m"><b>'+x.n+'</b>'+(pickOf(x.n)?'<small style="display:block">'+pickOf(x.n)+'</small>':'')+(x.math?'<small class="math">'+esc(x.math)+'</small>':'')+'<small style="display:block;color:var(--mute)">Because: '+x.why+'</small></div><div class="r"><b>'+$f(x.p)+'</b><br><button class="buyb" data-help="'+x.n+'" aria-expanded="'+(helpOpen==x.n)+'">'+(helpOpen==x.n?"Close":HIRE.test(x.n)?"🙋 Find help":"🛒 Buy")+'</button></div></div>'+(helpOpen==x.n?helpUI(x.n):"")}
  PL_.items.filter(function(x){return !x.reno}).forEach(function(x){h+=ith(x)});
  var OFF_=PL_.off.filter(function(x){return !x.reno});if(OFF_.length)h+='<p class="lbl" style="margin:14px 0 6px">Taken out ('+OFF_.length+'). Tick to put back.</p>'+OFF_.map(function(x){return '<div class="item offi"><button class="ck" data-off="'+x.id+'" aria-pressed="false" aria-label="'+esc(x.n)+' is taken out. Tap to put it back"></button><div class="sq emo">'+x.e+'</div><div class="m"><b>'+esc(x.n)+'</b></div><div class="r"><s>'+$f(x.p)+'</s></div></div>'}).join("");
- if(pics.length&&API_URL&&!showSample&&!(G&&(G.src||G.loading))&&lastGen&&lastGen.pk==pkey())h+='<div class="gen" style="margin:14px 0"><button class="btn" data-gen="1" style="padding:13px 18px;font-size:16px">✨ Update my picture: your '+(PL_.items.length+extras.length)+' pieces</button><p class="note" style="margin:6px 0 0">Shows only the pieces you kept ticked. About a minute.</p></div>';
+ if(pics.length&&API_URL&&!showSample&&a.insp&&!(G&&(G.src||G.loading))&&lastGen&&lastGen.pk==pkey())h+='<div class="gen" style="margin:14px 0"><button class="btn" data-gen="1" style="padding:13px 18px;font-size:16px">✨ Update my picture: your '+(PL_.items.length+extras.length)+' pieces</button><p class="note" style="margin:6px 0 0">Shows only the pieces you kept ticked. About a minute.</p></div>';
  if(swaps.length)h+='<p class="note" style="margin:6px 0 4px"><b>Swapping (your advice picks):</b> '+swaps.map(function(w){return esc(w[0])+' → '+esc(w[1])}).join(', ')+'.</p>';
  if(outList().length)h+='<p class="note" style="margin:6px 0 10px"><b>Taking out:</b> '+outList().map(esc).join(', ')+'.</p>';
  if(moves.length)h+='<p class="note" style="margin:6px 0 10px"><b>Moving:</b> '+moves.map(function(w){return esc(w[0])+' ('+esc(w[1])+')'}).join(', ')+'.</p>';
@@ -1411,7 +1480,7 @@ function addOwn(){var el=document.getElementById("xown"),n=el?el.value.replace(/
 function xsum(){return extras.reduce(function(s,x){return s+x[2]},0)}
 function addUI(){var h='<h2 class="sh2" style="margin-top:22px">Your additions</h2>';
  if(!extras.length&&/More storage/.test((a.goal||[]).join(",")))h+='<div class="tip" style="margin:6px 0 10px"><span>📦</span><div>You picked <b>More storage</b>. Tap Add furniture to choose a piece.</div></div>';
- extras.forEach(function(x,n){h+='<div class="item"><div class="sq emo">'+x[0]+'</div><div class="m"><b>'+x[1]+'</b><small>'+(x.adv?'From our advice':x.own?'Added by you · price is a rough guess':'Added by you')+'</small></div><div class="r"><b>$'+x[2]+'</b><br><button class="mini" data-xr="'+n+'">Remove</button></div></div>'});
+ extras.forEach(function(x,n){h+='<div class="item"><div class="sq emo">'+x[0]+'</div><div class="m"><b>'+x[1]+'</b><small>'+(x.adv?'From our advice · our usual price for this piece':x.own?'Added by you · price is a rough guess':'Added by you')+'</small></div><div class="r"><b>'+$f(x[2])+'</b><br><button class="mini" data-xr="'+n+'">Remove</button></div></div>'});
  h+='<button class="btn ghost" style="width:100%;margin:4px 0 6px" data-xt="1" aria-expanded="'+showPick+'">'+(showPick?"Close":"+ Add furniture")+'</button>';
  if(showPick){var st=/More storage/.test((a.goal||[]).join(","));var L=catL().slice();if(st)L.sort(function(p,q){var f=function(x){return /Storage|Bookshelf|shelves|Dresser/.test(x[1])?0:1};return f(p)-f(q)});
   h+='<p class="note" style="margin:6px 0 8px">Tap a piece to add it. Prices are our rough estimates.</p><div class="picker">'+L.map(function(x){return '<button class="pillb" data-xa="'+catL().indexOf(x)+'">'+x[0]+' '+x[1]+' · $'+x[2]+'</button>'}).join("")+'</div>'

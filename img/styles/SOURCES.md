@@ -50,3 +50,27 @@ Files in img/styles/kitchen/, bathroom/, bedroom/. All from Unsplash (free photo
 | bedroom | spanish | https://images.unsplash.com/photo-1767741737493-9a82868c198d |
 
 Avoid: very polished staged rooms that are really 3D renders (common on stock sites), and photos showing brand names or logos.
+
+## Office and dining room (added Dec 19, 2026)
+
+Files in img/styles/office/ and img/styles/dining/. All free Unsplash photos (Unsplash License), cropped to 480x300.
+They are the style examples for these rooms and the "Which look do you like?" picks on the plans page.
+
+| Room | Style | Source |
+|---|---|---|
+| office | modern | https://images.unsplash.com/photo-1772475385529-92037713a057 |
+| office | minimal | https://images.unsplash.com/photo-1657757996603-acec063f1d9b |
+| office | cozy-and-warm | https://images.unsplash.com/photo-1697807665472-908cfe732b8e |
+| office | bright-and-airy | https://images.unsplash.com/photo-1777896193454-8b4863264f0b |
+| office | farmhouse | https://images.unsplash.com/photo-1785423832602-53aa5bfd6cd6 |
+| office | coastal | https://images.unsplash.com/photo-1595846519845-68e298c2edd8 |
+| office | eclectic | https://images.unsplash.com/photo-1788601712704-cd9c6504b7e1 |
+| office | spanish | https://images.unsplash.com/photo-1616593918824-4fef16054381 |
+| dining | modern | https://images.unsplash.com/photo-1723750290151-164cb19ebab7 |
+| dining | minimal | https://images.unsplash.com/photo-1657524398377-567034729507 |
+| dining | cozy-and-warm | https://images.unsplash.com/photo-1764076327046-fe35f955cba1 |
+| dining | bright-and-airy | https://images.unsplash.com/photo-1780659760416-3b62b5f18e11 |
+| dining | farmhouse | https://images.unsplash.com/photo-1773754624815-17c169b8bb6b |
+| dining | coastal | https://images.unsplash.com/photo-1617098591651-dd95032bc8bb |
+| dining | eclectic | https://images.unsplash.com/photo-1617806118233-18e1de247200 |
+| dining | spanish | https://images.unsplash.com/photo-1781262382772-a6f7047fa642 |

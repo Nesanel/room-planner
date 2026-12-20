@@ -79,8 +79,9 @@ def health():
 async def redesign(request: Request, image: UploadFile = File(...), room: str = Form("room"), look: str = Form("makeover"),
                    style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form(""), swap: str = Form(""), size: str = Form(""), wish: str = Form(""),
                    keep: str = Form(""), gone: str = Form(""), move: str = Form(""), skip: str = Form(""),
-                   ref: Optional[UploadFile] = File(None)):
-    """Makes the new picture. With `ref` (the finished main picture), redesigns another corner so it matches the same room."""
+                   ref: Optional[UploadFile] = File(None), inspo: Optional[UploadFile] = File(None)):
+    """Makes the new picture. With `ref` (the finished main picture), redesigns another corner so it matches the same room.
+    With `inspo` (an example photo of another room the person picked because they like its look), brings that look into their room."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
         raise HTTPException(403, "Access code needed.")
     ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host)
@@ -105,12 +106,26 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
                 rb = io.BytesIO(); rim.save(rb, "JPEG", quality=88); refjpg = rb.getvalue()
         except Exception:
             refjpg = None  # a bad reference just means an unmatched picture, not an error
+    insjpg = None
+    if inspo is not None and refjpg is None:  # corners match the main picture instead
+        try:
+            iraw = await inspo.read()
+            if iraw and len(iraw) <= 4_000_000:
+                iim = Image.open(io.BytesIO(iraw)).convert("RGB"); iim.thumbnail((1024, 1024))
+                ib = io.BytesIO(); iim.save(ib, "JPEG", quality=88); insjpg = ib.getvalue()
+        except Exception:
+            insjpg = None  # a bad example photo just means the picture follows the written style
     match = ("You get two images. The FIRST image is a real photo of one corner or angle of a room: redesign THAT image and keep its camera angle. "
              "The SECOND image is the same room, already redesigned, seen from a different angle. Keep the room consistent with it: the same wall color, "
              "flooring, rug, curtains, wood tones and the same big furniture pieces wherever they would really be visible from this angle, so both pictures "
              "clearly show the same room. But this angle shows different walls and corners, so give them their OWN art, decor and accessories in the same "
              "style and colors, the way a real decorated room varies from wall to wall. Never repeat a painting, picture, mirror, shelf display or plant "
-             "arrangement from the second image on another wall, and do not copy its layout or viewpoint. ") if refjpg else ""
+             "arrangement from the second image on another wall, and do not copy its layout or viewpoint. ") if refjpg else (
+             "You get two images. The FIRST image is a real photo of the person's own room: redesign THAT room and keep its camera angle. "
+             "The SECOND image is a photo of a different room that the person picked because they like its look. Bring that look into their room: "
+             "the same kind of furniture style, materials, wood tones, textures, lighting mood and decor feel. Do not copy the second room's layout, "
+             "walls, windows, floor plan, size or camera angle, and do not paste in its exact objects; their room keeps its own shape. "
+             "Where the written color scheme below differs from the second photo, follow the written color scheme. ") if insjpg else ""
     prompt = (match + f"Redesign this {clean(room, 40)} as a {clean(look, 60)}. "
               + (f"The room is {clean(size, 80)}. " if size else "")
               + (f"In their own words, they also want: {clean(wish, 120)}. " if wish else "")
@@ -139,7 +154,8 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
               "true-to-life colors, natural shadows, real textures and correct scale. Use furniture and decor a person could actually buy.")
     state["total"] += 1; state["ip"][ip] += 1
     try:
-        imgs = [("room.jpg", photo, "image/jpeg"), ("same-room-redesigned.jpg", refjpg, "image/jpeg")] if refjpg else ("room.jpg", photo, "image/jpeg")
+        imgs = ([("room.jpg", photo, "image/jpeg"), ("same-room-redesigned.jpg", refjpg, "image/jpeg")] if refjpg else
+                [("room.jpg", photo, "image/jpeg"), ("look-they-like.jpg", insjpg, "image/jpeg")] if insjpg else ("room.jpg", photo, "image/jpeg"))
         r = await run_in_threadpool(client.images.edit, model=MODEL, image=imgs, prompt=prompt, size=outsize, quality=QUALITY)
         return {"image": r.data[0].b64_json}
     except Exception as e:
@@ -409,9 +425,9 @@ async def advise(request: Request, image: UploadFile = File(...), room: str = Fo
               "Be kind and plain: no jargon, no insults about the person's taste. Never comment on people, pets, photos of people, or religious or personal items. "
               "Fields: kind; thing (what you see, 1 to 3 words); why (one short sentence, at most 14 words); "
               "instead (for replace and add: what to buy, 2 to 5 plain words; for move: where to put it, 3 to 8 plain words like \"Against the back wall, facing the TV\"; else empty); "
-              "price (rough US dollars for replace and add, a whole number; else 0); "
+              "price (always 0; the app prices pieces itself); "
               "from and to (for replace, remove and move: top-left and bottom-right grid cells of the item; else empty). "
-              'Reply ONLY with a JSON array like [{"kind":"replace","thing":"Small framed art","why":"Too small for this wall; one big piece fills it better.","instead":"Large framed print","price":120,"from":"B3","to":"C4"}]. '
+              'Reply ONLY with a JSON array like [{"kind":"replace","thing":"Small framed art","why":"Too small for this wall; one big piece fills it better.","instead":"Large framed print","price":0,"from":"B3","to":"C4"}]. '
               "If the room already looks good, reply with fewer suggestions or [].")
     gw = gone_words(gone)
     state["id_total"] += 1; state["id_ip"][ip] += 1
