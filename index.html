@@ -268,6 +268,16 @@ input[type=text]{width:100%;font:inherit;padding:11px;border:2px solid var(--lin
 .ig img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover}
 .ig span{display:block;padding:6px 8px;font-size:13px;font-weight:600}
 .ig[aria-pressed=true]{border-color:var(--deep)}
+#lk{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#lk .sheet{background:var(--bg);width:100%;max-width:560px;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#lk .jh{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+#lk .jh b{font:700 20px "Bricolage Grotesque",Georgia,serif}
+.lkr{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px;margin:0 0 10px}
+.lkr img{width:96px;height:64px;object-fit:cover;border-radius:8px;flex:0 0 auto}
+.lkr .m{flex:1;min-width:0}.lkr small{display:block;color:var(--mute);margin:2px 0 6px}
+.lkb{display:flex;gap:6px;flex-wrap:wrap}.lkb .pillb{margin:0}
+.lkthumbs{display:flex;gap:6px;margin:8px 0}.lkthumbs img{width:25%;max-width:90px;aspect-ratio:3/2;object-fit:cover;border-radius:8px}
+.lookbar{margin:0 0 14px}.lookbar .btn[disabled]{opacity:.7}
 </style>
 <style>
 /* Add-to-home-screen card (start page) and step-by-step guide */
@@ -510,7 +520,7 @@ function render(){if(S[i]&&S[i].t!="res"&&S[i].t!="final")shopOpen=false;if(S[i]
  if(s.k=="fix")s.o=isBath()?FIXB:isKitchen()?FIXK:FIXL;
  if(s.k=="style")setStylePhotos();
  var fromPhoto=(s.k=="klay"&&det.isl&&has("klay",/has an island/))?'<div class="tip" style="margin:0 0 12px"><span>📷</span><div><b>We spotted an island in your photo,</b> so we picked “Yes.” Change it if that’s wrong.</div></div>':"";h+=fromPhoto;
- if(s.t=="intro"){var sr=sd&&sd.a&&sd.a.room&&sd.a.room[0];h=roomsCard()+RPI.card()+heroHTML()+'<p class="note" style="text-align:center;margin:18px 0 0;font-size:12px">© 2026 Nesanel. All rights reserved. · <a href="privacy.html">Privacy</a>'+(OWNER?' · <span id="ownst">'+ownTxt()+'</span>':'')+'</p>'}
+ if(s.t=="intro"){var sr=sd&&sd.a&&sd.a.room&&sd.a.room[0];h=roomsCard()+looksCard()+RPI.card()+heroHTML()+'<p class="note" style="text-align:center;margin:18px 0 0;font-size:12px">© 2026 Nesanel. All rights reserved. · <a href="privacy.html">Privacy</a>'+(OWNER?' · <span id="ownst">'+ownTxt()+'</span>':'')+'</p>'}
  else if(s.t=="photo"){h+=(pics.length?"":'<div class="tip" style="margin:0 0 14px"><span>✨</span><div><b>This is the photo we redesign.</b> With it, you see your own room in the new look. Without it, you only see examples.</div></div>')+(pics.length==1?'<p class="hint" style="margin:0 0 8px">We redesign this photo. <b>Got more angles?</b> Add them so we spot everything in the room. Optional.</p>':pics.length>1?'<p class="hint" style="margin:0 0 8px"><b>⭐ Main photo</b> is the one we redesign. The others help us spot everything in the room. Tap another photo to make it the main one.</p>':"")+'<div class="thumbs">'+pics.map(function(p,n){return '<div class="th'+(n==0&&pics.length>1?' main':'')+'"><img src="'+p+'" alt="Room photo '+(n+1)+(n==0?', main photo':'')+'"'+(n>0?' data-main="'+n+'" role="button" aria-label="Make photo '+(n+1)+' the main photo"':'')+'>'+(n==0&&pics.length>1?'<span class="mb">⭐ Main</span>':'')+'<button class="x" data-rm="'+n+'" aria-label="Remove photo">×</button></div>'}).join("")+'</div><div class="pbtns"><label class="btn" for="pf">📷 '+(pics.length?"Add another photo":"Take or choose photos")+'</label></div><input id="pf" type="file" accept="image/*" multiple hidden>'
   +'<h1 style="font-size:20px;margin-top:26px">Room size (optional)</h1><div class="field"><label>Length (ft)<input type="number" id="dl" value="'+(dims.l||"")+'" inputmode="decimal" step="any" min="0"></label><label>Width (ft)<input type="number" id="dw" value="'+(dims.w||"")+'" inputmode="decimal" step="any" min="0"></label><label>Ceiling (ft)<input type="number" id="dc" value="'+(dims.c||"")+'" inputmode="decimal" step="any" min="0"></label></div><div class="tip"><span>📏</span><div><b>Optional, but it helps us not crowd your room.</b> No tape measure? About 4 steps per 10 feet. Or skip and we’ll judge from your photos.</div></div>'}
  else if(s.t=="keep"){h+=keepUI();setTimeout(detect,0)}
@@ -526,7 +536,7 @@ function render(){if(S[i]&&S[i].t!="res"&&S[i].t!="final")shopOpen=false;if(S[i]
  if(ret!=null)nx.textContent=S[ret].t=="sum"?"Done, back to summary":S[ret].t=="res"?"Done, back to my plan":"Done, go back";upd()}
 function upd(){var s=S[i];nx.disabled=!!((s.k=="colors"&&(a.colors||[])[0]=="Make my own colors"&&!myColor())||(s.o&&!s.t&&s.k!="avoid"&&s.k!="issues"&&!(a[s.k]||[]).length)||(s.t=="fb"&&!fbDone&&!fb.rating))}
 app.addEventListener("click",function(e){
- var sm=e.target.closest("[data-sample]");if(sm){showSample=sm.getAttribute("data-sample")=="1";var py3=scrollY;render();scrollTo(0,py3);return}var ip=e.target.closest("[data-insp]");if(ip){a.insp=ip.getAttribute("data-insp");track("look_picked",{look:a.insp,room:roomName()});sv();var yi=scrollY;render();scrollTo(0,yi);return}if(e.target.closest("[data-gen]")){makeRoom();scrollTo({top:0,behavior:"smooth"});return}var cb=e.target.closest("[data-cs]"),sb=e.target.closest("[data-st]");if(cb){var cn=+cb.getAttribute("data-cs");colorSel=cn;colOpen=false;a.colors=[cn>=CN0?"Make my own colors":CATALOG.colors[cn].n];var p3=scrollY;render();scrollTo(0,p3);return}if(sb){var pr=sb.getAttribute("data-st").split("|");styleSel[pr[0]]=(pickOf(pr[0])==pr[1]&&!DEFSTYLE[pr[0]])?"":pr[1];var p4=scrollY;render();scrollTo(0,p4);return}var hp=e.target.closest("[data-help]");if(hp){var nm=hp.getAttribute("data-help");helpOpen=helpOpen==nm?"":nm;var py=scrollY;render();scrollTo(0,py);return}var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;helpOpen="";render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
+ var sm=e.target.closest("[data-sample]");if(sm){showSample=sm.getAttribute("data-sample")=="1";var py3=scrollY;render();scrollTo(0,py3);return}if(e.target.closest("[data-savelook]")){saveLook();return}if(e.target.closest("[data-looks]")){lkOpen();return}var ip=e.target.closest("[data-insp]");if(ip){inspTap(ip.getAttribute("data-insp"));track("look_picked",{look:a.insp,room:roomName()});sv();var yi=scrollY;render();scrollTo(0,yi);return}if(e.target.closest("[data-gen]")){makeRoom();scrollTo({top:0,behavior:"smooth"});return}var cb=e.target.closest("[data-cs]"),sb=e.target.closest("[data-st]");if(cb){var cn=+cb.getAttribute("data-cs");colorSel=cn;colOpen=false;a.colors=[cn>=CN0?"Make my own colors":CATALOG.colors[cn].n];var p3=scrollY;render();scrollTo(0,p3);return}if(sb){var pr=sb.getAttribute("data-st").split("|");styleSel[pr[0]]=(pickOf(pr[0])==pr[1]&&!DEFSTYLE[pr[0]])?"":pr[1];var p4=scrollY;render();scrollTo(0,p4);return}var hp=e.target.closest("[data-help]");if(hp){var nm=hp.getAttribute("data-help");helpOpen=helpOpen==nm?"":nm;var py=scrollY;render();scrollTo(0,py);return}var dm=e.target.closest("[data-demo]");if(dm){demo=dm.getAttribute("data-demo");demoPicked=true;helpOpen="";render();return}var o=e.target.closest(".opt"),t=e.target.closest("[data-t]"),sw=e.target.closest("[data-s]"),b=e.target.closest("[data-buy]");
  var kp=e.target.closest("[data-kp]");if(kp){keepTap(kp.dataset.kl,kp.dataset.kp);var pk=scrollY;render();scrollTo(0,pk);return}
  if(o){var k=S[i].k,l=o.dataset.l,cur=a[k]||[],x=o.dataset.x=="1";
   if(k=="room"&&(a.room||[])[0]&&a.room[0]!=l){leaveRoom(function(){var rec=savedRooms.filter(function(r){return r.key==l})[0];if(rec){restoreRoom(rec);return}roomChanged();a.room=[l];sv();render()});return}
@@ -566,7 +576,7 @@ app.addEventListener("input",function(e){if(e.target.id=="gnote"||e.target.id=="
    when someone leaves it for another room, we ask "save or discard?". Saved rooms (answers, photos, last picture,
    issue photos, picked pieces, bought ticks) go to IndexedDB, which has room for pictures. ===== */
 var savedRooms=[],svCb=null;
-function rdb(cb){try{var q=indexedDB.open("rp-rooms",1);q.onupgradeneeded=function(){q.result.createObjectStore("rooms",{keyPath:"key"})};q.onsuccess=function(){cb(q.result)};q.onerror=function(){cb(null)}}catch(x){cb(null)}}
+function rdb(cb){ldb(cb)}/* one opener for rooms and saved looks (version 2 added the "looks" store) */
 function roomsLoad(cb){rdb(function(db){if(!db){savedRooms=[];cb&&cb();return}var t=db.transaction("rooms").objectStore("rooms").getAll();t.onsuccess=function(){savedRooms=(t.result||[]).sort(function(x,y){return y.when-x.when});cb&&cb()};t.onerror=function(){cb&&cb()}})}
 function roomPut(rec,cb){if(!rec){cb&&cb();return}rdb(function(db){if(!db){alert("Sorry, this phone wouldn't let us save the room.");cb&&cb();return}var tx=db.transaction("rooms","readwrite");tx.objectStore("rooms").put(rec);tx.oncomplete=function(){roomsLoad(cb)};tx.onerror=function(){alert("Sorry, this phone ran out of space to save the room.");cb&&cb()}})}
 function roomDel(k){rdb(function(db){if(!db)return;var tx=db.transaction("rooms","readwrite");tx.objectStore("rooms").delete(k);tx.oncomplete=function(){roomsLoad(function(){if(i==0)render()})}})}
@@ -594,7 +604,7 @@ roomsLoad(function(){if(i==0)render()});
 /* Start over: forget every answer, the photo and the saved plan */
 function resetAll(){off={};saveOff();shopOpen=false;got={};try{localStorage.removeItem("rpgot")}catch(x){}adv={};drops=[];swaps=[];moves=[];ipics={};try{localStorage.removeItem("rpi")}catch(x){}fbDone=null;extras=[];showPick=false;demoPicked=false;tierTouched=false;gen={};det={};showSample=false;helpOpen="";colorSel=-1;styleSel={};fb={rating:0,liked:[],use:"",text:"",name:""};a={};pic="";pics=[];dims={};swap={};i=0;far=0;sd=null;ret=null;lastGen=null;autoDone={};try{localStorage.removeItem("rp");localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
 /* Switching rooms: drop what belonged to the old room, keep general answers (style, colors, light, budget, who) */
-function roomChanged(){delete a.insp;off={};saveOff();adv={};drops=[];swaps=[];moves=[];delete a.issues;ipics={};try{localStorage.removeItem("rpi")}catch(x){}delete a.bwork;delete a.klay;delete a.kwork;delete a.buse;delete a.fix;delete a.keep;delete a.gone;delete a.bed;extras=[];styleSel={};helpOpen="";pics=[];pic="";det={};gen={};lastGen=null;autoDone={};showSample=false;dims={};swap={};try{localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
+function roomChanged(){delete a.insp;delete a.insp2;off={};saveOff();adv={};drops=[];swaps=[];moves=[];delete a.issues;ipics={};try{localStorage.removeItem("rpi")}catch(x){}delete a.bwork;delete a.klay;delete a.kwork;delete a.buse;delete a.fix;delete a.keep;delete a.gone;delete a.bed;extras=[];styleSel={};helpOpen="";pics=[];pic="";det={};gen={};lastGen=null;autoDone={};showSample=false;dims={};swap={};try{localStorage.removeItem("rpp");localStorage.removeItem("rpg")}catch(x){}}
 /* Full-screen picture: Before / After, tap to zoom, close */
 function fsOpen(ba){var A=ba.querySelector(".af").src,B=ba.querySelector(".bf img").src,d=document.createElement("div");d.id="fs";d.setAttribute("role","dialog");d.setAttribute("aria-label","Picture, full screen");
  d.innerHTML='<p class="fsh">Tap the picture to zoom in. Drag to look around.</p><div class="fsimg"><img alt="After"></div><div class="fst"><button data-fsw="b" aria-pressed="false">Before</button><button data-fsw="a" aria-pressed="true">After</button><button class="fsclose" data-fsx="1" aria-label="Close">✕ Close</button></div>';
@@ -1237,7 +1247,7 @@ var gen={},showSample=false,lastGen=null,autoDone={};
 function pkey(){var p=pics[0]||"";return p.length+":"+p.slice(-24)}
 function xnames(){return extras.map(function(x){return x[1]})}
 function outList(){return (a.gone||[]).concat(drops.filter(function(d){return (a.gone||[]).indexOf(d)<0}))}
-function gkey(t){return t+"|"+colorSel+"|"+JSON.stringify(styleSel)+"|"+xnames().join(",")+"|"+drops.join(",")+"|"+Object.keys(off).sort().join(",")+"|"+swaps.map(function(w){return w.join(">")}).join(",")+"|"+moves.map(function(w){return w.join(">")}).join(",")+"|"+(a.keep||[]).join(",")+"|"+(a.gone||[]).join(",")+"|"+(a.insp||"")+"|"+pkey()}
+function gkey(t){return t+"|"+colorSel+"|"+JSON.stringify(styleSel)+"|"+xnames().join(",")+"|"+drops.join(",")+"|"+Object.keys(off).sort().join(",")+"|"+swaps.map(function(w){return w.join(">")}).join(",")+"|"+moves.map(function(w){return w.join(">")}).join(",")+"|"+(a.keep||[]).join(",")+"|"+(a.gone||[]).join(",")+"|"+(a.insp||"")+"|"+(a.insp2||"")+"|"+pkey()}
 function lookLabel(t){var m=DMS[demo].set[t],cn=colorSel>=0?CATALOG.colors[colorSel].n:"";return (m?m.n:t)+(cn?", "+cn:"")}
 var LOOKN={low:"light refresh",mid:"mid-range makeover",high:"high-end makeover"};
 function shrink(src,cb){var im=new Image();im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(cb,"image/jpeg",0.85)};im.onerror=function(){cb(null)};im.src=src}
@@ -1273,9 +1283,51 @@ function cornersUI(lk,SL){if(pics.length<2)return "";var h='<h2 class="sh2" styl
 function makeRoom(){var t=tier,gk=gkey(t),lk=lookLabel(t),pk=pkey();if(!API_URL||!pics.length||(gen[gk]&&(gen[gk].src||gen[gk].loading)))return;gen[gk]={loading:1,t0:Date.now()};render();
  shrink(pics[0],function(blob){if(!blob){gen[gk]={err:"That photo could not be read."};render();return}
   var f=roomForm(t,blob);
-  inspBlob(function(ib){if(ib)f.append("inspo",ib,"inspiration.jpg");
-  fetch(API_URL+"/redesign",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.image){track("picture_made",{look:lk,room:roomName()});gen[gk]={src:"data:image/png;base64,"+o.j.image};lastGen={src:gen[gk].src,look:lk,pk:pk,gk:gk,insp:a.insp||""};keepGen()}else gen[gk]={err:(o.j&&(o.j.detail||o.j.error))||"Something went wrong. Please try again."};render()}).catch(function(){gen[gk]={err:"Could not reach the server. Please try again."};render()})})})}
+  inspBlob(function(ib,ib2){if(ib)f.append("inspo",ib,"inspiration.jpg");if(ib2)f.append("inspo2",ib2,"inspiration-2.jpg");
+  fetch(API_URL+"/redesign",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.image){track("picture_made",{look:lk,room:roomName()});gen[gk]={src:"data:image/png;base64,"+o.j.image};lastGen={src:gen[gk].src,look:lk,pk:pk,gk:gk,insp:inspKey()};keepGen()}else gen[gk]={err:(o.j&&(o.j.detail||o.j.error))||"Something went wrong. Please try again."};render()}).catch(function(){gen[gk]={err:"Could not reach the server. Please try again."};render()})})})}
 var helpOpen="";
+/* ===== SAVED LOOKS (Dec 19): "♡ Save this look" keeps a look (room, Refresh/Upgrade/Full redo, colors, picked photo(s), pieces, total and
+   the picture) on this phone in IndexedDB (rp-rooms, store "looks"), so people can compare several looks or rooms and reopen one without
+   making the picture again. The list: open, share (picture + shopping list), delete, and "Send all to myself" (every look's picture and
+   list through the phone's share menu, else a download). Nothing leaves the phone unless they share it. ===== */
+var savedLooks=[];
+function ldb(cb){try{var q=indexedDB.open("rp-rooms",2);q.onupgradeneeded=function(){var d=q.result;if(!d.objectStoreNames.contains("rooms"))d.createObjectStore("rooms",{keyPath:"key"});if(!d.objectStoreNames.contains("looks"))d.createObjectStore("looks",{keyPath:"key"})};q.onsuccess=function(){cb(q.result)};q.onerror=function(){cb(null)}}catch(x){cb(null)}}
+function looksLoad(cb){ldb(function(db){if(!db){savedLooks=[];cb&&cb();return}var t=db.transaction("looks").objectStore("looks").getAll();t.onsuccess=function(){savedLooks=(t.result||[]).sort(function(x,y){return y.when-x.when});cb&&cb()};t.onerror=function(){cb&&cb()}})}
+function lookPut(rec,cb){ldb(function(db){if(!db){alert("Sorry, this phone wouldn't let us save the look.");return}var tx=db.transaction("looks","readwrite");tx.objectStore("looks").put(rec);tx.oncomplete=function(){looksLoad(cb)};tx.onerror=function(){alert("Sorry, this phone ran out of space to save the look.")}})}
+function lookDel(k){ldb(function(db){if(!db)return;var tx=db.transaction("looks","readwrite");tx.objectStore("looks").delete(k);tx.oncomplete=function(){looksLoad(function(){if(document.getElementById("lk"))lkOpen();else render()})}})}
+function lookTitle(){var M=DMS[demo].set[tier],cc=colorSel>=0?CATALOG.colors[colorSel].n:"";return roomName()+" · "+(M?M.n:tier)+(cc?", "+cc:"")}
+function lookSig(){return curKey()+"#"+gkey(tier)}
+function lookSaved(){var g=lookSig();return savedLooks.some(function(l){return l.sig==g})}
+function saveLook(){if(!a.room)return;var G=gen[gkey(tier)],L=shopList(),R=planOf(tier).items.filter(function(x){return x.reno});
+ var rec={key:"look-"+Date.now(),sig:lookSig(),when:Date.now(),title:lookTitle(),total:dsum(tier),items:L.map(function(x){return [x.n,x.p,shopLink(x.n)[1]]}).concat(R.map(function(x){return [x.n,x.p,""]})),
+  snap:snapRoom(),st:{tier:tier,c:colorSel,styleSel:styleSel,extras:extras.map(function(x){var y=x.slice();y.adv=x.adv;y.own=x.own;return y}),off:off,insp:a.insp||"",insp2:a.insp2||""},src:null,ins:inspPath()};
+ var done=function(){lookPut(rec,function(){track("look_saved",{room:roomName()});var y=scrollY;render();scrollTo(0,y)})};
+ if(G&&G.src)small(G.src,1024,function(u){rec.src=u||G.src;done()});else done()}
+function openLook(l){closeLk();var go=(l.snap&&l.snap.key==curKey())?function(f){f()}:leaveRoom;go(function(){restoreRoom(l.snap);var t=l.st||{};tier=t.tier||tier;tierTouched=true;if(t.c>=0)colorSel=t.c;styleSel=t.styleSel||{};
+ extras=(t.extras||[]).map(function(x){var y=x.slice(0,3);y.adv=x.adv;y.own=x.own;return y});off=t.off||{};saveOff();if(t.insp)a.insp=t.insp;else delete a.insp;if(t.insp2)a.insp2=t.insp2;else delete a.insp2;
+ if(l.src){var gk=gkey(tier);gen[gk]={src:l.src};lastGen={src:l.src,look:lookLabel(tier),pk:pkey(),gk:gk,insp:inspKey()}}
+ i=ix("res");sv();render();scrollTo(0,0)})}
+function lookText(l){var T=l.items.map(function(x){return "• "+x[0]+": "+$f(x[1])+(x[2]?"\n  "+x[2]:"")}).join("\n");return l.title+"\nTotal: "+$f(l.total)+"\n\n"+T+"\n\nMade with https://nesanel.github.io/room-planner/"}
+function lookFile(l,n){if(!l.src)return Promise.resolve(null);return wmark(l.src).then(function(b){return b?new File([b],"room-look-"+(n+1)+".jpg",{type:"image/jpeg"}):null}).catch(function(){return null})}
+function shareLooks(L){track("looks_shared",{n:L.length});var txt=L.map(lookText).join("\n\n――――――――\n\n");
+ Promise.all(L.map(lookFile)).then(function(fs){fs=fs.filter(Boolean);
+  if(navigator.canShare&&fs.length&&navigator.canShare({files:fs,text:txt}))return navigator.share({files:fs,title:"My room looks",text:txt}).catch(function(){});
+  if(navigator.share)return navigator.share({title:"My room looks",text:txt}).catch(function(){});
+  var dl=function(b,nm){var u=URL.createObjectURL(b),k=document.createElement("a");k.href=u;k.download=nm;document.body.appendChild(k);k.click();setTimeout(function(){URL.revokeObjectURL(u);k.remove()},4000)};
+  dl(new Blob([txt],{type:"text/plain"}),"my-room-looks.txt");fs.forEach(function(f){dl(f,f.name)})})}
+function closeLk(){var d=document.getElementById("lk");if(d)d.remove();document.body.style.overflow=""}
+function lkOpen(){closeLk();var h='<div class="sheet" role="dialog" aria-label="My saved looks"><div class="jh"><b>♡ My saved looks</b><button class="lk" data-lkx="1">✕ Close</button></div>';
+ if(!savedLooks.length)h+='<p class="note">Nothing saved yet. Tap <b>♡ Save this look</b> under a picture to keep it here.</p>';
+ else{h+='<p class="note" style="margin:0 0 10px">Saved on this phone. Open one to pick up where you were, or share them.</p><button class="btn" data-lkall="1" style="width:100%;margin:0 0 12px">📩 Send all '+savedLooks.length+' to myself</button>';
+  savedLooks.forEach(function(l){var d=new Date(l.when);h+='<div class="lkr"><img src="'+(l.src||l.ins||"img/icons/icon-192.png")+'" alt=""><div class="m"><b>'+esc(l.title)+'</b><small>'+$f(l.total)+' · '+l.items.length+' pieces · '+d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+(l.src?'':' · no picture yet')+'</small><div class="lkb"><button class="pillb" data-lko="'+l.key+'">Open</button><button class="pillb" data-lks="'+l.key+'">📲 Share</button><button class="pillb" data-lkd="'+l.key+'">🗑️ Delete</button></div></div></div>'})}
+ var d=document.createElement("div");d.id="lk";d.innerHTML=h+'</div>';document.body.appendChild(d);document.body.style.overflow="hidden";
+ d.addEventListener("click",function(e){var g=function(sel){var b=e.target.closest(sel);return b?savedLooks.filter(function(l){return l.key==b.getAttribute(sel.slice(1,-1))})[0]:null};
+  if(e.target==d||e.target.closest("[data-lkx]")){closeLk();return}if(e.target.closest("[data-lkall]")){shareLooks(savedLooks);return}
+  var o=g("[data-lko]");if(o){openLook(o);return}var s2=g("[data-lks]");if(s2){shareLooks([s2]);return}var dl=g("[data-lkd]");if(dl&&confirm("Delete this saved look? This can't be undone."))lookDel(dl.key)})}
+function looksBar(){if(!a.room)return "";var on=lookSaved();return '<div class="sharerow lookbar"><button class="btn ghost" data-savelook="1"'+(on?' disabled':'')+'>'+(on?'✓ Look saved':'♡ Save this look')+'</button><button class="btn ghost" data-looks="1">My saved looks'+(savedLooks.length?' ('+savedLooks.length+')':'')+'</button></div>'}
+function looksCard(){if(!savedLooks.length)return "";return '<div class="resume rooms"><b>♡ Your saved looks ('+savedLooks.length+')</b><div class="lkthumbs">'+savedLooks.slice(0,4).map(function(l){return '<img src="'+(l.src||l.ins||"img/icons/icon-192.png")+'" alt="">'}).join("")+'</div><button class="btn" data-looks="1">See my saved looks</button></div>'}
+looksLoad(function(){if(i==0||(S[i]&&(S[i].t=="res"||S[i].t=="final")))render()});
+
 /* ===== WHICH LOOK DO YOU LIKE? (Dec 19): instead of making one AI picture right away, the plans page first shows free stock photos.
    Owner (round 2): they already picked their style, so show several rooms IN THAT STYLE, of this kind of room, not one of every style.
    Photos per room and style: the style photo (img/styles/<room>/<style>.jpg) plus img/looks/<room>/<style>-1..N.jpg (counts in LOOKPICS,
@@ -1297,14 +1349,17 @@ function inspList(){var mine=stys(),L=[];
 function inspPath(){var v=a.insp||"";return !v?"":v.indexOf("/")<0?stylePhotos(lab(v))[0].src:v}
 function inspStyle(){var v=inspPath(),m=v.match(/\/([a-z-]+?)(-\d+)?\.jpg$/);if(!m)return "";for(var j=0;j<STYLEPHOTOS.length;j++)if(slug(STYLEPHOTOS[j])==m[1])return STYLEPHOTOS[j];return ""}
 function inspSrc(){return inspPath()}
-function inspBlob(cb){var p=inspPath();if(!p)return cb(null);fetch(p).then(function(r){return r.ok?r.blob():null}).then(cb).catch(function(){cb(null)})}
+function inspBlob(cb){var p=inspPath();if(!p)return cb(null,null);var get=function(u){return u?fetch(u).then(function(r){return r.ok?r.blob():null}).catch(function(){return null}):Promise.resolve(null)};Promise.all([get(p),get(a.insp2)]).then(function(b){cb(b[0],b[1])})}
+/* tap a photo: first tap picks it, a second photo is mixed with it, tapping a picked one unpicks it, a third replaces the second */
+function inspTap(src){var p=inspPath();if(src==p){if(a.insp2){a.insp=a.insp2;delete a.insp2}else delete a.insp}else if(src==a.insp2)delete a.insp2;else if(!p)a.insp=src;else a.insp2=src}
+function inspKey(){return (a.insp||"")+"|"+(a.insp2||"")}
 function inspUI(G){if(!pics.length||!API_URL||showSample)return "";var L=inspList(),pick=inspPath(),mine=stys(),rn=roomName().toLowerCase();
- var tile=function(x){var on=pick==x.src;return '<button class="ig" data-insp="'+esc(x.src)+'" aria-pressed="'+on+'"><img src="'+x.src+'" alt="'+esc(x.st)+' '+esc(rn)+' example" loading="lazy"><span>'+(on?'✓ ':'')+esc(x.lbl)+'</span></button>'};
+ var p2=a.insp2||"",tile=function(x){var on=pick==x.src||p2==x.src,mk=!on?'':p2?(pick==x.src?'✓1 ':'✓2 '):'✓ ';return '<button class="ig" data-insp="'+esc(x.src)+'" aria-pressed="'+on+'"><img src="'+x.src+'" alt="'+esc(x.st)+' '+esc(rn)+' example" loading="lazy"><span>'+mk+esc(x.lbl)+'</span></button>'};
  var rp=(a.room||[])[0]=="Other"?"rooms":rn+"s",head=mine.length?esc(mine.join(" and "))+' '+esc(rp)+': which do you like?':'Which look do you like?',other=L.some(function(x){return x.other});
- if(!pick)return '<h2 class="sh2" style="margin-top:4px">'+head+'</h2><p class="note" style="margin:0 0 10px">Tap one. Then we’ll make <b>your own room</b> in that look, with your colors and the pieces on your list. Looking is free.'+(other?' We have only a few '+esc(mine.join(" and ").toLowerCase())+' examples for this room, so a few other styles are mixed in.':'')+'</p><div class="igrid">'+L.map(tile).join("")+'</div>';
- L=L.filter(function(x){return x.src==pick}).concat(L.filter(function(x){return x.src!=pick}));
- if(L[0].src!=pick)L.unshift({st:inspStyle(),src:pick,lbl:"Your pick"});
- return '<p class="lbl" style="margin:4px 0 6px">Your pick is first. Swipe to try another.</p><div class="irow">'+L.map(tile).join("")+'</div>'}
+ if(!pick)return '<h2 class="sh2" style="margin-top:4px">'+head+'</h2><p class="note" style="margin:0 0 10px">Tap one, or tap two to mix them. Then we’ll make <b>your own room</b> in that look, with your colors and the pieces on your list. Looking is free.'+(other?' We have only a few '+esc(mine.join(" and ").toLowerCase())+' examples for this room, so a few other styles are mixed in.':'')+'</p><div class="igrid">'+L.map(tile).join("")+'</div>';
+ var top=[pick].concat(p2?[p2]:[]);top.forEach(function(t,k){if(!L.some(function(x){return x.src==t}))L.push({st:"",src:t,lbl:"Your pick"})});
+ L=top.map(function(t){return L.filter(function(x){return x.src==t})[0]}).concat(L.filter(function(x){return top.indexOf(x.src)<0}));
+ return '<p class="lbl" style="margin:4px 0 6px">'+(p2?'Mixing your 2 picks. Tap one to drop it, or another to swap the second.':'Your pick is first. Tap another to try it, or to mix it in.')+'</p><div class="irow">'+L.map(tile).join("")+'</div>'}
 
 /* ===== SETTINGS FOR ANALYTICS AND AFFILIATE LINKS (fill these in; empty = off) =====
    GA_ID: your Google Analytics 4 Measurement ID, like "G-ABC123XYZ" (it is public, not a secret).
@@ -1359,7 +1414,7 @@ function finalUI(){if(shopOpen)return shopUI();col();if(pics.length&&API_URL&&!s
  if(own&&G&&G.src){h+='<p class="reveal">🎉 Here’s your new room</p>'+SL0(G.src,pics[0],"Your finished room: "+lk,"Your room today","After: "+lk,3)
    +'<p class="note" style="text-align:center;margin:-6px 0 12px">Drag the arrow to see it before. Tap ⤢ for full screen.</p>';
   for(var n=1;n<pics.length;n++){var C=gen[cornerKey(n)];if(C&&C.src)h+=SL0(C.src,pics[n],"Corner "+(n+1)+": "+lk,"Corner "+(n+1)+" today","Corner "+(n+1),3)}
-  h+='<div class="sharerow"><button class="btn" data-share="1">📲 Share with family</button><button class="btn ghost" data-save="1">⬇️ Save picture</button></div>'}
+  h+='<div class="sharerow"><button class="btn" data-share="1">📲 Share with family</button><button class="btn ghost" data-save="1">⬇️ Save picture</button></div>'+looksBar()}
  else if(own&&G&&G.loading)h+=makingPic((lastGen&&lastGen.pk==pkey())?lastGen.src:pics[0],"With the pieces you picked: "+lk,G.t0);
  else if(own&&!a.insp)h+='<div class="tip"><span>🖼️</span><div><b>Pick the look you like first.</b> Tap <b>✏️ Change something</b> below, then tap one of the example rooms.</div></div>';
  else if(own)h+='<div class="tip"><span>🖼️</span><div><b>Your picture isn’t made yet for this look and these colors.</b><div style="margin-top:8px"><button class="btn" data-gen="1" style="padding:10px 16px;font-size:15px">✨ Make it now</button></div>'+(G&&G.loading?'<p class="note" style="margin:8px 0 0">⏳ Making it… 30 to 60 seconds.</p>':'')+'</div></div>';
@@ -1447,9 +1502,9 @@ function resDemo(){if(shopOpen&&S[i]&&S[i].t=="res")return shopUI();col();var rm
    budChanged=false;
    h+=P+C+inspUI(G);
    if(G&&G.loading)h+=makingPic(LG?LG.src:pics[0],lk,G.t0);
-   var lch=LG&&a.insp&&LG.insp!=a.insp,stale=!lch&&LG&&LG.gk.split("|")[0]==tier&&LG.gk!=gkey(tier),npc=planOf(tier).items.length+extras.length;
-   if(G&&G.loading){}else if(!(G&&G.src)&&a.insp)h+='<div class="gen"><button class="btn" data-gen="1" style="padding:13px 18px;font-size:16px">'+(stale?'✨ Update my picture: your '+npc+' pieces':'✨ Make my room look like this')+'</button><p class="note" style="margin:6px 0 0">Your own photo, in the '+esc((inspStyle()||"").toLowerCase())+' look you picked, with your colors and the pieces below. About a minute.</p>'+(G&&G.err?'<p class="note" style="color:#b3261e">'+G.err+'</p>':"")+'</div>';
-   if(G&&G.loading){}else if(G&&G.src)h+=SL(G.src,pics[0],"Your room: "+lk,"Your room today","After: "+lk)+'<p class="note" style="text-align:center;margin:-4px 0 14px"><b>This is your room.</b> Drag the arrow to compare. We ask the AI to keep your real daylight and add light only from lamps on your list. Details may vary.</p>';
+   var lch=LG&&a.insp&&LG.insp&&LG.insp!=inspKey(),stale=!lch&&LG&&LG.gk.split("|")[0]==tier&&LG.gk!=gkey(tier),npc=planOf(tier).items.length+extras.length;
+   if(G&&G.loading){}else if(!(G&&G.src)&&a.insp)h+='<div class="gen"><button class="btn" data-gen="1" style="padding:13px 18px;font-size:16px">'+(stale?'✨ Update my picture: your '+npc+' pieces':(a.insp2?'✨ Mix these 2 looks in my room':'✨ Make my room look like this'))+'</button><p class="note" style="margin:6px 0 0">'+(a.insp2?'Your own photo, mixing the 2 looks you picked':'Your own photo, in the '+esc((inspStyle()||"").toLowerCase())+' look you picked')+', with your colors and the pieces below. About a minute.</p>'+(G&&G.err?'<p class="note" style="color:#b3261e">'+G.err+'</p>':"")+'</div>';
+   if(G&&G.loading){}else if(G&&G.src)h+=SL(G.src,pics[0],"Your room: "+lk,"Your room today","After: "+lk)+'<p class="note" style="text-align:center;margin:-4px 0 14px"><b>This is your room.</b> Drag the arrow to compare. We ask the AI to keep your real daylight and add light only from lamps on your list. Details may vary.</p>'+looksBar();
    else if(LG)h+=SL(LG.src,pics[0],"Your room in the "+LG.look+" look","Your room today","Showing: "+LG.look)+'<p class="note" style="text-align:center;margin:-4px 0 14px">'+(lch?'This picture is the look you picked before. Tap ✨ above to see your new pick.':stale?'<b>This picture is from before your latest changes.</b> Tap the button above to update it.':'This picture shows <b>'+LG.look+'</b>. Drag the arrow to compare.')+'</p>';
    else h+='<div class="own"><img src="'+pics[0]+'" alt="Your room today"><span class="tg">Your room today</span></div>';
    if(pics.length>1)h+='<p class="note" style="text-align:center;margin:-6px 0 12px">Using your ⭐ main photo. <button class="lk" data-jph="1">Pick a different one</button></p>';if(G&&G.src&&!G.loading)h+=cornersUI(lk,SL);if(!LG&&!(G&&(G.src||G.loading)))h+='<div style="text-align:center;margin:0 0 12px"><button class="lk" data-sample="1">See a sample instead</button></div>'}

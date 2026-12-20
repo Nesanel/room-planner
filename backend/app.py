@@ -79,7 +79,7 @@ def health():
 async def redesign(request: Request, image: UploadFile = File(...), room: str = Form("room"), look: str = Form("makeover"),
                    style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form(""), swap: str = Form(""), size: str = Form(""), wish: str = Form(""),
                    keep: str = Form(""), gone: str = Form(""), move: str = Form(""), skip: str = Form(""),
-                   ref: Optional[UploadFile] = File(None), inspo: Optional[UploadFile] = File(None)):
+                   ref: Optional[UploadFile] = File(None), inspo: Optional[UploadFile] = File(None), inspo2: Optional[UploadFile] = File(None)):
     """Makes the new picture. With `ref` (the finished main picture), redesigns another corner so it matches the same room.
     With `inspo` (an example photo of another room the person picked because they like its look), brings that look into their room."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
@@ -106,15 +106,17 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
                 rb = io.BytesIO(); rim.save(rb, "JPEG", quality=88); refjpg = rb.getvalue()
         except Exception:
             refjpg = None  # a bad reference just means an unmatched picture, not an error
-    insjpg = None
-    if inspo is not None and refjpg is None:  # corners match the main picture instead
+    async def small_jpg(f):
         try:
-            iraw = await inspo.read()
-            if iraw and len(iraw) <= 4_000_000:
-                iim = Image.open(io.BytesIO(iraw)).convert("RGB"); iim.thumbnail((1024, 1024))
-                ib = io.BytesIO(); iim.save(ib, "JPEG", quality=88); insjpg = ib.getvalue()
+            raw2 = await f.read()
+            if raw2 and len(raw2) <= 4_000_000:
+                im2 = Image.open(io.BytesIO(raw2)).convert("RGB"); im2.thumbnail((1024, 1024))
+                b2 = io.BytesIO(); im2.save(b2, "JPEG", quality=88); return b2.getvalue()
         except Exception:
-            insjpg = None  # a bad example photo just means the picture follows the written style
+            pass
+        return None  # a bad example photo just means the picture follows the written style
+    insjpg = await small_jpg(inspo) if inspo is not None and refjpg is None else None  # corners match the main picture instead
+    insjpg2 = await small_jpg(inspo2) if inspo2 is not None and insjpg else None
     match = ("You get two images. The FIRST image is a real photo of one corner or angle of a room: redesign THAT image and keep its camera angle. "
              "The SECOND image is the same room, already redesigned, seen from a different angle. Keep the room consistent with it: the same wall color, "
              "flooring, rug, curtains, wood tones and the same big furniture pieces wherever they would really be visible from this angle, so both pictures "
@@ -125,7 +127,13 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
              "The SECOND image is a photo of a different room that the person picked because they like its look. Bring that look into their room: "
              "the same kind of furniture style, materials, wood tones, textures, lighting mood and decor feel. Do not copy the second room's layout, "
              "walls, windows, floor plan, size or camera angle, and do not paste in its exact objects; their room keeps its own shape. "
-             "Where the written color scheme below differs from the second photo, follow the written color scheme. ") if insjpg else ""
+             "Where the written color scheme below differs from the second photo, follow the written color scheme. ") if insjpg and not insjpg2 else (
+             "You get three images. The FIRST image is a real photo of the person's own room: redesign THAT room and keep its camera angle. "
+             "The SECOND and THIRD images are photos of two other rooms that the person picked because they want to MIX the two looks. "
+             "Blend them into one look for their room: take furniture style, materials, wood tones, textures, lighting mood and decor from both, "
+             "so both are clearly present and it still feels like one calm, coherent room. Do not copy either room's layout, walls, windows, floor plan, "
+             "size or camera angle, and do not paste in their exact objects; their room keeps its own shape. "
+             "Where the written color scheme below differs from the photos, follow the written color scheme. ") if insjpg2 else ""
     prompt = (match + f"Redesign this {clean(room, 40)} as a {clean(look, 60)}. "
               + (f"The room is {clean(size, 80)}. " if size else "")
               + (f"In their own words, they also want: {clean(wish, 120)}. " if wish else "")
@@ -155,6 +163,7 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
     state["total"] += 1; state["ip"][ip] += 1
     try:
         imgs = ([("room.jpg", photo, "image/jpeg"), ("same-room-redesigned.jpg", refjpg, "image/jpeg")] if refjpg else
+                [("room.jpg", photo, "image/jpeg"), ("look-they-like.jpg", insjpg, "image/jpeg"), ("second-look-they-like.jpg", insjpg2, "image/jpeg")] if insjpg2 else
                 [("room.jpg", photo, "image/jpeg"), ("look-they-like.jpg", insjpg, "image/jpeg")] if insjpg else ("room.jpg", photo, "image/jpeg"))
         r = await run_in_threadpool(client.images.edit, model=MODEL, image=imgs, prompt=prompt, size=outsize, quality=QUALITY)
         return {"image": r.data[0].b64_json}
