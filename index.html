@@ -1289,11 +1289,15 @@ function makeRoom(){var t=tier,gk=gkey(t),lk=lookLabel(t),pk=pkey();if(!API_URL|
   inspBlob(function(ib,ib2){if(ib)f.append("inspo",ib,"inspiration.jpg");if(ib2)f.append("inspo2",ib2,"inspiration-2.jpg");
   fetch(API_URL+"/redesign",{method:"POST",body:f}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){if(o.ok&&o.j.image){track("picture_made",{look:lk,room:roomName()});gen[gk]={src:"data:image/png;base64,"+o.j.image,prov:o.j.provider||""};lastGen={src:gen[gk].src,look:lk,pk:pk,gk:gk,insp:inspKey()};keepGen()}else gen[gk]={err:(o.j&&(o.j.detail||o.j.error))||"Something went wrong. Please try again."};render()}).catch(function(){gen[gk]={err:"Could not reach the server. Please try again."};render()})})})}
 var helpOpen="";
-/* Owner-only (Dec 21): compare picture makers on the same room. "Server's choice" uses IMAGE_PROVIDER in Render; the other two ask
+/* Owner-only (Dec 21): compare picture makers on the same room. "Default" uses IMAGE_PROVIDER in Render; the other two ask
    the server for that one (honored only with the owner pass). Each choice keeps its own picture, so switching back costs nothing. */
 var ownProv="";try{ownProv=localStorage.getItem("rpprov")||""}catch(x){}
-function provUI(){if(!OWNER)return "";var o=[["","Server's choice"],["openai","OpenAI"],["cloudflare","Cloudflare"]];
- return '<div class="provrow"><span>🔑 Make it with:</span>'+o.map(function(x){return '<button class="pillb'+(ownProv==x[0]?' on':'')+'" data-prov="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}
+function provUI(){if(!OWNER)return "";var o=[["","Default"],["openai","OpenAI"],["cloudflare","Cloudflare"]];
+ var why={"":"Default: whatever the server is set to (OpenAI unless you changed it on Render).",
+  "openai":"OpenAI: best at keeping your real room (walls, windows, layout). Costs more per picture.",
+  "cloudflare":"Cloudflare: much cheaper, but less true to the room's shape. Fine for trying ideas, not for the final look."};
+ return '<div class="provrow"><span>🔑 Make it with:</span>'+o.map(function(x){return '<button class="pillb'+(ownProv==x[0]?' on':'')+'" data-prov="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'
+  +'<p class="note" style="text-align:center;margin:-2px 0 10px">'+why[ownProv]+'</p>'}
 
 /* ===== SAVED LOOKS (Dec 19): "♡ Save this look" keeps a look (room, Refresh/Upgrade/Full redo, colors, picked photo(s), pieces, total and
    the picture) on this phone in IndexedDB (rp-rooms, store "looks"), so people can compare several looks or rooms and reopen one without
