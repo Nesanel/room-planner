@@ -14,6 +14,13 @@ MODEL = os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-2.6-sunburst")  # confir
 QUALITY = os.environ.get("IMAGE_QUALITY", "medium")                      # low | medium | high
 MAX_PER_IP = int(os.environ.get("MAX_PER_IP_PER_DAY", "15"))  # raised from 6 for corner pictures (Dec 13)
 MAX_PER_DAY = int(os.environ.get("MAX_PER_DAY", "100"))                  # hard cap for the whole app
+# Second picture maker (Dec 21): Cloudflare Workers AI. Free up to 10,000 "neurons" a day (about 80 klein-4b pictures), then about
+# $0.0014 a picture. IMAGE_PROVIDER=cloudflare uses it first and falls back to OpenAI if it fails or the free allowance runs out.
+# Needs CF_ACCOUNT_ID and CF_API_TOKEN (a token with "Workers AI" permission) set in Render, never in code.
+IMAGE_PROVIDER = os.environ.get("IMAGE_PROVIDER", "openai").strip().lower()      # openai | cloudflare
+CF_ACCOUNT_ID = os.environ.get("CF_ACCOUNT_ID", "").strip()
+CF_API_TOKEN = os.environ.get("CF_API_TOKEN", "").strip()
+CF_IMAGE_MODEL = os.environ.get("CF_IMAGE_MODEL", "@cf/black-forest-labs/flux-2-klein-4b")  # or @cf/black-forest-labs/flux-2-klein-9b (better, ~10x the cost)
 VISION_MODEL = os.environ.get("OPENAI_VISION_MODEL", "gpt-4o-mini")        # looks at the photo and lists furniture; confirm the current name in OpenAI docs
 MAX_ID_PER_IP = int(os.environ.get("MAX_ID_PER_IP_PER_DAY", "40"))
 MAX_ID_PER_DAY = int(os.environ.get("MAX_ID_PER_DAY", "300"))
@@ -75,11 +82,39 @@ def owner_check(request: Request):
 def health():
     return {"ok": True}
 
+def cf_ready():
+    return bool(CF_ACCOUNT_ID and CF_API_TOKEN)
+
+def cf_small(jpg, edge=511):
+    """Cloudflare's FLUX models only take reference pictures smaller than 512x512."""
+    im = Image.open(io.BytesIO(jpg)).convert("RGB"); im.thumbnail((edge, edge))
+    b = io.BytesIO(); im.save(b, "JPEG", quality=90); return b.getvalue()
+
+def cf_edit(prompt, imgs, outsize, same=False):
+    """One picture from Cloudflare Workers AI (FLUX.2 klein). imgs: list of JPEG bytes, the person's room first."""
+    import httpx, base64 as b64
+    w, h = (int(x) for x in outsize.split("x"))
+    sc = 1024 / max(w, h); w, h = int(w * sc) // 16 * 16, int(h * sc) // 16 * 16  # 1024 on the long side
+    names = ["the person's room (redesign this one)", "a room whose look they like", "a second room whose look they like", "a fourth reference"]
+    if same:
+        names[1] = "the same room already redesigned (match it)"
+    lead = "Reference images: " + "; ".join(f"image {k} is {names[k]}" for k in range(len(imgs))) + ". The FIRST image means image 0, the SECOND image means image 1, the THIRD image means image 2. "
+    files = [(f"input_image_{k}", (f"in{k}.jpg", cf_small(j), "image/jpeg")) for k, j in enumerate(imgs[:4])]
+    data = {"prompt": (lead + prompt)[:6000], "width": str(w), "height": str(h)}
+    r = httpx.post(f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/{CF_IMAGE_MODEL}",
+                   headers={"Authorization": f"Bearer {CF_API_TOKEN}"}, data=data, files=files, timeout=120)
+    if r.status_code != 200:
+        raise RuntimeError(f"cloudflare {r.status_code}: {r.text[:300]}")
+    j = r.json(); img = (j.get("result") or {}).get("image") if isinstance(j, dict) else None
+    if not img:
+        raise RuntimeError(f"cloudflare: no image in reply: {str(j)[:300]}")
+    return img
+
 @app.post("/redesign")
 async def redesign(request: Request, image: UploadFile = File(...), room: str = Form("room"), look: str = Form("makeover"),
                    style: str = Form(""), color: str = Form(""), items: str = Form(""), remove: str = Form(""), issues: str = Form(""), swap: str = Form(""), size: str = Form(""), wish: str = Form(""),
                    keep: str = Form(""), gone: str = Form(""), move: str = Form(""), skip: str = Form(""),
-                   ref: Optional[UploadFile] = File(None), inspo: Optional[UploadFile] = File(None), inspo2: Optional[UploadFile] = File(None)):
+                   ref: Optional[UploadFile] = File(None), inspo: Optional[UploadFile] = File(None), inspo2: Optional[UploadFile] = File(None), provider: str = Form("")):
     """Makes the new picture. With `ref` (the finished main picture), redesigns another corner so it matches the same room.
     With `inspo` (an example photo of another room the person picked because they like its look), brings that look into their room."""
     if ACCESS_CODE and request.headers.get("x-access-code", "") != ACCESS_CODE:
@@ -165,8 +200,17 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
         imgs = ([("room.jpg", photo, "image/jpeg"), ("same-room-redesigned.jpg", refjpg, "image/jpeg")] if refjpg else
                 [("room.jpg", photo, "image/jpeg"), ("look-they-like.jpg", insjpg, "image/jpeg"), ("second-look-they-like.jpg", insjpg2, "image/jpeg")] if insjpg2 else
                 [("room.jpg", photo, "image/jpeg"), ("look-they-like.jpg", insjpg, "image/jpeg")] if insjpg else ("room.jpg", photo, "image/jpeg"))
+        want = IMAGE_PROVIDER
+        if provider in ("openai", "cloudflare") and is_owner(request):
+            want = provider  # the owner can compare both on the same room
+        if want == "cloudflare" and cf_ready():
+            try:
+                lst = [x[1] for x in imgs] if isinstance(imgs, list) else [imgs[1]]
+                return {"image": await run_in_threadpool(cf_edit, prompt, lst, outsize, bool(refjpg)), "provider": "cloudflare"}
+            except Exception as ce:
+                print(f"cloudflare redesign failed, trying OpenAI ({CF_IMAGE_MODEL}): {type(ce).__name__}: {ce}", flush=True)
         r = await run_in_threadpool(client.images.edit, model=MODEL, image=imgs, prompt=prompt, size=outsize, quality=QUALITY)
-        return {"image": r.data[0].b64_json}
+        return {"image": r.data[0].b64_json, "provider": "openai"}
     except Exception as e:
         print(f"redesign failed (model={MODEL}): {type(e).__name__}: {e}", flush=True)  # shows in Render's Logs; never contains the key
         state["total"] -= 1; state["ip"][ip] -= 1
