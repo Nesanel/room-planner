@@ -201,8 +201,8 @@ async def redesign(request: Request, image: UploadFile = File(...), room: str = 
                 [("room.jpg", photo, "image/jpeg"), ("look-they-like.jpg", insjpg, "image/jpeg"), ("second-look-they-like.jpg", insjpg2, "image/jpeg")] if insjpg2 else
                 [("room.jpg", photo, "image/jpeg"), ("look-they-like.jpg", insjpg, "image/jpeg")] if insjpg else ("room.jpg", photo, "image/jpeg"))
         want = IMAGE_PROVIDER
-        if provider in ("openai", "cloudflare") and is_owner(request):
-            want = provider  # the owner can compare both on the same room
+        if provider in ("openai", "cloudflare"):
+            want = provider  # Dec 21: the page asks for the quick picture (cloudflare) first, then "detailed" (openai) on request
         if want == "cloudflare" and cf_ready():
             try:
                 lst = [x[1] for x in imgs] if isinstance(imgs, list) else [imgs[1]]
