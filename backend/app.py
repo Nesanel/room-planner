@@ -21,7 +21,7 @@ IMAGE_PROVIDER = os.environ.get("IMAGE_PROVIDER", "openai").strip().lower()     
 CF_ACCOUNT_ID = os.environ.get("CF_ACCOUNT_ID", "").strip()
 CF_API_TOKEN = os.environ.get("CF_API_TOKEN", "").strip()
 CF_IMAGE_MODEL = os.environ.get("CF_IMAGE_MODEL", "@cf/black-forest-labs/flux-2-klein-4b")  # or @cf/black-forest-labs/flux-2-klein-9b (better, ~10x the cost)
-VISION_MODEL = os.environ.get("OPENAI_VISION_MODEL", "gpt-4o-mini")        # looks at the photo and lists furniture; confirm the current name in OpenAI docs
+VISION_MODEL = os.environ.get("OPENAI_VISION_MODEL", "gpt-6-luna")        # looks at the photo and lists furniture; confirm the current name in OpenAI docs
 MAX_ID_PER_IP = int(os.environ.get("MAX_ID_PER_IP_PER_DAY", "40"))
 MAX_ID_PER_DAY = int(os.environ.get("MAX_ID_PER_DAY", "300"))
 ACCESS_CODE = os.environ.get("ACCESS_CODE", "")                          # optional: only people who know it can use it
@@ -263,7 +263,7 @@ async def identify(request: Request, image: UploadFile = File(...), room: str = 
         raise HTTPException(502, "Could not look at the photo. Please try again.")
 
 
-LOCATE_MODEL = os.environ.get("OPENAI_LOCATE_MODEL", "gpt-4.1-mini")  # finds where each item is in the new picture; falls back to VISION_MODEL
+LOCATE_MODEL = os.environ.get("OPENAI_LOCATE_MODEL", "gpt-6-luna")  # finds where each item is in the new picture; falls back to VISION_MODEL
 
 @app.post("/locate")
 async def locate(request: Request, image: UploadFile = File(...), items: str = Form("[]")):
